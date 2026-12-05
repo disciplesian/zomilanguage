@@ -369,6 +369,7 @@ export default function TranslatorScreen() {
       console.log('[stream] threw, falling back to tRPC:', streamErr);
     }
 
+    let serverErrorMsg = '';
     // Fallback path: tRPC mutation (uses server cache + structured output).
     try {
       const result = await translateMutation.mutateAsync({
@@ -427,12 +428,12 @@ export default function TranslatorScreen() {
         return;
       }
       console.log('Backend translation failed, trying fallback...', backendError);
+      serverErrorMsg = errMsg;
     }
     
-    // Fallback to client-side AI translation
+    // Both server paths failed: fall through to the on-device answers below.
     try {
-      // Both server paths failed: fall through to the on-device answers below.
-      throw new Error('network');
+      throw new Error(serverErrorMsg || 'network');
     } catch (fallbackError: unknown) {
       // Check if this is still the latest request
       if (currentRequestId !== translationRequestId.current) {
@@ -472,9 +473,11 @@ export default function TranslatorScreen() {
       }
 
       let userMessage = 'Translation failed. Please try again.';
-      if (errorMsg.includes('quota') || errorMsg.includes('limit') || errorMsg.includes('429')) {
+      if (/service_unavailable|all models failed|unavailable|503|502|500|internal/.test(errorMsg)) {
+        userMessage = 'Sentence translation is temporarily unavailable. Single words still work from the dictionary. Please try again later.';
+      } else if (errorMsg.includes('quota') || errorMsg.includes('limit') || errorMsg.includes('429')) {
         userMessage = 'API quota exceeded. Please wait a moment and try again.';
-      } else if (errorMsg.includes('fetch') || errorMsg.includes('network')) {
+      } else if (errorMsg.includes('failed to fetch') || errorMsg.includes('network')) {
         userMessage = 'Network error. Please check your internet connection.';
       } else if (errorMsg.includes('timeout')) {
         userMessage = 'Request timed out. Please try again.';
