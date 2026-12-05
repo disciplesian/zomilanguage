@@ -95,7 +95,7 @@ struct TranslatorView: View {
             Button("Agree & Continue") { viewModel.grantAIConsent() }
             Button("Not now", role: .cancel) {}
         } message: {
-            Text("Dictionary words are translated on your device. Sentences are sent securely to the Zomi AI translation service, which uses Google Gemini, with a secure backup AI service. Your text is not used to identify you. By continuing, you agree to this processing.")
+            Text("Dictionary words are translated on your device. Sentences are sent securely to the Zomi AI translation service, which uses a third-party AI provider, with a secure backup AI service. Your text is not used to identify you. By continuing, you agree to this processing.")
         }
     }
 

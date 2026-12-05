@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth';
 /** Optional sign-in card: unlimited translation and synced history. */
 export function SignInPanel({
   title = 'Sign in',
-  message = 'Sign in with Google or Apple for unlimited translation and history that syncs between your devices.',
+  message = 'Sign in for unlimited translation and history that syncs between your devices.',
 }: {
   title?: string;
   message?: string;

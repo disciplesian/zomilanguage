@@ -139,7 +139,7 @@ fun SettingsScreen(
             if (user == null) {
                 SignInPanel(
                     title = "Sign in (optional)",
-                    message = "Translation is free without an account. Sign in with Google or Apple for unlimited translation and history that syncs between your devices.",
+                    message = "Translation is free without an account. Sign in for unlimited translation and history that syncs between your devices.",
                     isSigningIn = isSigningIn,
                     error = authError,
                     onGoogle = { scope.launch { AuthManager.signIn(context, "google") } },

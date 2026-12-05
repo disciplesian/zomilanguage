@@ -97,7 +97,7 @@ struct DictionaryView: View {
                 model.grantAIConsent()
             }
         } message: {
-            Text("Words not found in the verified dictionary are answered by the Zomi AI service, which uses Google Gemini, with a secure backup AI service. Your search word is sent securely for processing. By continuing, you agree to this processing.")
+            Text("Words not found in the verified dictionary are answered by the Zomi AI service, which uses a third-party AI provider, with a secure backup AI service. Your search word is sent securely for processing. By continuing, you agree to this processing.")
         }
     }
 
@@ -718,7 +718,7 @@ private struct EntryDetailSheet: View {
                     Task { await loadExamples() }
                 }
             } message: {
-                Text("Example sentences are written by the Zomi AI service, which uses Google Gemini, with a secure backup AI service. The dictionary entry is sent securely for processing. By continuing, you agree to this processing.")
+                Text("Example sentences are written by the Zomi AI service, which uses a third-party AI provider, with a secure backup AI service. The dictionary entry is sent securely for processing. By continuing, you agree to this processing.")
             }
         }
     }

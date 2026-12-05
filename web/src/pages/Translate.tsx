@@ -334,7 +334,7 @@ const Translate = () => {
           <GlassCard tint="cyan" className="mb-4">
             <p className="text-sm leading-relaxed text-white/85">
               Dictionary words are translated in your browser. Sentences are sent securely to the Zomi AI translation
-              service, which uses Google Gemini, with a secure backup AI service. Your text is not used to identify
+              service, which uses a third-party AI provider, with a secure backup AI service. Your text is not used to identify
               you. See the <Link to="/privacy" className="text-[#00f0ff] underline">Privacy Policy</Link>.
             </p>
             <button

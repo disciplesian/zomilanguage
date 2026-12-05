@@ -64,7 +64,7 @@ struct AccountCard: View {
                 .scaledFont(size: 16, weight: .bold)
                 .foregroundStyle(colors.text)
 
-            Text("Optional. Sign in with Google or Apple for unlimited translation and history that syncs between your devices.")
+            Text("Optional. Sign in for unlimited translation and history that syncs between your devices.")
                 .scaledFont(size: 13)
                 .foregroundStyle(colors.textSecondary)
                 .lineSpacing(3)

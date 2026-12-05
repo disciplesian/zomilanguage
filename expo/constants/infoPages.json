@@ -14,7 +14,7 @@
       {
         "id": "free",
         "title": "Free to Use",
-        "body": "Anyone can translate without signing in. Dictionary words are always free and unlimited, and work offline. Sentences are free up to a generous daily amount on each device. Signing in with Google or Apple is optional and gives you unlimited translation and history that syncs between your devices."
+        "body": "Anyone can translate without signing in. Dictionary words are always free and unlimited, and work offline. Sentences are free up to a generous daily amount on each device. Signing in is optional and gives you unlimited translation and history that syncs between your devices."
       },
       {
         "id": "community",
@@ -41,7 +41,7 @@
           "Text you translate. Sentences you translate are sent to our translation service to produce the result. Dictionary words are answered on your device and are not sent.",
           "Anonymous device ID and network address. A random ID created on your device and the network (IP) address of your request are used only to count the free daily allowance, limit how fast requests can be made, and block abuse. Network addresses are kept in memory for minutes, not stored with your translations.",
           "Crash and problem reports. If the app crashes, freezes, or hits an error, it sends a short technical report: the type of problem, a shortened error message with any text and numbers removed, the screen, the app version, and the platform. Reports contain no account, device ID, network address, or translated text, and are stored only as daily totals for up to 90 days.",
-          "Account information (optional). If you sign in with Google or Apple we receive your user identifier, email address and, if you allow it, your name and profile picture. We never receive your password.",
+          "Account information (optional). If you sign in, we receive from your sign-in provider your user identifier, email address and, if you allow it, your name and profile picture. We never receive your password.",
           "Saved history (optional). When you are signed in, your translation history is stored with your account so it syncs between your devices. Without an account, history stays only on your device."
         ]
       },
@@ -65,9 +65,9 @@
           "Sentence translation is powered by AI. The text you submit is sent securely to these providers to create the translation. Please do not submit sensitive personal information or another person's private data."
         ],
         "bullets": [
-          "Google (Gemini API) creates translations from the text you submit.",
+          "A third-party AI translation provider creates translations from the text you submit.",
           "Our cloud provider provides app hosting, database storage, sign-in, and a secure backup AI service.",
-          "Google and Apple provide optional sign-in."
+          "The sign-in provider you choose handles optional sign-in."
         ]
       },
       {
@@ -139,7 +139,7 @@
       {
         "title": "1. Using the Service",
         "paragraphs": [
-          "You can use the Service without an account. Signing in with Google or Apple is optional. If you create an account, you are responsible for activity under it and must be at least 13 years old."
+          "You can use the Service without an account. Signing in is optional. If you create an account, you are responsible for activity under it and must be at least 13 years old."
         ]
       },
       {
@@ -264,7 +264,7 @@
       },
       {
         "title": "History missing on a new device",
-        "body": "Make sure you signed in with the same Google or Apple account."
+        "body": "Make sure you signed in with the same account you used before."
       }
     ]
   }

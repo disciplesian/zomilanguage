@@ -131,7 +131,7 @@ const Settings = () => {
           ) : (
             <SignInPanel
               title="Sign in (optional)"
-              message="Translation is free without an account. Sign in with Google or Apple for unlimited translation and history that syncs between your devices."
+              message="Translation is free without an account. Sign in for unlimited translation and history that syncs between your devices."
             />
           )}
         </section>
