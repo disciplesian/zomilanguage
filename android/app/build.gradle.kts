@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace = "com.rork.zomilanguageportal"
+    namespace = "com.zomitranslator.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.rork.zomilanguageportal"
+        applicationId = "com.zomitranslator.app"
         minSdk = 24
         targetSdk = 36
         versionCode = 3

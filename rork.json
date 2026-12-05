@@ -22,7 +22,10 @@
     {
       "name": "Zomi Language Portal",
       "path": "android",
-      "framework": "kotlin"
+      "framework": "kotlin",
+      "settings": {
+        "androidPackage": "com.zomitranslator.app"
+      }
     },
     {
       "name": "Backend",
