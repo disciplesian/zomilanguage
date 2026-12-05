@@ -28,23 +28,25 @@ export const MEMBER_MAX_CHARS = 5000;
 
 const hits = new Map<string, number[]>();
 
-function hit(key: string, now: number): number {
+function recent(key: string, now: number): number[] {
   const cutoff = now - MINUTE_MS;
   const list = (hits.get(key) ?? []).filter((t) => t > cutoff);
-  list.push(now);
   hits.set(key, list);
-  return list.length;
+  return list;
 }
 
-/** Records one request and returns true when the caller is over the limit. */
+/**
+ * Returns true when the caller is over the limit; otherwise records the
+ * request. Refused requests are not counted, so a client that keeps trying
+ * gets back in once its one-minute window clears.
+ */
 export function isRateLimited(keys: string[], limit = RATE_LIMIT_PER_MINUTE): boolean {
   const now = Date.now();
-  let limited = false;
-  for (const key of keys) {
-    if (!key) continue;
-    if (hit(key, now) > limit) limited = true;
-  }
-  return limited;
+  const active = keys.filter(Boolean);
+  const lists = active.map((key) => recent(key, now));
+  if (lists.some((list) => list.length >= limit)) return true;
+  for (const list of lists) list.push(now);
+  return false;
 }
 
 /** Workers forbid timers at global scope; isolates are short-lived there anyway. */

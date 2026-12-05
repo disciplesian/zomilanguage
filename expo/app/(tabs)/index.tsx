@@ -209,7 +209,49 @@ export default function TranslatorScreen() {
     [glossarySegments]
   );
 
+  const rateRetryTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /**
+   * The server said "too many requests". Show an offline answer when we have
+   * one, otherwise a calm wait message, and retry once after a pause.
+   */
+  const showRateLimited = useCallback((text: string, sourceLang: 'zomi' | 'english', targetLang: string) => {
+    // Let the same text be translated again (manually or by the retry below).
+    lastTranslatedText.current = '';
+    setIsTranslating(false);
+    isTranslatingRef.current = false;
+
+    const cached = cache.lookup(text, targetLang);
+    const dictHit = cached ? null : offlineLookup(text, sourceLang, targetLang, glossary.asRecord());
+    if (cached) {
+      setOutputText(cached.translatedText);
+      setTranslationQuality(Math.max(50, cached.confidence - 20));
+      setIsOfflineResult(true);
+      setOfflineNote('previously translated on this device');
+    } else if (dictHit) {
+      setOutputText(dictHit.translation);
+      setTranslationQuality(88);
+      setIsOfflineResult(true);
+      setOfflineNote(dictHit.entry.note ?? null);
+    } else {
+      setOutputText('Translating a lot at once. Retrying in a few seconds...');
+      setTranslationQuality(0);
+    }
+
+    if (rateRetryTimer.current) clearTimeout(rateRetryTimer.current);
+    rateRetryTimer.current = setTimeout(() => {
+      rateRetryTimer.current = null;
+      if (inputTextRef.current.trim() === text) {
+        translateRef.current(text, sourceLang, targetLang);
+      }
+    }, 8000);
+  }, [cache, glossary]);
+
   const translate = useCallback(async (text: string, source: 'zomi' | 'english', target: string) => {
+    if (rateRetryTimer.current) {
+      clearTimeout(rateRetryTimer.current);
+      rateRetryTimer.current = null;
+    }
     if (!text || !text.trim()) {
       setOutputText('');
       setTranslationQuality(0);
@@ -312,6 +354,13 @@ export default function TranslatorScreen() {
           isTranslatingRef.current = false;
           return;
         }
+        // Rate limited: retrying through tRPC would only double the load and
+        // keep the device over the limit. Show the closest offline answer.
+        if (/429|rate.?limit|quota/i.test(streamResult.error)) {
+          console.log('[stream] rate limited, skipping tRPC fallback');
+          showRateLimited(text.trim(), sourceLang, targetLang);
+          return;
+        }
         console.log('[stream] failed, falling back to tRPC:', streamResult.error);
       } else if (streamResult.error === 'cancelled') {
         return;
@@ -373,11 +422,8 @@ export default function TranslatorScreen() {
         isTranslatingRef.current = false;
         return;
       }
-      if (errMsg.includes('TOO_MANY_REQUESTS') || errMsg.toLowerCase().includes('quota')) {
-        setOutputText('Translation quota exceeded. Please wait a moment and try again.');
-        setTranslationQuality(0);
-        setIsTranslating(false);
-        isTranslatingRef.current = false;
+      if (/TOO_MANY_REQUESTS|rate.?limit|quota|429/i.test(errMsg)) {
+        showRateLimited(text.trim(), sourceLang, targetLang);
         return;
       }
       console.log('Backend translation failed, trying fallback...', backendError);
@@ -394,7 +440,8 @@ export default function TranslatorScreen() {
         return;
       }
       
-      console.error('Fallback translation also failed:', fallbackError);
+      // Expected when offline or the server is busy; handled below, not a crash.
+      console.log('Server translation unavailable, using offline answers:', fallbackError);
       const errorMsg = fallbackError instanceof Error ? fallbackError.message.toLowerCase() : '';
 
       // Last-resort: serve from offline cache if we have any prior hit, even fuzzy.
@@ -442,10 +489,12 @@ export default function TranslatorScreen() {
         isTranslatingRef.current = false;
       }
     }
-  }, [translateMutation, stream, cache, glossary, user, getAccessToken]);
+  }, [translateMutation, stream, cache, glossary, user, getAccessToken, showRateLimited]);
 
   const translateRef = useRef(translate);
   translateRef.current = translate;
+  const inputTextRef = useRef(inputText);
+  inputTextRef.current = inputText;
   const hasMountedRef = useRef(false);
 
   useEffect(() => {
@@ -462,7 +511,7 @@ export default function TranslatorScreen() {
     }
     const timeoutId = setTimeout(() => {
       translateRef.current(inputText, sourceLanguage, targetLanguage);
-    }, 250);
+    }, 600);
 
     return () => clearTimeout(timeoutId);
   }, [inputText, sourceLanguage, targetLanguage]);
