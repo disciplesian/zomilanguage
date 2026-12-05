@@ -116,7 +116,7 @@ function formatTranslation(data: TranslationData, format: ExportFormat): string 
   return `${data.sourceLanguage.toUpperCase()}:\n${data.sourceText}\n\n${data.targetLanguage.toUpperCase()}:\n${data.translatedText}`;
 }
 
-function downloadOnWeb(content: string, format: ExportFormat): boolean {
+async function downloadOnWeb(content: string, format: ExportFormat): Promise<boolean> {
   try {
     if (typeof document === 'undefined' || typeof Blob === 'undefined') {
       console.warn('Web download not available in this environment');
@@ -125,15 +125,32 @@ function downloadOnWeb(content: string, format: ExportFormat): boolean {
 
     const mimeType = format === 'json' ? 'application/json' : 'text/plain';
     const extension = format === 'json' ? 'json' : 'txt';
-    
+    const fileName = `ZomiTranslator.com-translation-${Date.now()}.${extension}`;
+
     const blob = new Blob([content], { type: mimeType });
-    
+
+    // Phones: open the share sheet (Save to Files, Messages…) instead of the
+    // browser's download prompt, which names the website's address.
+    const nav = navigator as Navigator & { canShare?: (data: { files: File[] }) => boolean };
+    if (typeof File !== 'undefined' && typeof nav.share === 'function') {
+      const file = new File([blob], fileName, { type: mimeType });
+      if (nav.canShare?.({ files: [file] })) {
+        try {
+          await nav.share({ files: [file], title: 'Zomi Translator — ZomiTranslator.com' });
+          return true;
+        } catch (err) {
+          if (err instanceof Error && err.name === 'AbortError') return false;
+          // Share failed for another reason: fall back to a normal download.
+        }
+      }
+    }
+
     // Try using the modern download API first
     if (typeof URL !== 'undefined' && URL.createObjectURL) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `translation_${Date.now()}.${extension}`;
+      a.download = fileName;
       a.style.display = 'none';
       
       document.body.appendChild(a);
@@ -154,7 +171,7 @@ function downloadOnWeb(content: string, format: ExportFormat): boolean {
     
     // Fallback for older browsers
     if (typeof window !== 'undefined' && (window as any).navigator?.msSaveOrOpenBlob) {
-      (window as any).navigator.msSaveOrOpenBlob(blob, `translation_${Date.now()}.${extension}`);
+      (window as any).navigator.msSaveOrOpenBlob(blob, fileName);
       return true;
     }
     

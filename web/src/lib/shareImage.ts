@@ -88,17 +88,20 @@ export async function shareTranslationImage(input: {
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) throw new Error('no image');
-  const file = new File([blob], 'zomi-translation.png', { type: 'image/png' });
+  const fileName = 'ZomiTranslator.com-translation.png';
+  const file = new File([blob], fileName, { type: 'image/png' });
 
+  // Phones get the share sheet (Save Image, Messages…) rather than the browser's
+  // download prompt, which names the website's address.
   const nav = navigator as Navigator & { canShare?: (data: { files: File[] }) => boolean };
   if (nav.canShare?.({ files: [file] })) {
-    await navigator.share({ files: [file] }).catch(() => undefined);
+    await navigator.share({ files: [file], title: 'Zomi Translator — ZomiTranslator.com' }).catch(() => undefined);
     return;
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = 'zomi-translation.png';
+  a.download = fileName;
   a.click();
   URL.revokeObjectURL(url);
 }

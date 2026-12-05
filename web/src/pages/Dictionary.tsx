@@ -3,14 +3,36 @@ import {
   BadgeCheck,
   BookOpen,
   Check,
+  Clock,
   Copy,
   Loader2,
   RefreshCw,
   Search,
   Sparkles,
+  Star,
+  Trash2,
   WifiOff,
   X,
 } from 'lucide-react';
+import { toast } from 'sonner';
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  favoriteKey,
+  favorites,
+  recentSearches,
+  useFavorites,
+  useRecentSearches,
+} from '@/lib/wordLists';
 
 import { SiteLayout, GlassCard } from '@/components/SiteLayout';
 import { useAuth } from '@/lib/auth';
@@ -44,6 +66,12 @@ import { useUiLanguage } from '@/lib/i18n';
 type Direction = 'en-zo' | 'zo-en';
 
 const AI_DEBOUNCE_MS = 700;
+
+/** A search counts as "recent" once the user has paused typing this long. */
+const RECENT_SAVE_MS = 1500;
+
+/** Favorites shown before the list is expanded. */
+const FAVORITES_PREVIEW_COUNT = 5;
 
 /** Entries shown per letter in browse mode before the user expands the list. */
 const BROWSE_PREVIEW_COUNT = 4;
@@ -95,6 +123,19 @@ export default function Dictionary() {
   const [examplesPhase, setExamplesPhase] = useState<'loading' | 'ready' | 'error'>('loading');
   /** Example sentences cached per English headword for this session. */
   const examplesCache = useRef(new Map<string, EntryExample[]>());
+
+  // Recent searches and favorite words, kept only in this browser.
+  const recents = useRecentSearches();
+  const favoriteList = useFavorites();
+  const favoriteKeys = useMemo(() => new Set(favoriteList.map(favoriteKey)), [favoriteList]);
+  const [confirmClearRecents, setConfirmClearRecents] = useState<boolean>(false);
+  const [favoritesExpanded, setFavoritesExpanded] = useState<boolean>(false);
+
+  const toggleFavorite = useCallback((entry: DictionaryEntry) => {
+    const added = favorites.toggle(entry);
+    navigator.vibrate?.(10);
+    toast.success(added ? `“${entry.english}” saved to Favorites` : `“${entry.english}” removed from Favorites`);
+  }, []);
 
   const { user, getAccessToken } = useAuth();
   const abortRef = useRef<AbortController | null>(null);
@@ -214,6 +255,13 @@ export default function Dictionary() {
     return () => abortRef.current?.abort();
   }, []);
 
+  // Remember a search once the user pauses on it and it found something.
+  useEffect(() => {
+    if (trimmed.length < 2 || (results.length === 0 && !needsAI)) return;
+    const timer = setTimeout(() => recentSearches.add(trimmed), RECENT_SAVE_MS);
+    return () => clearTimeout(timer);
+  }, [trimmed, results.length, needsAI]);
+
   const copy = useCallback(async (text: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -323,7 +371,10 @@ export default function Dictionary() {
               autoCorrect="off"
               enterKeyHint="search"
               onKeyDown={(e) => {
-                if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+                if (e.key === 'Enter') {
+                  recentSearches.add(query);
+                  (e.target as HTMLInputElement).blur();
+                }
               }}
               spellCheck={false}
             />
@@ -382,6 +433,111 @@ export default function Dictionary() {
           ))}
         </div>
 
+        {/* Recent searches (this browser only) */}
+        {isBrowsing && recents.length > 0 && (
+          <div className="mt-5">
+            <div className="flex items-center gap-2">
+              <Clock className="h-3.5 w-3.5 text-white/45" />
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/45">
+                Recent searches
+              </p>
+              <button
+                type="button"
+                onClick={() => setConfirmClearRecents(true)}
+                className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#ff8a8a] transition hover:bg-[#ff5c5c]/10"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Clear history
+              </button>
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {recents.map((term) => (
+                <span
+                  key={term}
+                  className="inline-flex items-center rounded-full border border-white/10 bg-white/5 text-sm text-white/85"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setQuery(term)}
+                    aria-label={`Search for ${term} again`}
+                    className="py-1.5 pl-3.5 pr-1.5 transition hover:text-white"
+                  >
+                    {term}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => recentSearches.remove(term)}
+                    aria-label={`Remove ${term} from recent searches`}
+                    className="mr-1 rounded-full p-1 text-white/40 transition hover:bg-white/10 hover:text-white"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Favorites (this browser only) */}
+        {isBrowsing && favoriteList.length > 0 && (
+          <div className="mt-6">
+            <div className="flex items-center gap-2">
+              <Star className="h-3.5 w-3.5 fill-[#ffd000] text-[#ffd000]" />
+              <p className="text-[11px] font-bold uppercase tracking-widest text-white/45">
+                Favorites · {favoriteList.length}
+              </p>
+            </div>
+            <div className="mt-2 flex flex-col gap-2.5">
+              {(favoritesExpanded ? favoriteList : favoriteList.slice(0, FAVORITES_PREVIEW_COUNT)).map((entry) => (
+                <ResultRow
+                  key={`fav-${favoriteKey(entry)}`}
+                  entry={entry}
+                  query=""
+                  onOpen={setDetail}
+                  onCopy={copy}
+                  copyIcon={copyIcon(entry.zomi)}
+                  isFavorite
+                  onToggleFavorite={toggleFavorite}
+                />
+              ))}
+            </div>
+            {favoriteList.length > FAVORITES_PREVIEW_COUNT && (
+              <button
+                type="button"
+                onClick={() => setFavoritesExpanded((v) => !v)}
+                className="mx-auto mt-3 block rounded-full border border-white/10 bg-white/5 px-5 py-2 text-[13px] font-semibold text-[#ffd000] transition hover:border-[#ffd000]/30 hover:text-white"
+              >
+                {favoritesExpanded ? 'Show fewer favorites' : `Show all ${favoriteList.length} favorites`}
+              </button>
+            )}
+          </div>
+        )}
+
+        <AlertDialog open={confirmClearRecents} onOpenChange={setConfirmClearRecents}>
+          <AlertDialogContent className="border-white/15 bg-[#131722] text-white">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Clear recent searches?</AlertDialogTitle>
+              <AlertDialogDescription className="text-white/65">
+                This removes all {recents.length} recent {recents.length === 1 ? 'search' : 'searches'} from this
+                device. Your favorite words stay saved.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  recentSearches.clear();
+                  toast.success('Recent searches cleared');
+                }}
+                className="bg-[#ff5c5c] text-white hover:bg-[#ff5c5c]/90"
+              >
+                Clear history
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+
         {/* Browse letter index (offline) */}
         {isBrowsing && (
           <div className="mt-5">
@@ -431,6 +587,8 @@ export default function Dictionary() {
                 onOpen={setDetail}
                 onCopy={copy}
                 copyIcon={copyIcon(entry.zomi)}
+                isFavorite={favoriteKeys.has(favoriteKey(entry))}
+                onToggleFavorite={toggleFavorite}
               />
             ))}
           </div>
@@ -500,6 +658,12 @@ export default function Dictionary() {
             >
               <div className="flex items-start justify-between gap-3">
                 <h2 className="text-2xl font-bold tracking-tight text-white">{detail.english}</h2>
+                <FavoriteButton
+                  className="ml-auto"
+                  entry={detail}
+                  active={favoriteKeys.has(favoriteKey(detail))}
+                  onToggle={toggleFavorite}
+                />
                 <button
                   onClick={() => setDetail(null)}
                   aria-label="Close details"
@@ -619,6 +783,8 @@ function ResultRow({
   onOpen,
   onCopy,
   copyIcon,
+  isFavorite,
+  onToggleFavorite,
 }: {
   entry: DictionaryEntry;
   /** Current search input — matching substrings are rendered bold/accented. */
@@ -626,6 +792,8 @@ function ResultRow({
   onOpen: (entry: DictionaryEntry) => void;
   onCopy: (text: string) => void;
   copyIcon: React.ReactNode;
+  isFavorite: boolean;
+  onToggleFavorite: (entry: DictionaryEntry) => void;
 }) {
   /** Renders text with every occurrence of the query bolded and accented. */
   const highlight = (text: string, matchClass: string) =>
@@ -668,6 +836,7 @@ function ResultRow({
         </div>
         <p className="mt-1.5 text-[15px] leading-relaxed text-[#80f7ff]">{highlight(entry.zomi, 'text-white')}</p>
       </div>
+      <FavoriteButton entry={entry} active={isFavorite} onToggle={onToggleFavorite} />
       <button
         type="button"
         onClick={(e) => {
@@ -680,5 +849,36 @@ function ResultRow({
         {copyIcon}
       </button>
     </div>
+  );
+}
+
+/** Star that saves a dictionary word to Favorites on this device. */
+function FavoriteButton({
+  entry,
+  active,
+  onToggle,
+  className = '',
+}: {
+  entry: DictionaryEntry;
+  active: boolean;
+  onToggle: (entry: DictionaryEntry) => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle(entry);
+      }}
+      onKeyDown={(e) => e.stopPropagation()}
+      aria-pressed={active}
+      aria-label={active ? `Remove ${entry.english} from Favorites` : `Save ${entry.english} to Favorites`}
+      className={`shrink-0 rounded-full p-2 transition hover:bg-white/10 active:scale-90 ${className}`}
+    >
+      <Star
+        className={`h-4 w-4 transition-colors ${active ? 'fill-[#ffd000] text-[#ffd000]' : 'text-white/40'}`}
+      />
+    </button>
   );
 }

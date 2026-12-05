@@ -8,6 +8,7 @@ import {
   Copy,
   Image as ImageIcon,
   Loader2,
+  Megaphone,
   Share2,
   Sparkles,
   WifiOff,
@@ -48,6 +49,18 @@ function legacyCopy(text: string): boolean {
   }
 }
 const BANNER_KEY = 'zomi_get_app_dismissed';
+/** Change WHATS_NEW_ID with each announcement so the banner shows again once. */
+const WHATS_NEW_KEY = 'zomi_whats_new_dismissed';
+const WHATS_NEW_ID = '2026-12-favorites-confidence';
+
+type ConfidenceLevel = { label: string; color: string; hint: string };
+
+/** Maps the translator's 0–100 score to a small, plain-language level. */
+function confidenceLevel(score: number): ConfidenceLevel {
+  if (score >= 85) return { label: 'High', color: '#3dff9e', hint: 'Very likely accurate.' };
+  if (score >= 60) return { label: 'Medium', color: '#ffd000', hint: 'Probably right — double-check important text.' };
+  return { label: 'Low', color: '#ff6b6b', hint: 'Unsure — check with a fluent Zomi speaker.' };
+}
 
 type Lang = 'zomi' | 'english';
 
@@ -62,6 +75,8 @@ const Translate = () => {
   const [output, setOutput] = useState<string>('');
   const [alternatives, setAlternatives] = useState<string[]>([]);
   const [isVerified, setIsVerified] = useState<boolean>(false);
+  /** AI confidence 0–100 for the current result; null when unknown (e.g. shown from history). */
+  const [confidence, setConfidence] = useState<number | null>(null);
   const [isTranslating, setIsTranslating] = useState<boolean>(false);
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -73,18 +88,22 @@ const Translate = () => {
   // Read by runTranslation so agreeing takes effect immediately (state updates land a render later).
   const consentRef = useRef<boolean>(consent);
   const [showBanner, setShowBanner] = useState<boolean>(false);
+  const [showWhatsNew, setShowWhatsNew] = useState<boolean>(false);
   useEffect(() => {
     let savedConsent = false;
     let bannerDismissed = false;
+    let whatsNewDismissed = false;
     try {
       savedConsent = localStorage.getItem(CONSENT_KEY) === '1';
       bannerDismissed = localStorage.getItem(BANNER_KEY) === '1';
+      whatsNewDismissed = localStorage.getItem(WHATS_NEW_KEY) === WHATS_NEW_ID;
     } catch {
       // storage unavailable (private mode)
     }
     consentRef.current = savedConsent;
     setConsent(savedConsent);
     setShowBanner(!bannerDismissed);
+    setShowWhatsNew(!whatsNewDismissed);
     setPrefsLoaded(true);
   }, []);
   const [turns, setTurns] = useState<number>(0);
@@ -101,6 +120,7 @@ const Translate = () => {
     setOutput('');
     setAlternatives([]);
     setIsVerified(false);
+    setConfidence(null);
     setError(null);
     setIsLimit(false);
     setIsTranslating(false);
@@ -116,6 +136,7 @@ const Translate = () => {
       setOutput(hit.text);
       setAlternatives(hit.alternatives);
       setIsVerified(true);
+      setConfidence(100);
       setError(null);
       setIsLimit(false);
       setIsTranslating(false);
@@ -154,6 +175,7 @@ const Translate = () => {
       setOutput(cached?.translatedText ?? '');
       setAlternatives([]);
       setIsVerified(false);
+      setConfidence(null);
       setError(null);
       setIsLimit(false);
       setIsTranslating(!cached);
@@ -177,6 +199,7 @@ const Translate = () => {
         setOutput(result.text);
         setAlternatives(result.alternatives);
         setIsVerified(result.model === 'verified-dictionary');
+        setConfidence(result.confidence > 0 ? Math.min(100, Math.round(result.confidence)) : null);
         if (result.usage) {
           const u = result.usage;
           if (u.authed || u.wordsUsed < 0 || u.wordLimit <= 0) setFreeLeft(u.authed ? null : freeLeft);
@@ -304,6 +327,36 @@ const Translate = () => {
           <p className="mt-1 text-sm text-white/70">{t('Free, instant Zomi ⇄ English. No sign-in needed.')}</p>
         </div>
 
+        {showWhatsNew && (
+          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#ffd000]/30 bg-gradient-to-r from-[#ffd000]/[0.12] to-[#00f0ff]/[0.06] px-4 py-3 text-sm">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ffd000]/15">
+              <Megaphone className="h-4 w-4 text-[#ffd000]" aria-hidden="true" />
+            </span>
+            <span className="flex-1 text-white/85">
+              <span className="font-semibold text-white">What&rsquo;s new: </span>
+              star dictionary words to save them to Favorites, and see how confident each translation is.{' '}
+              <Link to="/dictionary" className="font-semibold text-[#ffd000] hover:underline">
+                Try it
+              </Link>
+            </span>
+            <button
+              type="button"
+              aria-label="Dismiss update"
+              onClick={() => {
+                try {
+                  localStorage.setItem(WHATS_NEW_KEY, WHATS_NEW_ID);
+                } catch {
+                  // storage unavailable: hide for this visit only
+                }
+                setShowWhatsNew(false);
+              }}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
         {showBanner && (
           <div className="mb-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm">
             <span className="flex-1 text-white/80">Get Zomi Translator on your phone.</span>
@@ -419,6 +472,20 @@ const Translate = () => {
                   {t('Verified')}
                 </span>
               )}
+              {!isVerified && hasResult && confidence !== null && (() => {
+                const level = confidenceLevel(confidence);
+                return (
+                  <span
+                    title={`Translation confidence: ${confidence}%. ${level.hint}`}
+                    aria-label={`Confidence ${level.label}, ${confidence} percent. ${level.hint}`}
+                    className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums"
+                    style={{ color: level.color, borderColor: `${level.color}55`, backgroundColor: `${level.color}1a` }}
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: level.color }} aria-hidden="true" />
+                    {level.label} · {confidence}%
+                  </span>
+                );
+              })()}
               <span className="flex-1" />
               {hasResult && (
                 <>
