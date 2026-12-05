@@ -423,6 +423,13 @@ export default function TranslatorScreen() {
         isTranslatingRef.current = false;
         return;
       }
+      if (/invalid_text|HTTP 422/i.test(errMsg)) {
+        setOutputText('This text repeats the same letters over and over. Please enter a real word or sentence.');
+        setTranslationQuality(0);
+        setIsTranslating(false);
+        isTranslatingRef.current = false;
+        return;
+      }
       if (/TOO_MANY_REQUESTS|rate.?limit|quota|429/i.test(errMsg)) {
         showRateLimited(text.trim(), sourceLang, targetLang);
         return;

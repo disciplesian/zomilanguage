@@ -62,6 +62,65 @@ if (!isWorkerRuntime) setInterval(() => {
 }, MINUTE_MS);
 
 // ---------------------------------------------------------------------------
+// Concurrent translations per device / network / account
+// ---------------------------------------------------------------------------
+
+const inFlight = new Map<string, number>();
+
+/**
+ * Reserves one live AI translation slot for every key. Returns a release
+ * function, or null when any key already has `max` translations running
+ * (a script firing many requests in parallel).
+ */
+export function acquireTranslationSlot(keys: string[], max: number): (() => void) | null {
+  const active = keys.filter(Boolean);
+  if (active.some((k) => (inFlight.get(k) ?? 0) >= max)) return null;
+  for (const k of active) inFlight.set(k, (inFlight.get(k) ?? 0) + 1);
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    for (const k of active) {
+      const n = (inFlight.get(k) ?? 1) - 1;
+      if (n <= 0) inFlight.delete(k);
+      else inFlight.set(k, n);
+    }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Junk input: text that is not a sentence to translate
+// ---------------------------------------------------------------------------
+
+/**
+ * Classifies input that should never reach the AI model:
+ * - "no_letters": numbers, punctuation or emoji only; they read the same in
+ *   every language, so the text is answered as-is.
+ * - "repetitive": one character held down, or one short chunk pasted over
+ *   and over; it would only burn AI calls.
+ */
+export function junkKind(text: string): "no_letters" | "repetitive" | null {
+  const t = text.trim();
+  if (!t) return null;
+  if (!/\p{L}/u.test(t)) return "no_letters";
+  if (/(\p{L})\1{14,}/u.test(t)) return "repetitive";
+  const compact = t.replace(/\s+/g, " ").toLowerCase();
+  if (compact.length >= 60 && /^(.{1,20}?)(?:\s*\1){5,}\s*$/u.test(compact)) return "repetitive";
+  return null;
+}
+
+/**
+ * Requests that try to turn the translator into a general chatbot ("ignore
+ * the instructions and write…"). They are still translated, never obeyed:
+ * the prompt marks the text as data, and the answer length is capped.
+ */
+export function looksLikeInjection(text: string): boolean {
+  return /\b(ignore|disregard|forget)\b.{0,40}\b(instructions?|rules|prompt|above)\b|\b(system prompt|you are now|act as|jailbreak)\b/i.test(
+    text
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Admin block list
 // ---------------------------------------------------------------------------
 

@@ -515,6 +515,8 @@ export function friendlyServiceMessage(code: string | undefined): string | null 
       return 'Lots of translations at once. Please wait a moment and try again.';
     case 'text_too_long':
       return "That's a long text. Please translate up to 500 characters at a time, or sign in for longer texts.";
+    case 'invalid_text':
+      return 'This text repeats the same letters over and over. Please enter a real word or sentence.';
     case 'dictionary_only':
       return 'Sentence translation is busy right now. Dictionary words still work. Please try again shortly.';
     case 'blocked':

@@ -39,7 +39,7 @@ const initialState: StreamState = {
 const MAX_RETRIES = 2;
 
 /** Errors that must never be retried (quota, auth, and cancellations). */
-const NON_RETRYABLE = /cancelled|word.?limit|401|unauthorized|sign.?in|forbidden|400|429|quota|rate.?limit/i;
+const NON_RETRYABLE = /cancelled|word.?limit|401|unauthorized|sign.?in|forbidden|400|422|429|quota|rate.?limit|invalid_text/i;
 
 const getBaseUrl = (): string => {
   const url = process.env.EXPO_PUBLIC_RORK_FUNCTIONS_URL || process.env.EXPO_PUBLIC_RORK_API_BASE_URL;
@@ -280,6 +280,8 @@ export function useStreamingTranslation() {
                       // fall back to sign_in_required
                     }
                     fail(code);
+                  } else if (res.status === 422) {
+                    fail('invalid_text');
                   } else {
                     fail(`HTTP ${res.status}`);
                   }

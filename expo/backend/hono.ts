@@ -17,11 +17,16 @@ import {
   chatCompletionDirect,
   geminiConfigured,
   translationModelChain,
+  recordFirstTokenLatency,
+  recordModelFailure,
 } from "./geminiDirect";
 import { lookupVerifiedFor, groundingFor } from "./verifiedDictionary";
 import {
   GUEST_MAX_CHARS,
   MEMBER_MAX_CHARS,
+  acquireTranslationSlot,
+  junkKind,
+  looksLikeInjection,
   addBlock,
   guardSnapshot,
   isBlocked,
@@ -311,6 +316,27 @@ app.post("/translate/stream", async (c) => {
     body.extraGlossary && typeof body.extraGlossary === 'object' ? body.extraGlossary : {};
   if (!text) return c.json({ error: "missing_text" }, 400);
 
+  // Junk guard: input that would only burn AI calls never reaches a model.
+  const junk = junkKind(text);
+  if (junk === "repetitive") {
+    return c.json(
+      { error: "invalid_text", message: "This text repeats the same letters over and over. Please enter a real word or sentence." },
+      422
+    );
+  }
+  if (junk === "no_letters") {
+    // Numbers, punctuation and emoji read the same in Zomi and English.
+    return streamSSE(c, async (stream) => {
+      await stream.writeSSE({ event: "start", data: JSON.stringify({ model: "passthrough" }) });
+      await stream.writeSSE({ event: "delta", data: JSON.stringify({ text }) });
+      await stream.writeSSE({ event: "confidence", data: JSON.stringify({ confidence: 100 }) });
+      await stream.writeSSE({
+        event: "done",
+        data: JSON.stringify({ text, model: "passthrough", confidence: 100, alternatives: [] }),
+      });
+    });
+  }
+
   // Verified-dictionary integration: an exact word/short-phrase match in the
   // human-verified dataset is answered instantly (fast path, zero model
   // latency), and matched entries are injected into the prompt otherwise so
@@ -323,8 +349,13 @@ app.post("/translate/stream", async (c) => {
   const remembered = verifiedFastPath ? null : recallTranslation(text, source, target);
   const needsModel = !verifiedFastPath && !remembered;
 
-  // Guest daily allowance + safety brake apply only to AI sentences.
+  // Guest daily allowance + safety brake apply only to AI sentences. Besides
+  // the per-device allowance, each network has its own (larger) daily
+  // allowance, so rotating device ids from one connection doesn't bypass it.
+  // The network address is stored only as a one-way hash.
+  let networkQuotaId = "";
   if (!auth && needsModel) {
+    networkQuotaId = networkId ? await hashedNetworkKey(networkId) : "";
     if (safetyBrakeEngaged()) {
       return c.json(
         {
@@ -336,13 +367,16 @@ app.post("/translate/stream", async (c) => {
     }
     try {
       const db = await getDB();
-      const wordsUsed = await Promise.race([
-        anonymousWordsUsed(db, anonymousId),
-        new Promise<number>((resolve) => setTimeout(() => resolve(0), 400)),
+      const [wordsUsed, networkWords] = await Promise.race([
+        Promise.all([
+          anonymousWordsUsed(db, anonymousId),
+          networkQuotaId ? anonymousWordsUsed(db, networkQuotaId) : Promise.resolve(0),
+        ]),
+        new Promise<[number, number]>((resolve) => setTimeout(() => resolve([0, 0]), 400)),
       ]);
-      if (wordsUsed >= FREE_WORD_LIMIT) {
+      if (wordsUsed >= FREE_WORD_LIMIT || networkWords >= networkDailyWordLimit()) {
         return c.json(
-          { error: "word_limit_reached", wordsUsed, wordLimit: FREE_WORD_LIMIT },
+          { error: "word_limit_reached", wordsUsed: Math.max(wordsUsed, FREE_WORD_LIMIT), wordLimit: FREE_WORD_LIMIT },
           401
         );
       }
@@ -369,7 +403,24 @@ app.post("/translate/stream", async (c) => {
       : groundingFor(text, source === "zomi" ? "zomi" : "english");
   const prompt = buildUserPrompt(text, source, target, extraGlossary, grounding);
 
+  // Concurrency guard: a person translates one thing at a time; a script
+  // firing many parallel requests is turned away (shared wifi gets room).
+  let releaseSlot: () => void = () => {};
+  if (needsModel) {
+    const personSlot = acquireTranslationSlot([auth ? `u:${auth.userId}` : `d:${anonymousId}`], auth ? 4 : 3);
+    const networkSlot = personSlot && !auth && networkId ? acquireTranslationSlot([`n:${networkId}`], 12) : () => {};
+    if (!personSlot || !networkSlot) {
+      personSlot?.();
+      return c.json({ error: "rate_limited", message: "Too many translations at once. Please wait a moment." }, 429);
+    }
+    releaseSlot = () => {
+      personSlot();
+      networkSlot();
+    };
+  }
+
   return streamSSE(c, async (stream) => {
+   try {
     // Shared tail for both answer paths (verified fast path and model path):
     // free-tier usage reporting plus the per-user admin log. Best-effort.
     const reportUsageAndLog = async (
@@ -391,6 +442,7 @@ app.post("/translate/stream", async (c) => {
           });
         } else {
           const db = await getDB();
+          if (networkQuotaId) void recordAnonymousWords(db, networkQuotaId, countWords(text)).catch(() => {});
           const wordsUsed = await recordAnonymousWords(db, anonymousId, countWords(text));
           await stream.writeSSE({
             event: "usage",
@@ -476,122 +528,216 @@ app.post("/translate/stream", async (c) => {
     }
     if (!auth) recordGuestModelCall();
 
-    // Fast-by-default chain: auto-discovered newest models (Flash first),
-    // capped to a short list so a failing request never churns through every
-    // candidate. Direct Gemini is preferred; the Rork AI proxy is the fallback.
-    const modelNames = await translationModelChain();
-    // Only stable, fast models serve interactive translation: preview, image,
-    // experimental, thinking and lite variants are excluded.
-    const stable = modelNames.filter((m) => !/(preview|image|exp|thinking|lite|tts|audio)/i.test(m));
-    const primaryModels = (stable.length > 0 ? stable : modelNames).slice(0, 3);
-    // Output cap sized to the input so a runaway generation never stalls the stream.
-    const maxTokens = Math.min(8192, Math.max(512, 256 + Math.ceil(text.length * 1.5)));
+    // Model chain: the newest stable Gemini Flash leads (accuracy), the
+    // other stable Flash models follow fastest-first (see geminiDirect).
+    const primaryModels = (await translationModelChain()).slice(0, 3);
+    // Output cap sized to the input so a runaway generation never stalls the
+    // stream; tighter when the text tries to steer the model off-task.
+    const maxTokens = looksLikeInjection(text)
+      ? Math.min(2048, 160 + Math.ceil(text.length * 1.2))
+      : Math.min(8192, Math.max(512, 256 + Math.ceil(text.length * 1.5)));
     type Attempt = {
       model: string;
       run: (req: ChatRequest, onDelta: (piece: string) => void | Promise<void>) => Promise<string>;
     };
-    const attempts: Attempt[] = [];
-    if (geminiConfigured()) {
-      for (const m of primaryModels) attempts.push({ model: m, run: streamChatCompletionDirect });
-    }
-    if (aiProxyConfigured()) {
-      for (const m of primaryModels.slice(0, 2)) attempts.push({ model: `google/${m}`, run: streamChatCompletion });
-    }
-    // Whole-request ceiling: if every realistic attempt cannot finish inside
-    // this window, answer with an error instead of keeping the client waiting.
-    const OVERALL_DEADLINE_MS = 60_000;
-    const startedAt = Date.now();
+    const geminiAttempts: Attempt[] = geminiConfigured()
+      ? primaryModels.map((m) => ({ model: m, run: streamChatCompletionDirect }))
+      : [];
+    const proxyAttempts: Attempt[] = aiProxyConfigured()
+      ? primaryModels.slice(0, 2).map((m) => ({ model: `google/${m}`, run: streamChatCompletion }))
+      : [];
     // Propagate browser/app disconnects: once the user cancels or leaves,
     // upstream model calls are aborted instead of running to completion.
     const clientSignal = c.req.raw.signal;
-    for (const { model, run } of attempts) {
-      if (clientSignal?.aborted) return;
-      if (Date.now() - startedAt > OVERALL_DEADLINE_MS) break;
-      // Fail over fast when a model hangs before its first token: if nothing
-      // displayable arrives within this window the attempt is aborted and the
-      // next model in the chain takes over, instead of the user waiting out
-      // the full per-model timeout.
-      const FIRST_TOKEN_TIMEOUT_MS = 4_000;
-      let gotFirstToken = false;
-      const firstTokenController = new AbortController();
-      const firstTokenTimer = setTimeout(() => {
-        if (!gotFirstToken) firstTokenController.abort();
-      }, FIRST_TOKEN_TIMEOUT_MS);
-      try {
-        await stream.writeSSE({ event: "start", data: JSON.stringify({ model }) });
-        // Models may emit JSON ("translation": "...") despite the plain-text
-        // instruction; deltas are filtered so users only ever see the words.
-        let full = "";
-        let emitted = "";
-        const requestSignal = clientSignal
-          ? AbortSignal.any([clientSignal, firstTokenController.signal])
-          : firstTokenController.signal;
-        const raw = await run(
-          {
-            model,
-            maxTokens,
-            messages: [
-              { role: "system", content: systemInstruction },
-              { role: "user", content: prompt },
-            ],
-            signal: requestSignal,
-          },
-          async (piece) => {
-            if (!gotFirstToken) {
-              gotFirstToken = true;
-              clearTimeout(firstTokenTimer);
-            }
-            full += piece;
-            const display = incrementalDisplayText(full);
-            if (display === null) return;
-            const newPart = display.slice(emitted.length);
-            if (newPart) {
-              emitted = display;
-              await stream.writeSSE({ event: "delta", data: JSON.stringify({ text: newPart }) });
-            }
-          }
-        );
-        const trimmed = stripWrapQuotes(extractDisplayText(raw) || emitted);
-        const jsonConfidence = extractConfidence(raw);
-        const confidence =
-          jsonConfidence ??
-          (trimmed.length > 0 && !/\b(sorry|cannot|unable)\b/i.test(trimmed)
-            ? Math.min(98, 88 + Math.min(10, Math.floor(trimmed.length / 80)))
-            : 60);
-        const alternatives = extractAlternatives(raw, trimmed);
-        await stream.writeSSE({
-          event: "confidence",
-          data: JSON.stringify({ confidence }),
-        });
-        await stream.writeSSE({
-          event: "done",
-          data: JSON.stringify({ text: trimmed, model, confidence, alternatives }),
-        });
-        rememberTranslation(text, source, target, { text: trimmed, model, confidence, alternatives });
-        await reportUsageAndLog(trimmed, model, confidence);
-        return;
-      } catch (err) {
-        // Never log user text — only the model and a short error summary.
-        console.error(`[stream] model ${model} failed:`, (err instanceof Error ? err.message : String(err)).slice(0, 160));
-        const message = err instanceof Error ? err.message : String(err);
-        const lower = message.toLowerCase();
-        if (lower.includes("429") || lower.includes("quota") || lower.includes("rate limit")) {
-          await stream.writeSSE({
-            event: "error",
-            data: JSON.stringify({ code: "TOO_MANY_REQUESTS", message }),
+    await stream.writeSSE({ event: "start", data: JSON.stringify({ model: primaryModels[0] ?? "gemini" }) });
+
+    let sawQuotaError = false;
+    let lastQuotaMessage = "";
+
+    /**
+     * Draft-then-refine race. The newest model (most accurate, slower) and the
+     * fastest model start together: the first one to produce words streams
+     * them to the user at once (an instant draft, about 1 s), and the newest
+     * model's answer replaces the draft in the final "done" event when it
+     * arrives within REFINE_MS. All apps show the "done" text as the result.
+     * A model that fails hands over to the next one immediately; when nothing
+     * has produced words after HEDGE_MS another model joins. Resolves with the
+     * chosen answer, or null when every model failed.
+     */
+    type RaceResult = { model: string; raw: string; emitted: string };
+    const race = (
+      group: Attempt[],
+      opts: { parallelDraft: boolean; hedgeMs: number; firstTokenMs: number; refineMs: number }
+    ): Promise<RaceResult | null> =>
+      new Promise((resolve) => {
+        if (group.length === 0) return resolve(null);
+        let streamer: number | null = null; // whose words the user sees
+        let anyToken = false;
+        let settled = false;
+        let launched = 0;
+        const raceStartedAt = Date.now();
+        const controllers: AbortController[] = [];
+        const status: ("running" | "done" | "failed")[] = [];
+        const raws: string[] = [];
+        const shown: string[] = [];
+        const timers: ReturnType<typeof setTimeout>[] = [];
+        const finishWith = (index: number | null) => {
+          if (settled) return;
+          settled = true;
+          for (const t of timers) clearTimeout(t);
+          controllers.forEach((ctrl, j) => {
+            if (j !== index && status[j] === "running") ctrl.abort();
           });
-          return;
-        }
-      } finally {
-        clearTimeout(firstTokenTimer);
-      }
+          resolve(index === null ? null : { model: group[index].model, raw: raws[index], emitted: shown[index] ?? "" });
+        };
+        const firstDraft = () => status.findIndex((s, j) => j > 0 && s === "done");
+        const evaluate = () => {
+          if (settled) return;
+          // The newest (most accurate) model's answer always wins.
+          if (status[0] === "done") return finishWith(0);
+          const draft = firstDraft();
+          if (draft !== -1 && status[0] !== "running") return finishWith(draft);
+          if (draft !== -1) return; // waiting for the refinement (REFINE_MS)
+          if (!status.includes("running")) {
+            if (launched < group.length) launchNext();
+            else finishWith(null);
+          }
+        };
+        const launchNext = () => {
+          if (settled || launched >= group.length || clientSignal?.aborted) return;
+          const index = launched++;
+          const { model, run } = group[index];
+          const controller = new AbortController();
+          controllers[index] = controller;
+          status[index] = "running";
+          const startedAt = Date.now();
+          let gotFirstToken = false;
+          let full = "";
+          timers.push(
+            setTimeout(() => {
+              if (!gotFirstToken) controller.abort();
+            }, opts.firstTokenMs)
+          );
+          timers.push(
+            setTimeout(() => {
+              if (!anyToken && !settled) launchNext();
+            }, opts.hedgeMs)
+          );
+          run(
+            {
+              model,
+              maxTokens,
+              messages: [
+                { role: "system", content: systemInstruction },
+                { role: "user", content: prompt },
+              ],
+              signal: clientSignal ? AbortSignal.any([clientSignal, controller.signal]) : controller.signal,
+            },
+            async (piece) => {
+              if (settled) return;
+              if (!gotFirstToken) {
+                gotFirstToken = true;
+                anyToken = true;
+                recordFirstTokenLatency(model, Date.now() - startedAt);
+              }
+              // Models answer in JSON; deltas are filtered so users only
+              // ever see the words of the translation.
+              full += piece;
+              const display = incrementalDisplayText(full);
+              if (display === null) return;
+              const before = shown[index] ?? "";
+              shown[index] = display;
+              if (streamer === null) streamer = index;
+              if (streamer !== index) return;
+              const newPart = display.slice(before.length);
+              if (newPart) await stream.writeSSE({ event: "delta", data: JSON.stringify({ text: newPart }) });
+            }
+          )
+            .then((raw) => {
+              raws[index] = raw;
+              status[index] = "done";
+              evaluate();
+            })
+            .catch((err: unknown) => {
+              status[index] = "failed";
+              if (settled) return; // cancelled after the answer was chosen
+              const message = err instanceof Error ? err.message : String(err);
+              if (!gotFirstToken) recordModelFailure(model);
+              // Never log user text — only the model and a short error summary.
+              console.log(`[stream] model ${model} failed: ${message.slice(0, 160)}`);
+              const lower = message.toLowerCase();
+              if (lower.includes("429") || lower.includes("quota") || lower.includes("rate limit")) {
+                sawQuotaError = true;
+                lastQuotaMessage = message;
+              }
+              if (streamer === index) streamer = null;
+              evaluate();
+            });
+        };
+        launchNext();
+        if (opts.parallelDraft) launchNext();
+        // Refinement deadline: keep the draft when the newest model is slower.
+        timers.push(
+          setTimeout(() => {
+            const draft = firstDraft();
+            if (draft !== -1) finishWith(draft);
+          }, Math.max(0, opts.refineMs - (Date.now() - raceStartedAt)))
+        );
+      });
+
+    // Gemini direct first: the newest Flash and the fastest Flash start
+    // together (draft about 1 s, refined answer within 7 s), then the backup
+    // AI service with the same models.
+    const outcome =
+      (await race(geminiAttempts, { parallelDraft: true, hedgeMs: 1_500, firstTokenMs: 7_000, refineMs: 7_000 })) ??
+      (clientSignal?.aborted
+        ? null
+        : await race(proxyAttempts, { parallelDraft: false, hedgeMs: 2_000, firstTokenMs: 8_000, refineMs: 8_000 }));
+    if (clientSignal?.aborted) return;
+    if (outcome) {
+      const { model, raw, emitted } = outcome;
+      const trimmed = stripWrapQuotes(extractDisplayText(raw) || emitted);
+      const jsonConfidence = extractConfidence(raw);
+      const confidence =
+        jsonConfidence ??
+        (trimmed.length > 0 && !/\b(sorry|cannot|unable)\b/i.test(trimmed)
+          ? Math.min(98, 88 + Math.min(10, Math.floor(trimmed.length / 80)))
+          : 60);
+      const alternatives = extractAlternatives(raw, trimmed);
+      await stream.writeSSE({ event: "confidence", data: JSON.stringify({ confidence }) });
+      await stream.writeSSE({
+        event: "done",
+        data: JSON.stringify({ text: trimmed, model, confidence, alternatives }),
+      });
+      rememberTranslation(text, source, target, { text: trimmed, model, confidence, alternatives });
+      await reportUsageAndLog(trimmed, model, confidence);
+      return;
     }
     await stream.writeSSE({
       event: "error",
-      data: JSON.stringify({ code: "SERVICE_UNAVAILABLE", message: "All models failed" }),
+      data: sawQuotaError
+        ? JSON.stringify({ code: "TOO_MANY_REQUESTS", message: lastQuotaMessage })
+        : JSON.stringify({ code: "SERVICE_UNAVAILABLE", message: "All models failed" }),
     });
+   } finally {
+    releaseSlot();
+   }
   });
 });
+
+/** Daily AI-word allowance shared by all guests on one network (shared wifi
+ *  at a church or school gets room for many people). */
+function networkDailyWordLimit(): number {
+  const n = Number(process.env.GUEST_NETWORK_DAILY_WORDS);
+  return Number.isFinite(n) && n > 0 ? n : FREE_WORD_LIMIT * 15;
+}
+
+/** One-way hash of a network address, so the raw IP is never stored. */
+async function hashedNetworkKey(networkId: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`zomi-network:${networkId}`));
+  const hex = [...new Uint8Array(digest)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `net:${hex}`;
+}
 
 /**
  * Privacy-safe problem reports from the apps. Body: { reports: [...] } or a

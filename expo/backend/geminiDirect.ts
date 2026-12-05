@@ -125,12 +125,64 @@ function callSignal(req: ChatRequest): AbortSignal {
  * chain as an upgrade attempt, not the default wait.
  */
 export const FALLBACK_TRANSLATION_MODELS: readonly string[] = [
-  "gemini-3.7-flash",
+  "gemini-3.8-flash",
   "gemini-3.6-flash",
-  "gemini-3.1-pro-preview",
+  "gemini-3.7-flash",
   "gemini-3.5-flash",
   "gemini-2.5-flash",
 ];
+
+/**
+ * Only stable, versioned Gemini releases serve translation:
+ * `gemini-3.8-flash`, `gemini-4-flash`, `gemini-3.1-pro`. Codename builds
+ * (`gemini-4-neon`), `-latest` aliases, previews, lite, omni and experimental
+ * models are excluded: in benchmarks they answered 3-6x slower or empty.
+ */
+const STABLE_MODEL = /^gemini-\d+(?:\.\d+)?-(flash|pro)$/;
+
+// ---------------------------------------------------------------------------
+// Observed speed: time to first token per model (exponential moving average),
+// used to pick the fastest backup when the primary model is slow.
+// ---------------------------------------------------------------------------
+
+const KNOWN_FIRST_TOKEN_MS: Record<string, number> = {
+  "gemini-3.8-flash": 1600,
+  "gemini-3.6-flash": 1000,
+  "gemini-3.7-flash": 2500,
+  "gemini-3.5-flash": 1800,
+  "gemini-2.5-flash": 2000,
+};
+const observedFirstTokenMs = new Map<string, number>();
+
+export function recordFirstTokenLatency(model: string, ms: number): void {
+  const id = model.replace(/^google\//, "");
+  const prev = observedFirstTokenMs.get(id) ?? KNOWN_FIRST_TOKEN_MS[id];
+  observedFirstTokenMs.set(id, prev === undefined ? ms : Math.round(prev * 0.7 + ms * 0.3));
+}
+
+/** A model that failed or timed out counts as slow for a while. */
+export function recordModelFailure(model: string): void {
+  recordFirstTokenLatency(model, 8000);
+}
+
+function expectedFirstTokenMs(model: string): number {
+  return observedFirstTokenMs.get(model) ?? KNOWN_FIRST_TOKEN_MS[model] ?? 2500;
+}
+
+/**
+ * Accuracy first, speed as the tiebreak: the newest stable Flash always leads,
+ * and the remaining models are ordered by how fast they have actually been
+ * answering, so the hedged backup is the quickest good model.
+ */
+export function orderForTranslation(models: string[]): string[] {
+  const stable = models.filter((m) => STABLE_MODEL.test(m));
+  const list = stable.length > 0 ? stable : models;
+  if (list.length <= 1) return list;
+  const [primary, ...rest] = list;
+  const flashes = rest.filter((m) => /-flash$/.test(m)).sort((a, b) => expectedFirstTokenMs(a) - expectedFirstTokenMs(b));
+  const others = rest.filter((m) => !/-flash$/.test(m));
+  return [primary, ...flashes, ...others];
+}
 
 /** Hard ceiling on a single model call, so one hung request never stalls the SSE stream. */
 const MODEL_CALL_TIMEOUT_MS = 30_000;
@@ -152,8 +204,7 @@ async function listAvailableModels(): Promise<string[]> {
   return (payload.models ?? [])
     .filter((m) => (m.supportedGenerationMethods ?? []).includes("generateContent"))
     .map((m) => (m.name ?? "").replace(/^models\//, ""))
-    .filter((name) => /^gemini-\d/.test(name))
-    .filter((name) => !/(embedding|imagen|aqa|live|native-audio|tts|omni)/.test(name));
+    .filter((name) => STABLE_MODEL.test(name));
 }
 
 /**
@@ -168,12 +219,9 @@ function rankModels(models: string[]): string[] {
     const version = Math.round(Number(id.match(/^gemini-(\d+(?:\.\d+)?)/)?.[1] ?? 0) * 10);
     // Within one generation: Flash first (fast + high quality), Pro second
     // (accurate but slow), Flash-Lite last (fast but weakest).
-    const tier = /flash-lite/.test(id) ? 0 : /flash/.test(id) ? 20 : /pro/.test(id) ? 10 : 5;
-    let penalty = 0;
-    if (/exp|deprecated/.test(id)) penalty = 15;
-    else if (/thinking/.test(id)) penalty = 12;
-    else if (/preview/.test(id)) penalty = 3;
-    return version * 1000 + tier - penalty;
+    // Flash leads every Pro: Pro adds seconds of latency to each translation.
+    const tier = /-flash$/.test(id) ? 100_000 : 0;
+    return tier + version * 100;
   };
   return [...models].sort((a, b) => score(b) - score(a));
 }
@@ -192,13 +240,17 @@ let modelListPromise: Promise<string[]> | null = null;
  * background, so the first request pays zero discovery latency.
  */
 export async function translationModelChain(): Promise<string[]> {
+  return orderForTranslation(await discoveredModelChain());
+}
+
+async function discoveredModelChain(): Promise<string[]> {
   if (modelListCache && Date.now() - modelListCache.fetchedAt < MODEL_LIST_TTL_MS) {
     return modelListCache.models;
   }
   if (!modelListPromise) {
     modelListPromise = (async () => {
       try {
-        const ranked = rankModels(await listAvailableModels()).slice(0, 5);
+        const ranked = rankModels(await listAvailableModels()).slice(0, 4);
         if (ranked.length > 0) {
           modelListCache = { models: ranked, fetchedAt: Date.now() };
           return ranked;

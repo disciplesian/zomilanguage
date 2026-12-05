@@ -141,6 +141,7 @@ data class UsageInfo(val wordsUsed: Int, val wordLimit: Int, val signedIn: Boole
 fun friendlyServiceMessage(code: String?): String? = when (code) {
     "rate_limited", "TOO_MANY_REQUESTS" -> "Lots of translations at once. Please wait a moment and try again."
     "text_too_long" -> "That's a long text. Please translate up to 500 characters at a time, or sign in for longer texts."
+    "invalid_text" -> "This text repeats the same letters over and over. Please enter a real word or sentence."
     "dictionary_only" -> "Sentence translation is busy right now. Dictionary words still work. Please try again shortly."
     "blocked" -> "Translation isn't available on this device right now. Contact support@zomitranslator.com if this seems wrong."
     else -> null

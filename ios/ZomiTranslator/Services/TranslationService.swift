@@ -123,7 +123,7 @@ nonisolated final class TranslationService: Sendable {
                                 }
                                 errorCode = ((try? JSONSerialization.jsonObject(with: Data(raw.utf8))) as? [String: Any])?["error"] as? String
                             }
-                            if let errorCode, ["word_limit_reached", "rate_limited", "text_too_long", "dictionary_only", "blocked"].contains(errorCode) {
+                            if let errorCode, ["word_limit_reached", "rate_limited", "text_too_long", "invalid_text", "dictionary_only", "blocked"].contains(errorCode) {
                                 continuation.yield(.failure(message: errorCode))
                                 break streamLoop
                             }
