@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowLeftRight,
@@ -99,7 +99,7 @@ function TranslationPanel({
 }
 
 const SharedTranslation = () => {
-  const { id = '' } = useParams<{ id: string }>();
+  const { id = '' } = useParams({ strict: false }) as { id?: string };
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ['shared-translation', id],
     queryFn: () => fetchSharedTranslation(id),

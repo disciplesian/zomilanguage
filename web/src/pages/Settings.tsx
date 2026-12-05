@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, type LinkProps } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
   ChevronRight,
@@ -33,7 +33,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 
-function Row({ to, icon: Icon, label, tint }: { to: string; icon: LucideIcon; label: string; tint: string }) {
+function Row({ to, icon: Icon, label, tint }: { to: LinkProps['to']; icon: LucideIcon; label: string; tint: string }) {
   return (
     <Link to={to} className="flex min-h-14 items-center gap-3.5 rounded-xl px-3 transition-colors hover:bg-white/5">
       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10" style={{ color: tint }}>

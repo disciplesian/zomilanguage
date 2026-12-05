@@ -1,12 +1,12 @@
 import { type ReactNode } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation, type LinkProps } from '@tanstack/react-router';
 import { Languages, BookOpen, History, Settings, BadgeCheck, UserRound } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useUiLanguage } from '@/lib/i18n';
 
 interface NavItem {
-  to: string;
+  to: LinkProps['to'];
   label: string;
   icon: typeof Languages;
   match: (path: string) => boolean;
@@ -56,7 +56,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               const active = item.match(location.pathname);
               const Icon = item.icon;
               return (
-                <NavLink
+                <Link
                   key={item.to}
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
@@ -67,7 +67,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 >
                   <Icon className="h-5 w-5" aria-hidden="true" />
                   {t(item.label)}
-                </NavLink>
+                </Link>
               );
             })}
           </nav>
@@ -108,7 +108,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             const active = item.match(location.pathname);
             const Icon = item.icon;
             return (
-              <NavLink
+              <Link
                 key={item.to}
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
@@ -119,7 +119,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               >
                 <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
                 {t(item.label)}
-              </NavLink>
+              </Link>
             );
           })}
         </div>

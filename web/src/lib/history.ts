@@ -70,6 +70,9 @@ export const history = {
 };
 
 /** React hook returning the live history list. */
+const NO_ITEMS: HistoryItem[] = [];
+
+/** React hook returning the live history list (empty while rendering on the server and hydrating). */
 export function useHistory(): HistoryItem[] {
-  return useSyncExternalStore(history.subscribe, history.all, history.all);
+  return useSyncExternalStore(history.subscribe, history.all, () => NO_ITEMS);
 }

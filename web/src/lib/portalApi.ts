@@ -485,7 +485,10 @@ export async function fetchEntryExamples(
     if (opts?.signal?.aborted) throw err;
     throw new Error('offline');
   }
-  if (!res.ok) throw new Error(String((await res.json().catch(() => ({}))).error ?? `HTTP ${res.status}`));
+  if (!res.ok) {
+    const failure = (await res.json().catch(() => ({}))) as { error?: unknown };
+    throw new Error(String(failure.error ?? `HTTP ${res.status}`));
+  }
   const body = (await res.json()) as { examples?: EntryExample[] };
   return Array.isArray(body.examples) ? body.examples : [];
 }

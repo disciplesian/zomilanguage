@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import {
   ArrowLeftRight,
   BadgeCheck,
@@ -67,10 +67,26 @@ const Translate = () => {
   const [error, setError] = useState<string | null>(null);
   const [isLimit, setIsLimit] = useState<boolean>(false);
   const [freeLeft, setFreeLeft] = useState<number | null>(null);
-  const [consent, setConsent] = useState<boolean>(() => localStorage.getItem(CONSENT_KEY) === '1');
+  // Saved choices live in the browser; the page is first rendered on the server, so they are read after mount.
+  const [prefsLoaded, setPrefsLoaded] = useState<boolean>(false);
+  const [consent, setConsent] = useState<boolean>(false);
   // Read by runTranslation so agreeing takes effect immediately (state updates land a render later).
   const consentRef = useRef<boolean>(consent);
-  const [showBanner, setShowBanner] = useState<boolean>(() => localStorage.getItem(BANNER_KEY) !== '1');
+  const [showBanner, setShowBanner] = useState<boolean>(false);
+  useEffect(() => {
+    let savedConsent = false;
+    let bannerDismissed = false;
+    try {
+      savedConsent = localStorage.getItem(CONSENT_KEY) === '1';
+      bannerDismissed = localStorage.getItem(BANNER_KEY) === '1';
+    } catch {
+      // storage unavailable (private mode)
+    }
+    consentRef.current = savedConsent;
+    setConsent(savedConsent);
+    setShowBanner(!bannerDismissed);
+    setPrefsLoaded(true);
+  }, []);
   const [turns, setTurns] = useState<number>(0);
   const abortRef = useRef<AbortController | null>(null);
   const debounceRef = useRef<number | null>(null);
@@ -314,7 +330,7 @@ const Translate = () => {
           </div>
         )}
 
-        {!consent && (
+        {prefsLoaded && !consent && (
           <GlassCard tint="cyan" className="mb-4">
             <p className="text-sm leading-relaxed text-white/85">
               Dictionary words are translated in your browser. Sentences are sent securely to the Zomi AI translation

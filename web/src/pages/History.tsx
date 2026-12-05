@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import { Copy, History as HistoryIcon, Search, Star, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
