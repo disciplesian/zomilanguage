@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createTRPCRouter, dbProcedure } from '../../create-context';
 import type { Feedback } from '@/backend/db/schema';
+import { getAdminClient } from '@/backend/db/client';
 
 /** Raw feedback row (snake_case columns from Postgres). */
 interface FeedbackRow {
@@ -41,9 +42,9 @@ const feedbackRouter = createTRPCRouter({
       deviceInfo: z.string().optional(),
       appVersion: z.string().optional(),
     }))
-    .mutation(async ({ ctx, input }) => {
+    .mutation(async ({ input }) => {
       const { deviceId, ...rest } = input;
-      const { data, error } = await ctx.db.client
+      const { data, error } = await getAdminClient()
         .from('feedback')
         .insert({
           user_id: deviceId || 'anonymous',
@@ -59,37 +60,8 @@ const feedbackRouter = createTRPCRouter({
       if (error) throw new Error(error.message);
       return mapFeedbackRow(data as FeedbackRow);
     }),
-
-  list: dbProcedure
-    .input(z.object({
-      status: z.enum(['new', 'in_progress', 'resolved', 'closed']).optional(),
-      type: z.enum(['bug', 'feature', 'translation', 'general']).optional(),
-      limit: z.number().min(1).max(100).default(50),
-    }))
-    .query(async ({ ctx, input }) => {
-      let q = ctx.db.client.from('feedback').select('*');
-      if (input.status) q = q.eq('status', input.status);
-      if (input.type) q = q.eq('type', input.type);
-      const { data, error } = await q
-        .order('created_at', { ascending: false })
-        .limit(input.limit);
-      if (error) throw new Error(error.message);
-      return ((data ?? []) as FeedbackRow[]).map(mapFeedbackRow);
-    }),
-
-  updateStatus: dbProcedure
-    .input(z.object({
-      feedbackId: z.string(),
-      status: z.enum(['new', 'in_progress', 'resolved', 'closed']),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      const { error } = await ctx.db.client
-        .from('feedback')
-        .update({ status: input.status, updated_at: new Date().toISOString() })
-        .eq('id', input.feedbackId);
-      if (error) throw new Error(error.message);
-      return { success: true };
-    }),
+  // Reading or changing all feedback is done by the team in Supabase, not
+  // through this public API.
 });
 
 export default feedbackRouter;

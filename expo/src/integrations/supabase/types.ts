@@ -22,15 +22,16 @@ export type Database = {
         Row: {
           action: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           email: string
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           email?: string
           id?: string
           user_id: string
@@ -38,7 +39,7 @@ export type Database = {
         Update: {
           action?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           email?: string
           id?: string
           user_id?: string
@@ -51,6 +52,7 @@ export type Database = {
           updated_at: string
           words_used: number
         }
+        ComputedFields: never
         Insert: {
           anonymous_id: string
           updated_at?: string
@@ -68,6 +70,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           value: string
@@ -85,6 +88,7 @@ export type Database = {
           note: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           kind?: string
@@ -111,6 +115,7 @@ export type Database = {
           screen: string
           signature: string
         }
+        ComputedFields: never
         Insert: {
           app_version: string
           count?: number
@@ -146,6 +151,7 @@ export type Database = {
           updated_by: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           count?: number
           file_name?: string | null
@@ -180,6 +186,7 @@ export type Database = {
           total_rows: number
           version: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string
@@ -217,6 +224,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           app_version?: string | null
           content: string
@@ -245,7 +253,7 @@ export type Database = {
       }
       gemini_usage_daily: {
         Row: {
-          by_model: Json
+          by_model: NonNullable<Json>
           day: string
           errors: number
           output_tokens: number
@@ -253,8 +261,9 @@ export type Database = {
           requests: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          by_model?: Json
+          by_model?: NonNullable<Json>
           day: string
           errors?: number
           output_tokens?: number
@@ -263,7 +272,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          by_model?: Json
+          by_model?: NonNullable<Json>
           day?: string
           errors?: number
           output_tokens?: number
@@ -283,6 +292,7 @@ export type Database = {
           target_id: string
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -315,6 +325,7 @@ export type Database = {
           verification_status: string
           verified: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
@@ -351,6 +362,7 @@ export type Database = {
           target_language: string
           translated_text: string
         }
+        ComputedFields: never
         Insert: {
           confidence?: number
           created_at?: string
@@ -389,6 +401,7 @@ export type Database = {
           translation_type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name?: string | null
@@ -429,6 +442,7 @@ export type Database = {
           user_id: string
           word_count: number
         }
+        ComputedFields: never
         Insert: {
           confidence?: number
           created_at?: string
@@ -463,6 +477,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contributions_count?: number
           points?: number
@@ -485,20 +500,21 @@ export type Database = {
       }
       user_sync: {
         Row: {
-          glossary: Json
-          translations: Json
+          glossary: NonNullable<Json>
+          translations: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          glossary?: Json
-          translations?: Json
+          glossary?: NonNullable<Json>
+          translations?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
-          glossary?: Json
-          translations?: Json
+          glossary?: NonNullable<Json>
+          translations?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -522,6 +538,7 @@ export type Database = {
           votes: number
           zomi: string
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -737,7 +754,7 @@ export type Database = {
         }
         Returns: Json
       }
-      user_id: { Args: never; Returns: string }
+      user_id: { Args: Record<PropertyKey, never>; Returns: string }
       zomi_is_admin: { Args: { p_user_id: string }; Returns: boolean }
       zomi_verify: { Args: { p_secret: string }; Returns: undefined }
     }

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createTRPCRouter, dbProcedure } from '../../create-context';
 import type { TranslationHistory } from '@/backend/db/schema';
+import { getAdminClient } from '@/backend/db/client';
 
 /** Raw translation_history row (snake_case columns from Postgres). */
 interface HistoryRow {
@@ -42,8 +43,8 @@ const historyRouter = createTRPCRouter({
       type: z.enum(['text', 'image', 'document', 'audio']).optional(),
       search: z.string().optional(),
     }))
-    .query(async ({ ctx, input }) => {
-      let q = ctx.db.client.from('translation_history').select('*').eq('user_id', input.deviceId);
+    .query(async ({ input }) => {
+      let q = getAdminClient().from('translation_history').select('*').eq('user_id', input.deviceId);
 
       if (input.type) {
         q = q.eq('translation_type', input.type);
@@ -66,8 +67,8 @@ const historyRouter = createTRPCRouter({
 
   favorites: dbProcedure
     .input(z.object({ deviceId: z.string() }))
-    .query(async ({ ctx, input }) => {
-      const { data, error } = await ctx.db.client
+    .query(async ({ input }) => {
+      const { data, error } = await getAdminClient()
         .from('translation_history')
         .select('*')
         .eq('user_id', input.deviceId)
@@ -90,7 +91,7 @@ const historyRouter = createTRPCRouter({
     }))
     .mutation(async ({ ctx, input }) => {
       const { deviceId, ...rest } = input;
-      const { data, error } = await ctx.db.client
+      const { data, error } = await getAdminClient()
         .from('translation_history')
         .insert({
           user_id: deviceId,
@@ -126,8 +127,8 @@ const historyRouter = createTRPCRouter({
       id: z.string(),
       deviceId: z.string(),
     }))
-    .mutation(async ({ ctx, input }) => {
-      const { data, error } = await ctx.db.client
+    .mutation(async ({ input }) => {
+      const { data, error } = await getAdminClient()
         .from('translation_history')
         .select('*')
         .eq('id', input.id)
@@ -141,7 +142,7 @@ const historyRouter = createTRPCRouter({
       }
 
       const next = !item.is_favorite;
-      const { error: updateError } = await ctx.db.client
+      const { error: updateError } = await getAdminClient()
         .from('translation_history')
         .update({ is_favorite: next })
         .eq('id', input.id)
@@ -156,8 +157,8 @@ const historyRouter = createTRPCRouter({
       id: z.string(),
       deviceId: z.string(),
     }))
-    .mutation(async ({ ctx, input }) => {
-      const { error } = await ctx.db.client
+    .mutation(async ({ input }) => {
+      const { error } = await getAdminClient()
         .from('translation_history')
         .delete()
         .eq('id', input.id)
@@ -168,8 +169,8 @@ const historyRouter = createTRPCRouter({
 
   clear: dbProcedure
     .input(z.object({ deviceId: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const { error } = await ctx.db.client
+    .mutation(async ({ input }) => {
+      const { error } = await getAdminClient()
         .from('translation_history')
         .delete()
         .eq('user_id', input.deviceId);

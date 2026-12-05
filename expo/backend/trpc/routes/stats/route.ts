@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createTRPCRouter, dbProcedure } from '../../create-context';
 import type { UserStats } from '@/backend/db/schema';
+import { getAdminClient } from '@/backend/db/client';
 
 /** Raw user_stats row (snake_case columns from Postgres). */
 interface StatsRow {
@@ -28,8 +29,8 @@ function mapStatsRow(row: StatsRow): UserStats {
 const statsRouter = createTRPCRouter({
   leaderboard: dbProcedure
     .input(z.object({ limit: z.number().min(1).max(100).default(10) }))
-    .query(async ({ ctx, input }) => {
-      const { data, error } = await ctx.db.client
+    .query(async ({ input }) => {
+      const { data, error } = await getAdminClient()
         .from('user_stats')
         .select('*')
         .order('points', { ascending: false })
@@ -40,8 +41,8 @@ const statsRouter = createTRPCRouter({
 
   myStats: dbProcedure
     .input(z.object({ deviceId: z.string() }))
-    .query(async ({ ctx, input }) => {
-      const { data } = await ctx.db.client
+    .query(async ({ input }) => {
+      const { data } = await getAdminClient()
         .from('user_stats')
         .select('*')
         .eq('user_id', input.deviceId)
@@ -49,7 +50,7 @@ const statsRouter = createTRPCRouter({
       const existing = (data ?? null) as StatsRow | null;
       if (existing) return mapStatsRow(existing);
 
-      const { data: created, error } = await ctx.db.client
+      const { data: created, error } = await getAdminClient()
         .from('user_stats')
         .insert({
           user_id: input.deviceId,

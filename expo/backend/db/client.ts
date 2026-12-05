@@ -9,6 +9,11 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
  * ZOMI_BACKEND_DB_SECRET, a server-only credential that is never inlined in
  * client bundles. Public, non-sensitive reads (published dictionary dataset,
  * shared translation links) use plain table selects with read-only policies.
+ *
+ * The legacy tables (translation_history, user_stats, word_contribution,
+ * feedback, moderation_action) have RLS on and no public policies at all; the
+ * backend reaches them through `admin`, which uses the server-only
+ * SUPABASE_SERVICE_ROLE_KEY. Never send that key to a client.
  */
 export interface ZomiDB {
   /** Calls a SECURITY DEFINER RPC, injecting the backend secret. */
@@ -18,6 +23,26 @@ export interface ZomiDB {
 }
 
 let client: SupabaseClient | null = null;
+let adminClient: SupabaseClient | null = null;
+
+/**
+ * Server-only client with the service role key, for the locked legacy tables.
+ * Fails closed: without the key these routes error instead of falling back to
+ * the public key.
+ */
+export function getAdminClient(): SupabaseClient {
+  if (!adminClient) {
+    const url = process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL || "";
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+    if (!url || !key) {
+      throw new Error("SUPABASE_SERVICE_ROLE_KEY not configured");
+    }
+    adminClient = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
+  return adminClient;
+}
 
 function resolveConfig(): { url: string; key: string } {
   const url = process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL || "";

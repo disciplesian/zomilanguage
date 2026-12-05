@@ -73,7 +73,7 @@ function allowedOrigin(origin: string): string | null {
   }
   const extra = (process.env.ALLOWED_ORIGINS ?? "")
     .split(",")
-    .map((s) => s.trim().toLowerCase())
+    .map((s: string) => s.trim().toLowerCase())
     .filter(Boolean);
   if (extra.includes(origin.toLowerCase())) return origin;
   const ok =

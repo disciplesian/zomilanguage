@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createTRPCRouter, dbProcedure } from '../../create-context';
 import type { WordContribution } from '@/backend/db/schema';
+import { getAdminClient } from '@/backend/db/client';
 
 /** Raw word_contribution row (snake_case columns from Postgres). */
 interface WordRow {
@@ -49,26 +50,14 @@ function sanitizeSearch(value: string): string {
 const wordsRouter = createTRPCRouter({
   list: dbProcedure
     .input(z.object({
-      status: z.enum(['pending', 'approved', 'rejected']).optional(),
       limit: z.number().min(1).max(100).default(50),
     }))
-    .query(async ({ ctx, input }) => {
-      let q = ctx.db.client.from('word_contribution').select('*');
-      q = input.status ? q.eq('status', input.status) : q.eq('status', 'approved');
+    .query(async ({ input }) => {
+      // Public list shows approved words only.
+      const q = getAdminClient().from('word_contribution').select('*').eq('status', 'approved');
       const { data, error } = await q
         .order('created_at', { ascending: false })
         .limit(input.limit);
-      if (error) throw new Error(error.message);
-      return ((data ?? []) as WordRow[]).map(mapWordRow);
-    }),
-
-  pending: dbProcedure
-    .query(async ({ ctx }) => {
-      const { data, error } = await ctx.db.client
-        .from('word_contribution')
-        .select('*')
-        .eq('status', 'pending')
-        .order('created_at', { ascending: true });
       if (error) throw new Error(error.message);
       return ((data ?? []) as WordRow[]).map(mapWordRow);
     }),
@@ -86,7 +75,7 @@ const wordsRouter = createTRPCRouter({
     }))
     .mutation(async ({ ctx, input }) => {
       const { deviceId, ...rest } = input;
-      const { data, error } = await ctx.db.client
+      const { data, error } = await getAdminClient()
         .from('word_contribution')
         .insert({
           user_id: deviceId,
@@ -120,15 +109,15 @@ const wordsRouter = createTRPCRouter({
 
   vote: dbProcedure
     .input(z.object({ wordId: z.string() }))
-    .mutation(async ({ ctx, input }) => {
-      const { data } = await ctx.db.client
+    .mutation(async ({ input }) => {
+      const { data } = await getAdminClient()
         .from('word_contribution')
         .select('id, votes')
         .eq('id', input.wordId)
         .maybeSingle();
       const row = (data ?? null) as { id: string; votes: number } | null;
       if (row) {
-        const { error } = await ctx.db.client
+        const { error } = await getAdminClient()
           .from('word_contribution')
           .update({ votes: row.votes + 1, updated_at: new Date().toISOString() })
           .eq('id', input.wordId);
@@ -137,46 +126,14 @@ const wordsRouter = createTRPCRouter({
       return { success: true };
     }),
 
-  moderate: dbProcedure
-    .input(z.object({
-      wordId: z.string(),
-      status: z.enum(['approved', 'rejected']),
-      note: z.string().optional(),
-      moderatorId: z.string().optional(),
-    }))
-    .mutation(async ({ ctx, input }) => {
-      const now = new Date().toISOString();
-      const { error } = await ctx.db.client
-        .from('word_contribution')
-        .update({
-          status: input.status,
-          moderator_note: input.note ?? null,
-          moderator_id: input.moderatorId || 'system',
-          updated_at: now,
-        })
-        .eq('id', input.wordId);
-      if (error) throw new Error(error.message);
-
-      if (input.moderatorId) {
-        const { error: actionError } = await ctx.db.client.from('moderation_action').insert({
-          moderator_id: input.moderatorId,
-          target_type: 'word',
-          target_id: input.wordId,
-          action: input.status === 'approved' ? 'approve' : 'reject',
-          reason: input.note ?? null,
-        });
-        if (actionError) throw new Error(actionError.message);
-      }
-
-      return { success: true };
-    }),
+  // Moderation happens in Supabase by the team, not through this public API.
 
   search: dbProcedure
     .input(z.object({ query: z.string().min(1) }))
-    .query(async ({ ctx, input }) => {
+    .query(async ({ input }) => {
       const s = sanitizeSearch(input.query);
       if (!s) return [];
-      const { data, error } = await ctx.db.client
+      const { data, error } = await getAdminClient()
         .from('word_contribution')
         .select('*')
         .eq('status', 'approved')
