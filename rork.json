@@ -9,7 +9,10 @@
     {
       "name": "Zomi Translator",
       "path": "ios",
-      "framework": "swift"
+      "framework": "swift",
+      "settings": {
+        "iosBundleId": "com.zomitranslator.app"
+      }
     },
     {
       "name": "Zomi Language Portal",
