@@ -18,17 +18,15 @@
 import Foundation
 
 enum Config {
-    nonisolated static let EXPO_PUBLIC_PROJECT_ID = "c71czcicbp014dj0l1fu3"
     nonisolated static let EXPO_PUBLIC_RORK_API_BASE_URL = "https://c71czcicbp014dj0l1fu3-backend.rork.app"
-    nonisolated static let EXPO_PUBLIC_RORK_APP_KEY = ""
-    nonisolated static let EXPO_PUBLIC_RORK_AUTH_URL = "https://api.rork.com"
     nonisolated static let EXPO_PUBLIC_RORK_FUNCTIONS_URL = "https://zomilanguage-backend.rork.app"
+    nonisolated static let EXPO_PUBLIC_SUPABASE_ANON_KEY = ""
+    nonisolated static let EXPO_PUBLIC_SUPABASE_URL = ""
 
     nonisolated static let allValues: [String: String] = [
-        "EXPO_PUBLIC_PROJECT_ID": EXPO_PUBLIC_PROJECT_ID,
         "EXPO_PUBLIC_RORK_API_BASE_URL": EXPO_PUBLIC_RORK_API_BASE_URL,
-        "EXPO_PUBLIC_RORK_APP_KEY": EXPO_PUBLIC_RORK_APP_KEY,
-        "EXPO_PUBLIC_RORK_AUTH_URL": EXPO_PUBLIC_RORK_AUTH_URL,
         "EXPO_PUBLIC_RORK_FUNCTIONS_URL": EXPO_PUBLIC_RORK_FUNCTIONS_URL,
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": EXPO_PUBLIC_SUPABASE_ANON_KEY,
+        "EXPO_PUBLIC_SUPABASE_URL": EXPO_PUBLIC_SUPABASE_URL,
     ]
 }

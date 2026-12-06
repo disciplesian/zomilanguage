@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Google / Apple sign-in card for the Settings screen — visual clone of the
-/// Expo AuthCard. Signs the user in via Rork Auth so the same account works
-/// across the Zomi Translator apps.
+/// Google / Apple / Facebook sign-in card for the Settings screen. The same
+/// account works on the website and the Android app.
 struct AccountCard: View {
     @Environment(AuthManager.self) private var auth
     @Environment(ThemeManager.self) private var theme
@@ -77,27 +76,60 @@ struct AccountCard: View {
                     Spacer()
                 }
                 .padding(.vertical, 8)
+            } else if !auth.providersLoaded {
+                HStack {
+                    Spacer()
+                    ProgressView()
+                        .tint(colors.accent)
+                    Spacer()
+                }
+                .padding(.vertical, 8)
+            } else if auth.enabledProviders.isEmpty {
+                Text("Sign-in is being set up and will be available soon. You can keep translating as a guest.")
+                    .scaledFont(size: 13)
+                    .foregroundStyle(colors.textSecondary)
+                    .padding(12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.black.opacity(0.15))
+                    .clipShape(.rect(cornerRadius: 10))
             } else {
-                HStack(spacing: 10) {
-                    providerButton(
-                        title: "Google",
-                        icon: googleIcon,
-                        background: Color(hex: 0x4285F4, alpha: 0.9),
-                        border: .clear
-                    ) {
-                        Haptics.light()
-                        Task { await auth.signIn(provider: "google") }
+                VStack(spacing: 10) {
+                    if auth.enabledProviders.contains(.apple) {
+                        providerButton(
+                            title: "Continue with Apple",
+                            icon: Image(systemName: "apple.logo")
+                                .scaledFont(size: 16, weight: .semibold)
+                                .foregroundStyle(.white),
+                            background: Color(hex: 0x141418, alpha: 0.95),
+                            border: Color.white.opacity(0.15)
+                        ) {
+                            Haptics.light()
+                            Task { await auth.signIn(provider: .apple) }
+                        }
                     }
-                    providerButton(
-                        title: "Apple",
-                        icon: Image(systemName: "apple.logo")
-                            .scaledFont(size: 16, weight: .semibold)
-                            .foregroundStyle(.white),
-                        background: Color(hex: 0x141418, alpha: 0.95),
-                        border: Color.white.opacity(0.15)
-                    ) {
-                        Haptics.light()
-                        Task { await auth.signIn(provider: "apple") }
+                    if auth.enabledProviders.contains(.google) {
+                        providerButton(
+                            title: "Continue with Google",
+                            icon: googleIcon,
+                            background: Color(hex: 0x4285F4, alpha: 0.9),
+                            border: .clear
+                        ) {
+                            Haptics.light()
+                            Task { await auth.signIn(provider: .google) }
+                        }
+                    }
+                    if auth.enabledProviders.contains(.facebook) {
+                        providerButton(
+                            title: "Continue with Facebook",
+                            icon: Text("f")
+                                .scaledFont(size: 18, weight: .heavy)
+                                .foregroundStyle(.white),
+                            background: Color(hex: 0x1877F2),
+                            border: .clear
+                        ) {
+                            Haptics.light()
+                            Task { await auth.signIn(provider: .facebook) }
+                        }
                     }
                 }
 
@@ -168,7 +200,7 @@ struct AccountCard: View {
         }
         .buttonStyle(PressableButtonStyle())
         .disabled(auth.isSigningIn)
-        .accessibilityLabel("Sign in with \(title)")
+        .accessibilityLabel(title)
     }
 
     // MARK: - Signed in

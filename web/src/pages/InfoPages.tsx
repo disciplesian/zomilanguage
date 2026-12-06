@@ -6,7 +6,7 @@ import { INFO, type InfoSection, type LegalPage } from '@/lib/infoPages';
 function SectionCard({ section, tint }: { section: InfoSection; tint?: 'cyan' | 'green' | 'pink' }) {
   return (
     <GlassCard tint={tint}>
-      <h2 className="text-lg font-bold">{section.title}</h2>
+      <h2 id={section.id} className="scroll-mt-24 text-lg font-bold">{section.title}</h2>
       <div className="mt-2 space-y-2.5 text-[15px] leading-relaxed text-white/85">
         {section.body && <p>{section.body}</p>}
         {section.paragraphs?.map((p) => <p key={p}>{p}</p>)}
@@ -58,7 +58,7 @@ function Legal({ page }: { page: LegalPage }) {
         </GlassCard>
         <p className="px-1 text-[15px] leading-relaxed text-white/85">{page.intro}</p>
         {page.sections.map((s) => (
-          <SectionCard key={s.title} section={s} />
+          <SectionCard key={s.id ?? s.title} section={s} />
         ))}
       </div>
     </SiteLayout>

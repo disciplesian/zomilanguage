@@ -6,10 +6,10 @@ import {
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
-import { Chrome, Apple, LogOut, RefreshCw, Cloud } from 'lucide-react-native';
+import { Chrome, Apple, Facebook, LogOut, RefreshCw, Cloud } from 'lucide-react-native';
 import GlassCard from './GlassCard';
 import Colors from '@/constants/colors';
-import { useAuth } from '@/contexts/AuthContext';
+import { useAuth, type AuthProviderName } from '@/contexts/AuthContext';
 import { useSync } from '@/contexts/SyncContext';
 
 function formatSyncTime(timestamp: number | null): string {
@@ -23,13 +23,45 @@ function formatSyncTime(timestamp: number | null): string {
   return `Synced ${Math.floor(hours / 24)}d ago`;
 }
 
+const PROVIDER_META: Record<
+  AuthProviderName,
+  { label: string; icon: React.ReactNode; style: object }
+> = {
+  apple: {
+    label: 'Apple',
+    icon: <Apple size={18} color="#FFFFFF" />,
+    style: { backgroundColor: 'rgba(20, 20, 24, 0.95)', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.15)' },
+  },
+  google: {
+    label: 'Google',
+    icon: <Chrome size={18} color="#FFFFFF" />,
+    style: { backgroundColor: 'rgba(66, 133, 244, 0.9)' },
+  },
+  facebook: {
+    label: 'Facebook',
+    icon: <Facebook size={18} color="#FFFFFF" />,
+    style: { backgroundColor: '#1877F2' },
+  },
+};
+
 /**
  * Account & cloud-sync card for the profile screen. Signs the user in with
- * Google or Apple (Rork Auth); once signed in, glossary and saved
+ * Google, Apple or Facebook; once signed in, glossary and saved
  * translations sync automatically across devices.
  */
 export default function AuthCard() {
-  const { user, isLoading, isSigningIn, error, signIn, signOut, clearError } = useAuth();
+  const {
+    user,
+    isLoading,
+    isSigningIn,
+    error,
+    providers,
+    providersLoaded,
+    canSignInHere,
+    signIn,
+    signOut,
+    clearError,
+  } = useAuth();
   const { status, lastSyncedAt } = useSync();
 
   if (isLoading) {
@@ -56,30 +88,36 @@ export default function AuthCard() {
           </TouchableOpacity>
         ) : null}
 
-        {isSigningIn ? (
+        {!canSignInHere ? (
+          <Text style={styles.note}>
+            Sign in on zomitranslator.com or in the Zomi Translator app. Your glossary and saved
+            translations stay on this device until then.
+          </Text>
+        ) : isSigningIn || !providersLoaded ? (
           <ActivityIndicator size="small" color={Colors.accent} style={styles.spinner} />
+        ) : providers.length === 0 ? (
+          <Text style={styles.note}>
+            Sign-in is being set up and will be available soon. You can keep translating as a guest.
+          </Text>
         ) : (
-          <View style={styles.buttonRow}>
-            <TouchableOpacity
-              style={[styles.button, styles.googleButton]}
-              onPress={() => signIn('google')}
-              disabled={isSigningIn}
-              activeOpacity={0.85}
-              accessibilityLabel="Sign in with Google"
-            >
-              <Chrome size={18} color="#4285F4" />
-              <Text style={[styles.buttonText, { color: '#FFFFFF' }]}>Google</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.button, styles.appleButton]}
-              onPress={() => signIn('apple')}
-              disabled={isSigningIn}
-              activeOpacity={0.85}
-              accessibilityLabel="Sign in with Apple"
-            >
-              <Apple size={18} color="#FFFFFF" />
-              <Text style={[styles.buttonText, { color: '#FFFFFF' }]}>Apple</Text>
-            </TouchableOpacity>
+          <View style={styles.buttonColumn}>
+            {providers.map((provider) => {
+              const meta = PROVIDER_META[provider];
+              return (
+                <TouchableOpacity
+                  key={provider}
+                  style={[styles.button, meta.style]}
+                  onPress={() => signIn(provider)}
+                  disabled={isSigningIn}
+                  activeOpacity={0.85}
+                  accessibilityLabel={`Continue with ${meta.label}`}
+                  testID={`sign-in-${provider}`}
+                >
+                  {meta.icon}
+                  <Text style={styles.buttonText}>Continue with {meta.label}</Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
         )}
       </GlassCard>
@@ -180,9 +218,16 @@ const styles = StyleSheet.create({
   spinner: {
     marginBottom: 8,
   },
-  buttonRow: {
-    flexDirection: 'row',
+  buttonColumn: {
     gap: 10,
+  },
+  note: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    lineHeight: 17,
+    backgroundColor: 'rgba(0, 0, 0, 0.15)',
+    borderRadius: 10,
+    padding: 10,
   },
   button: {
     flex: 1,
@@ -193,17 +238,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 12,
   },
-  googleButton: {
-    backgroundColor: 'rgba(66, 133, 244, 0.9)',
-  },
-  appleButton: {
-    backgroundColor: 'rgba(20, 20, 24, 0.95)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-  },
   buttonText: {
     fontSize: 14,
     fontWeight: '600',
+    color: '#FFFFFF',
   },
   signedInHeader: {
     flexDirection: 'row',

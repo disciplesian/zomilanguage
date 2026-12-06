@@ -5,18 +5,28 @@ import android.content.Intent
 import android.net.Uri
 import android.util.Base64
 import io.ktor.client.call.body
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.request.get
+import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import java.io.IOException
 import java.security.MessageDigest
 import java.security.SecureRandom
 
@@ -28,25 +38,21 @@ data class AuthUser(
     val picture: String? = null,
 )
 
-@Serializable
-private data class InitiateRequest(
-    @SerialName("app_key") val appKey: String,
-    val provider: String,
-    @SerialName("code_challenge") val codeChallenge: String,
-    val target: String,
-    val env: String,
-    @SerialName("app_path") val appPath: String,
-)
+/** Sign-in providers offered in the app, in display order. */
+enum class AuthProvider(val id: String, val label: String) {
+    GOOGLE("google", "Google"),
+    APPLE("apple", "Apple"),
+    FACEBOOK("facebook", "Facebook"),
+}
 
 @Serializable
-private data class InitiateResponse(@SerialName("auth_url") val authUrl: String)
-
-@Serializable
-private data class TokenRequest(
-    @SerialName("app_key") val appKey: String,
-    val code: String,
+private data class PkceTokenRequest(
+    @SerialName("auth_code") val authCode: String,
     @SerialName("code_verifier") val codeVerifier: String,
 )
+
+@Serializable
+private data class RefreshRequest(@SerialName("refresh_token") val refreshToken: String)
 
 @Serializable
 private data class TokenResponse(
@@ -54,16 +60,10 @@ private data class TokenResponse(
     @SerialName("refresh_token") val refreshToken: String = "",
 )
 
-@Serializable
-private data class RefreshRequest(
-    @SerialName("app_key") val appKey: String,
-    @SerialName("refresh_token") val refreshToken: String,
-)
-
 /**
- * Google / Apple sign-in via Rork Auth using PKCE and an external browser
- * redirect back into the app. Mirrors the iOS and web clients so all three
- * share the same portal account system.
+ * Google / Apple / Facebook sign-in with the app's own account system (PKCE).
+ * The provider page opens in the browser and returns to
+ * `zomitranslator://auth-callback`, where the code is exchanged for a session.
  */
 object AuthManager {
 
@@ -83,23 +83,48 @@ object AuthManager {
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
 
+    /** Providers switched on for this app; empty until loaded. */
+    private val _providers = MutableStateFlow<List<AuthProvider>>(emptyList())
+    val providers: StateFlow<List<AuthProvider>> = _providers.asStateFlow()
+
+    private val _providersLoaded = MutableStateFlow(false)
+    val providersLoaded: StateFlow<Boolean> = _providersLoaded.asStateFlow()
+
     fun initialize(context: Context) {
         if (::tokenStore.isInitialized) return
         tokenStore = TokenStore(context.applicationContext)
     }
 
-    /** Restores an existing session on app start. */
+    /** Restores an existing session on app start and loads the providers. */
     suspend fun restoreSession() {
         try {
             val token = tokenStore.accessToken
             if (token == null) {
                 if (tokenStore.refreshToken != null) refreshSession()
-                return
+            } else {
+                val decoded = userFromToken(token)
+                if (decoded != null) _user.value = decoded else refreshSession()
             }
-            val decoded = userFromToken(token)
-            if (decoded != null) _user.value = decoded else refreshSession()
         } finally {
             _isLoading.value = false
+        }
+        loadProviders()
+    }
+
+    /** Reads which providers are switched on, so unconfigured ones stay hidden. */
+    suspend fun loadProviders() {
+        try {
+            val settings: JsonObject = PortalHttp.client.get("${AppConfig.SUPABASE_URL}/auth/v1/settings") {
+                header("apikey", AppConfig.SUPABASE_ANON_KEY)
+            }.body()
+            val external = settings["external"]?.jsonObject
+            _providers.value = AuthProvider.entries.filter { provider ->
+                (external?.get(provider.id) as? JsonPrimitive)?.booleanOrNull == true
+            }
+        } catch (_: Exception) {
+            // Keep the previous list; the panel shows the "being set up" note.
+        } finally {
+            _providersLoaded.value = true
         }
     }
 
@@ -107,75 +132,95 @@ object AuthManager {
         _error.value = null
     }
 
-    /** Launches the provider's sign-in page in the browser. */
-    suspend fun signIn(context: Context, provider: String) {
+    /** Opens the provider's sign-in page in the browser. */
+    fun signIn(context: Context, provider: AuthProvider) {
         _isSigningIn.value = true
         _error.value = null
         try {
             val verifier = randomString(64)
             codeVerifier = verifier
-            val response: InitiateResponse = PortalHttp.client.post("${AppConfig.AUTH_URL}/oauth/initiate") {
-                contentType(ContentType.Application.Json)
-                setBody(
-                    InitiateRequest(
-                        appKey = AppConfig.APP_KEY,
-                        provider = provider,
-                        codeChallenge = codeChallenge(verifier),
-                        target = "rn",
-                        env = "native",
-                        appPath = "android",
-                    )
-                )
-            }.body()
-
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(response.authUrl)).apply {
+            val builder = Uri.parse("${AppConfig.SUPABASE_URL}/auth/v1/authorize").buildUpon()
+                .appendQueryParameter("provider", provider.id)
+                .appendQueryParameter("redirect_to", AppConfig.callbackUrl)
+                .appendQueryParameter("code_challenge", codeChallenge(verifier))
+                .appendQueryParameter("code_challenge_method", "s256")
+            if (provider == AuthProvider.FACEBOOK) builder.appendQueryParameter("scopes", "email public_profile")
+            val intent = Intent(Intent.ACTION_VIEW, builder.build()).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
             context.startActivity(intent)
         } catch (e: Exception) {
             codeVerifier = null
-            _error.value = e.message ?: "Sign in failed. Please try again."
+            _error.value = "Couldn't open the sign-in page. Please try again."
             _isSigningIn.value = false
         }
     }
 
-    /** Handles the `rork-<projectId>://auth/callback?code=…` redirect. */
+    /**
+     * Called when the app comes back to the foreground. If the user backed out of
+     * the browser, stop the spinner; a late callback still finishes sign-in.
+     */
+    fun onAppResumed(hasCallback: Boolean) {
+        if (!hasCallback && _isSigningIn.value) _isSigningIn.value = false
+    }
+
+    /** Handles the `zomitranslator://auth-callback?code=…` redirect. */
     suspend fun handleCallback(uri: Uri) {
+        val fragment = uri.fragment?.let { Uri.parse("x:?$it") }
+        val errorCode = uri.getQueryParameter("error") ?: fragment?.getQueryParameter("error")
+        val errorDescription = uri.getQueryParameter("error_description")
+            ?: fragment?.getQueryParameter("error_description")
         val code = uri.getQueryParameter("code")
-        if (code == null) {
-            _isSigningIn.value = false
-            return
-        }
         val verifier = codeVerifier
-        if (verifier == null) {
+        codeVerifier = null
+
+        if (errorCode != null || errorDescription != null) {
+            _error.value = friendlyError(errorCode, errorDescription)
             _isSigningIn.value = false
             return
         }
-        codeVerifier = null
+        if (code == null || verifier == null) {
+            _isSigningIn.value = false
+            if (code != null) _error.value = "Sign-in expired. Please try again."
+            return
+        }
         try {
-            val response: TokenResponse = PortalHttp.client.post("${AppConfig.AUTH_URL}/oauth/token") {
+            val response: TokenResponse = PortalHttp.client.post("${AppConfig.SUPABASE_URL}/auth/v1/token?grant_type=pkce") {
+                header("apikey", AppConfig.SUPABASE_ANON_KEY)
                 contentType(ContentType.Application.Json)
-                setBody(TokenRequest(AppConfig.APP_KEY, code, verifier))
+                setBody(PkceTokenRequest(code, verifier))
             }.body()
-            tokenStore.accessToken = response.accessToken
-            if (response.refreshToken.isNotEmpty()) tokenStore.refreshToken = response.refreshToken
-            _user.value = userFromToken(response.accessToken)
+            saveSession(response)
+        } catch (e: IOException) {
+            _error.value = "No connection. Check your internet and try again."
         } catch (e: Exception) {
-            _error.value = e.message ?: "Sign in failed. Please try again."
+            _error.value = "Sign-in didn't finish. Please try again."
         } finally {
             _isSigningIn.value = false
         }
     }
 
     fun signOut() {
+        val token = tokenStore.accessToken
         tokenStore.clear()
         _user.value = null
+        if (token != null) {
+            // Best effort: end the session on the server too.
+            CoroutineScope(Dispatchers.IO).launch {
+                runCatching {
+                    PortalHttp.client.post("${AppConfig.SUPABASE_URL}/auth/v1/logout?scope=local") {
+                        header("apikey", AppConfig.SUPABASE_ANON_KEY)
+                        header("Authorization", "Bearer $token")
+                    }
+                }
+            }
+        }
     }
 
-    /** Valid access token for API calls, refreshing it when expired. */
+    /** Valid access token for API calls, refreshing it when it is about to expire. */
     suspend fun accessToken(): String? {
         val token = tokenStore.accessToken
-        if (token != null && userFromToken(token) != null) return token
+        if (token != null && userFromToken(token, leewaySeconds = 60) != null) return token
         refreshSession()
         return tokenStore.accessToken
     }
@@ -191,7 +236,8 @@ object AuthManager {
         val token = accessToken() ?: return false
         return try {
             PortalApi.deleteAccount(token)
-            signOut()
+            tokenStore.clear()
+            _user.value = null
             true
         } catch (e: Exception) {
             false
@@ -201,41 +247,63 @@ object AuthManager {
     fun hasStoredSession(): Boolean =
         tokenStore.accessToken != null || tokenStore.refreshToken != null
 
+    private fun saveSession(response: TokenResponse) {
+        tokenStore.accessToken = response.accessToken
+        if (response.refreshToken.isNotEmpty()) tokenStore.refreshToken = response.refreshToken
+        _user.value = userFromToken(response.accessToken)
+    }
+
     private suspend fun refreshSession() {
         val stored = tokenStore.refreshToken
         if (stored == null) {
+            tokenStore.clear()
             _user.value = null
             return
         }
         try {
-            val response: TokenResponse = PortalHttp.client.post("${AppConfig.AUTH_URL}/oauth/refresh") {
+            val response: TokenResponse = PortalHttp.client.post("${AppConfig.SUPABASE_URL}/auth/v1/token?grant_type=refresh_token") {
+                header("apikey", AppConfig.SUPABASE_ANON_KEY)
                 contentType(ContentType.Application.Json)
-                setBody(RefreshRequest(AppConfig.APP_KEY, stored))
+                setBody(RefreshRequest(stored))
             }.body()
-            tokenStore.accessToken = response.accessToken
-            _user.value = userFromToken(response.accessToken)
-        } catch (_: Exception) {
+            saveSession(response)
+        } catch (e: ClientRequestException) {
+            // The session was revoked or expired: sign out.
             tokenStore.clear()
             _user.value = null
+        } catch (_: Exception) {
+            // Offline or server hiccup: keep the session and try again later.
+        }
+    }
+
+    private fun friendlyError(code: String?, description: String?): String {
+        val text = (description ?: code ?: "").lowercase()
+        return when {
+            code == "access_denied" || "cancel" in text || "denied" in text -> "Sign-in was cancelled."
+            "email" in text -> "Your account didn't share an email address. Please allow email access and try again."
+            "not enabled" in text || "unsupported provider" in text -> "This sign-in option isn't available yet."
+            else -> "Sign-in didn't finish. Please try again."
         }
     }
 
     /** Decodes the JWT payload for user info, returning null when expired. */
-    private fun userFromToken(token: String): AuthUser? = try {
+    private fun userFromToken(token: String, leewaySeconds: Long = 0): AuthUser? = try {
         val parts = token.split(".")
         if (parts.size != 3) null else {
-            val payload = String(Base64.decode(parts[1], Base64.URL_SAFE or Base64.NO_WRAP))
+            val payload = String(Base64.decode(parts[1], Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING))
             val obj = json.parseToJsonElement(payload).jsonObject
             val sub = obj["sub"]?.jsonPrimitive?.content
             val exp = obj["exp"]?.jsonPrimitive?.content?.toLongOrNull()
+            val meta = obj["user_metadata"] as? JsonObject
+            fun metaString(key: String) = (meta?.get(key) as? JsonPrimitive)?.content?.takeIf { it.isNotBlank() }
             when {
                 sub == null -> null
-                exp != null && exp * 1000L < System.currentTimeMillis() -> null
+                exp != null && (exp - leewaySeconds) * 1000L < System.currentTimeMillis() -> null
                 else -> AuthUser(
                     id = sub,
-                    email = obj["email"]?.jsonPrimitive?.content ?: "",
-                    name = obj["name"]?.jsonPrimitive?.content,
-                    picture = obj["picture"]?.jsonPrimitive?.content,
+                    email = (obj["email"] as? JsonPrimitive)?.content ?: metaString("email") ?: "",
+                    name = metaString("full_name") ?: metaString("name"),
+                    picture = metaString("avatar_url") ?: metaString("picture"),
                 )
             }
         }
@@ -254,3 +322,4 @@ object AuthManager {
         return Base64.encodeToString(digest, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
     }
 }
+

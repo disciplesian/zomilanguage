@@ -74,8 +74,9 @@ fun SettingsScreen(
     val user by AuthManager.user.collectAsStateWithLifecycle()
     val isSigningIn by AuthManager.isSigningIn.collectAsStateWithLifecycle()
     val authError by AuthManager.error.collectAsStateWithLifecycle()
+    val providers by AuthManager.providers.collectAsStateWithLifecycle()
+    val providersLoaded by AuthManager.providersLoaded.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
 
     var confirmDelete by remember { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
@@ -142,8 +143,9 @@ fun SettingsScreen(
                     message = "Translation is free without an account. Sign in for unlimited translation and history that syncs between your devices.",
                     isSigningIn = isSigningIn,
                     error = authError,
-                    onGoogle = { scope.launch { AuthManager.signIn(context, "google") } },
-                    onApple = { scope.launch { AuthManager.signIn(context, "apple") } },
+                    providers = providers,
+                    providersLoaded = providersLoaded,
+                    onProvider = { provider -> AuthManager.signIn(context, provider) },
                     modifier = Modifier.padding(horizontal = 0.dp),
                 )
             } else {

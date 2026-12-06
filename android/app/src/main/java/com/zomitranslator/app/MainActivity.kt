@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.lifecycleScope
+import com.zomitranslator.app.data.AppConfig
 import com.zomitranslator.app.data.AuthManager
 import com.zomitranslator.app.data.DictionaryRepository
 import com.zomitranslator.app.data.HistoryRepository
@@ -51,10 +52,20 @@ class MainActivity : ComponentActivity() {
         handleIntent(intent)
     }
 
+    private var receivedCallback = false
+
+    override fun onResume() {
+        super.onResume()
+        AuthManager.onAppResumed(hasCallback = receivedCallback)
+        receivedCallback = false
+    }
+
     private fun handleIntent(intent: Intent?) {
         intent?.getStringExtra(EXTRA_ROUTE)?.let { requestedRoute.value = it }
         val data = intent?.data ?: return
-        if (data.scheme != "rork-${com.zomitranslator.app.data.AppConfig.PROJECT_ID}") return
+        if (data.scheme != AppConfig.CALLBACK_SCHEME || data.host != AppConfig.CALLBACK_HOST) return
+        receivedCallback = true
+        intent.data = null
         lifecycleScope.launch { AuthManager.handleCallback(data) }
     }
 

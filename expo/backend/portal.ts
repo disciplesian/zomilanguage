@@ -100,6 +100,68 @@ function mapUserRow(row: PortalUserRow): PortalUserRecord {
   };
 }
 
+function supabaseUrl(): string {
+  return (
+    process.env.SUPABASE_URL ||
+    process.env.EXPO_PUBLIC_SUPABASE_URL ||
+    "https://qozfmfrbjlvmurghgbkb.supabase.co"
+  ).replace(/\/+$/, "");
+}
+
+interface Jwk {
+  kid?: string;
+  kty: string;
+  alg?: string;
+  crv?: string;
+  x?: string;
+  y?: string;
+  n?: string;
+  e?: string;
+}
+
+let jwksCache: { keys: Jwk[]; fetchedAt: number } | null = null;
+const JWKS_TTL_MS = 10 * 60 * 1000;
+
+async function loadJwks(force = false): Promise<Jwk[]> {
+  if (!force && jwksCache && Date.now() - jwksCache.fetchedAt < JWKS_TTL_MS) {
+    return jwksCache.keys;
+  }
+  const res = await fetch(`${supabaseUrl()}/auth/v1/.well-known/jwks.json`);
+  if (!res.ok) throw new Error(`JWKS fetch failed: ${res.status}`);
+  const body = (await res.json()) as { keys?: Jwk[] };
+  jwksCache = { keys: Array.isArray(body.keys) ? body.keys : [], fetchedAt: Date.now() };
+  return jwksCache.keys;
+}
+
+async function verifyWithJwk(
+  jwk: Jwk,
+  alg: string,
+  data: Uint8Array<ArrayBuffer>,
+  signature: Uint8Array<ArrayBuffer>
+): Promise<boolean> {
+  if (alg === "ES256" && jwk.kty === "EC") {
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      { kty: "EC", crv: jwk.crv ?? "P-256", x: jwk.x, y: jwk.y },
+      { name: "ECDSA", namedCurve: "P-256" },
+      false,
+      ["verify"]
+    );
+    return crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, signature, data);
+  }
+  if (alg === "RS256" && jwk.kty === "RSA") {
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      { kty: "RSA", n: jwk.n, e: jwk.e },
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    return crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, signature, data);
+  }
+  return false;
+}
+
 function b64UrlDecode(segment: string): string {
   const b64 = segment.replace(/-/g, "+").replace(/_/g, "/");
   const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
@@ -113,11 +175,21 @@ function b64UrlToBytes(segment: string): Uint8Array<ArrayBuffer> {
   return bytes;
 }
 
+interface SupabaseClaims {
+  sub?: string;
+  email?: string;
+  exp?: number;
+  iss?: string;
+  aud?: string | string[];
+  role?: string;
+  user_metadata?: { full_name?: string; name?: string };
+}
+
 /**
- * Extracts the signed-in user from a Rork Auth JWT bearer token.
- * The signature is verified with RORK_AUTH_SECRET_KEY (HS256) when the secret
- * is available in this runtime; otherwise the payload claims are still
- * validated (sub + exp).
+ * Extracts the signed-in user from a Supabase Auth access token.
+ * The token must be signed by one of the project's published signing keys
+ * (JWKS), issued by this project's Auth server, meant for signed-in users
+ * (aud "authenticated") and not expired. Anything else is treated as a guest.
  */
 export async function authFromRequest(header: string | undefined): Promise<AuthInfo | null> {
   const token = header?.startsWith("Bearer ") ? header.slice(7).trim() : null;
@@ -125,40 +197,51 @@ export async function authFromRequest(header: string | undefined): Promise<AuthI
   const parts = token.split(".");
   if (parts.length !== 3) return null;
 
-  let payload: { sub?: string; email?: string; name?: string; exp?: number };
+  let headerJson: { alg?: string; kid?: string };
+  let payload: SupabaseClaims;
   try {
+    headerJson = JSON.parse(b64UrlDecode(parts[0]));
     payload = JSON.parse(b64UrlDecode(parts[1]));
   } catch {
     return null;
   }
-  if (!payload.sub) return null;
-  if (typeof payload.exp === "number" && payload.exp * 1000 < Date.now()) return null;
+  const alg = headerJson.alg ?? "";
+  if (alg !== "ES256" && alg !== "RS256") return null;
+  if (!payload.sub || typeof payload.exp !== "number") return null;
+  if (payload.exp * 1000 < Date.now()) return null;
+  if (payload.iss !== `${supabaseUrl()}/auth/v1`) return null;
+  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (!aud.includes("authenticated")) return null;
+  if (payload.role && payload.role !== "authenticated") return null;
 
-  const secret = process.env.RORK_AUTH_SECRET_KEY;
-  if (secret && typeof crypto !== "undefined" && crypto.subtle) {
-    try {
-      const key = await crypto.subtle.importKey(
-        "raw",
-        new TextEncoder().encode(secret),
-        { name: "HMAC", hash: "SHA-256" },
-        false,
-        ["verify"]
-      );
-      const ok = await crypto.subtle.verify(
-        "HMAC",
-        key,
-        b64UrlToBytes(parts[2]),
-        new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
-      );
-      if (!ok) return null;
-    } catch (err) {
-      console.warn("[portal] JWT signature verification skipped:", err);
+  try {
+    const data = new TextEncoder().encode(`${parts[0]}.${parts[1]}`) as Uint8Array<ArrayBuffer>;
+    const signature = b64UrlToBytes(parts[2]);
+    let keys = await loadJwks();
+    let jwk = keys.find((k) => k.kid === headerJson.kid);
+    if (!jwk) {
+      // Keys rotate: refresh once before rejecting an unknown key id.
+      keys = await loadJwks(true);
+      jwk = keys.find((k) => k.kid === headerJson.kid);
     }
+    if (!jwk) return null;
+    const ok = await verifyWithJwk(jwk, alg, data, signature);
+    if (!ok) return null;
+  } catch (err) {
+    console.warn("[portal] token verification failed:", err);
+    return null;
   }
+
+  const meta = payload.user_metadata ?? {};
   return {
     userId: String(payload.sub),
     email: typeof payload.email === "string" ? payload.email : "",
-    name: typeof payload.name === "string" ? payload.name : "",
+    name:
+      typeof meta.full_name === "string"
+        ? meta.full_name
+        : typeof meta.name === "string"
+          ? meta.name
+          : "",
   };
 }
 
@@ -237,4 +320,17 @@ export async function portalProfileFor(
  */
 export async function deletePortalUser(db: ZomiDB, auth: AuthInfo): Promise<void> {
   await db.rpc("delete_user_data", { p_user_id: auth.userId });
+  // Remove the sign-in account itself so the person is fully forgotten.
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) throw new Error("SUPABASE_SERVICE_ROLE_KEY not configured");
+  const res = await fetch(
+    `${supabaseUrl()}/auth/v1/admin/users/${encodeURIComponent(auth.userId)}`,
+    {
+      method: "DELETE",
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    }
+  );
+  if (!res.ok && res.status !== 404) {
+    throw new Error(`Auth user delete failed: ${res.status}`);
+  }
 }

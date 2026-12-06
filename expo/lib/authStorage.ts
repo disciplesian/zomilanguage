@@ -1,5 +1,5 @@
 /**
- * Token storage for Rork Auth.
+ * Token storage for the app's sign-in session.
  *
  * expo-secure-store is unavailable in Expo Go, so tokens live in AsyncStorage
  * (localStorage on web). Short-lived access tokens + refresh tokens only —
@@ -18,8 +18,36 @@ const getStorage = async () => {
   }
 };
 
-const ACCESS_KEY = '@zomi_auth_access_token';
-const REFRESH_KEY = '@zomi_auth_refresh_token';
+const ACCESS_KEY = '@zomi_sb_access_token';
+const REFRESH_KEY = '@zomi_sb_refresh_token';
+/** Keys from the previous sign-in system; those sessions are no longer valid. */
+const LEGACY_KEYS = ['@zomi_auth_access_token', '@zomi_auth_refresh_token'];
+const VERIFIER_KEY = 'zomi_pkce_verifier';
+
+export async function clearLegacyTokens(): Promise<void> {
+  try {
+    const s = await getStorage();
+    if (s) await s.multiRemove(LEGACY_KEYS);
+  } catch {}
+}
+
+/** PKCE verifier kept across the full-page sign-in redirect (web only). */
+export function saveVerifier(verifier: string): void {
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(VERIFIER_KEY, verifier);
+  } catch {}
+}
+
+export function takeVerifier(): string | null {
+  try {
+    if (typeof sessionStorage === 'undefined') return null;
+    const v = sessionStorage.getItem(VERIFIER_KEY);
+    sessionStorage.removeItem(VERIFIER_KEY);
+    return v;
+  } catch {
+    return null;
+  }
+}
 
 export async function getStoredAccessToken(): Promise<string | null> {
   try {

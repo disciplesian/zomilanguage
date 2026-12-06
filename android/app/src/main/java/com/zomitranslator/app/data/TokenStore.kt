@@ -10,6 +10,13 @@ class TokenStore(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("zomi_portal_session", Context.MODE_PRIVATE)
 
+    init {
+        // Sessions from the previous sign-in system are no longer valid.
+        if (prefs.contains(LEGACY_ACCESS) || prefs.contains(LEGACY_REFRESH)) {
+            prefs.edit().remove(LEGACY_ACCESS).remove(LEGACY_REFRESH).apply()
+        }
+    }
+
     /**
      * Stable per-device identifier for the anonymous translation free tier.
      * Guests get a daily allowance of free AI words;
@@ -39,8 +46,10 @@ class TokenStore(context: Context) {
     }
 
     private companion object {
-        const val KEY_ACCESS = "access_token"
-        const val KEY_REFRESH = "refresh_token"
+        const val KEY_ACCESS = "sb_access_token"
+        const val KEY_REFRESH = "sb_refresh_token"
+        const val LEGACY_ACCESS = "access_token"
+        const val LEGACY_REFRESH = "refresh_token"
         const val KEY_ANONYMOUS = "anonymous_id"
     }
 }

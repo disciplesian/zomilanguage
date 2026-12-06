@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "lastUpdated": "October 18, 2026",
+  "version": 5,
+  "lastUpdated": "December 5, 2026",
   "supportEmail": "support@zomitranslator.com",
   "website": "https://zomitranslator.com",
   "about": {
@@ -27,6 +27,7 @@
     "title": "Privacy Policy",
     "summary": [
       "You can use Zomi Translator without an account.",
+      "Sign-in with Google, Apple or Facebook is optional, and you can delete your account anytime in Settings.",
       "Dictionary words are looked up on your device and never leave it.",
       "Sentences are sent securely to our AI translation service to be translated.",
       "We use an anonymous device ID and your network address only to share the free daily allowance fairly and stop abuse.",
@@ -41,7 +42,7 @@
           "Text you translate. Sentences you translate are sent to our translation service to produce the result. Dictionary words are answered on your device and are not sent.",
           "Anonymous device ID and network address. A random ID created on your device and the network (IP) address of your request are used only to count the free daily allowance, limit how fast requests can be made, and block abuse. Network addresses are kept in memory for minutes, not stored with your translations.",
           "Crash and problem reports. If the app crashes, freezes, or hits an error, it sends a short technical report: the type of problem, a shortened error message with any text and numbers removed, the screen, the app version, and the platform. Reports contain no account, device ID, network address, or translated text, and are stored only as daily totals for up to 90 days.",
-          "Account information (optional). If you sign in, we receive from your sign-in provider your user identifier, email address and, if you allow it, your name and profile picture. We never receive your password.",
+          "Account information (optional). You can sign in with Google, Apple or Facebook. When you do, we receive from that provider your user identifier, email address and, if you allow it, your name and profile picture. If you use Apple's \"Hide My Email\", we receive a private relay address instead. We never receive your password, and we don't post anything to your accounts.",
           "Saved history (optional). When you are signed in, your translation history is stored with your account so it syncs between your devices. Without an account, history stays only on your device."
         ]
       },
@@ -67,7 +68,7 @@
         "bullets": [
           "A third-party AI translation provider creates translations from the text you submit.",
           "Our cloud provider provides app hosting, database storage, sign-in, and a secure backup AI service.",
-          "The sign-in provider you choose handles optional sign-in."
+          "Google, Apple or Facebook, whichever you choose, confirms who you are when you sign in. Each handles that step under its own privacy policy."
         ]
       },
       {
@@ -101,25 +102,35 @@
         ]
       },
       {
-        "title": "9. Security",
+        "id": "delete",
+        "title": "9. Deleting your account and data",
+        "paragraphs": [
+          "You can delete your account and its data at any time, whether you signed in with Google, Apple or Facebook.",
+          "In the app or on the website: open Settings, tap Delete account, and confirm. Your account, profile and synced history are removed from our servers, and you are signed out.",
+          "By email: write to support@zomitranslator.com from the address on your account and ask us to delete it. We confirm once it's done, within 30 days.",
+          "History saved only on your device is removed when you clear history in Settings or uninstall the app. You can also remove Zomi Translator's access from your Google, Apple or Facebook account settings."
+        ]
+      },
+      {
+        "title": "10. Security",
         "paragraphs": [
           "All data is sent over encrypted HTTPS connections. Sign-in tokens are kept in the secure keychain on iPhone and in protected app storage on Android and the web, and they are excluded from device backups."
         ]
       },
       {
-        "title": "10. Children",
+        "title": "11. Children",
         "paragraphs": [
           "Zomi Translator is not directed to children under 13, and we do not knowingly collect their personal information. If you believe a child has given us information, contact us and we will delete it."
         ]
       },
       {
-        "title": "11. International users",
+        "title": "12. International users",
         "paragraphs": [
           "Our service runs on infrastructure that may process data in the United States and other countries. By using the service you agree to this transfer."
         ]
       },
       {
-        "title": "12. Changes and contact",
+        "title": "13. Changes and contact",
         "paragraphs": [
           "We may update this policy. Important changes will be announced in the app and on our website with a new \"Last updated\" date. Questions? Email support@zomitranslator.com."
         ]

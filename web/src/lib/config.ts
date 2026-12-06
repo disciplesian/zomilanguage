@@ -10,17 +10,20 @@ function pick(value: string | undefined, fallback: string): string {
   return value && value.length > 0 ? value.replace(/\/$/, '') : fallback;
 }
 
-export const AUTH_URL: string = pick(import.meta.env.VITE_RORK_AUTH_URL as string | undefined, 'https://api.rork.com');
+/** Sign-in server (Supabase Auth) and its public key. */
+export const SUPABASE_URL: string = pick(
+  import.meta.env.VITE_SUPABASE_URL as string | undefined,
+  'https://qozfmfrbjlvmurghgbkb.supabase.co'
+);
 
-export const APP_KEY: string = pick(
-  import.meta.env.VITE_RORK_APP_KEY as string | undefined,
-  'rpk_sh3poliek53gzkv6oqmgz29xoc77qpbi'
+export const SUPABASE_ANON_KEY: string = pick(
+  import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined,
+  'sb_publishable_YDMklEgkWSd32wdhiaa1wQ_3ZACnjar'
 );
 
 export const PROJECT_ID: string = pick(import.meta.env.VITE_PROJECT_ID as string | undefined, 'c71czcicbp014dj0l1fu3');
 
-/** Official Rork-hosted site and backend (used when the same build runs on another host). */
-const OFFICIAL_SITE = 'https://zomilanguage.rork.app';
+/** Official backend (used when the same build runs on another host). */
 const DIRECT_BACKEND = 'https://zomilanguage-backend.rork.app';
 
 /**
@@ -37,15 +40,6 @@ const SELF_HOSTED: boolean = (() => {
 export const API_BASE_URL: string = pick(
   import.meta.env.VITE_RORK_API_BASE_URL as string | undefined,
   SELF_HOSTED ? DIRECT_BACKEND : '/~api'
-);
-
-/**
- * Set on self-hosted copies: sign-in opens the official site, because the
- * sign-in service only accepts requests from Rork-hosted addresses.
- */
-export const SIGN_IN_HOME: string = pick(
-  import.meta.env.VITE_SIGN_IN_HOME as string | undefined,
-  SELF_HOSTED ? OFFICIAL_SITE : ''
 );
 
 export const SUPPORT_EMAIL = 'support@zomitranslator.com';

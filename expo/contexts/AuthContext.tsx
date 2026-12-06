@@ -1,19 +1,30 @@
 import createContextHook from '@nkzw/create-context-hook';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
-import * as WebBrowser from 'expo-web-browser';
-import * as Linking from 'expo-linking';
 import {
   getStoredAccessToken,
   getStoredRefreshToken,
   setStoredTokens,
   clearStoredTokens,
+  clearLegacyTokens,
+  saveVerifier,
+  takeVerifier,
 } from '@/lib/authStorage';
 
-const AUTH_URL = process.env.EXPO_PUBLIC_RORK_AUTH_URL ?? '';
-const APP_KEY = process.env.EXPO_PUBLIC_RORK_APP_KEY ?? '';
-const PROJECT_ID = process.env.EXPO_PUBLIC_PROJECT_ID ?? '';
-const CALLBACK_URL = `rork-${PROJECT_ID}://auth/callback`;
+const SUPABASE_URL =
+  process.env.EXPO_PUBLIC_SUPABASE_URL || 'https://qozfmfrbjlvmurghgbkb.supabase.co';
+const SUPABASE_ANON_KEY =
+  process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_YDMklEgkWSd32wdhiaa1wQ_3ZACnjar';
+
+export type AuthProviderName = 'google' | 'apple' | 'facebook';
+const ALL_PROVIDERS: AuthProviderName[] = ['apple', 'google', 'facebook'];
+
+/**
+ * Sign-in works on the web version (full-page redirect back to the site).
+ * In the phone preview there is no approved return address, so sign-in is
+ * offered on the website and in the Zomi Translator app instead.
+ */
+export const CAN_SIGN_IN_HERE = Platform.OS === 'web';
 
 export interface AuthUser {
   id: string;
@@ -27,95 +38,117 @@ const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz012345678
 function b64UrlDecode(segment: string): string {
   const b64 = segment.replace(/-/g, '+').replace(/_/g, '/');
   const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+  let binary = '';
   if (typeof atob === 'function') {
     try {
-      return atob(padded);
+      binary = atob(padded);
     } catch {
-      // fall through to manual decoding
+      binary = '';
     }
   }
-  let str = '';
-  let bits = 0;
-  let value = 0;
-  for (const c of padded.replace(/=+$/, '')) {
-    const idx = B64_CHARS.indexOf(c);
-    if (idx < 0) continue;
-    value = (value << 6) | idx;
-    bits += 6;
-    if (bits >= 8) {
-      bits -= 8;
-      str += String.fromCharCode((value >> bits) & 0xff);
+  if (!binary) {
+    let bits = 0;
+    let value = 0;
+    for (const c of padded.replace(/=+$/, '')) {
+      const idx = B64_CHARS.indexOf(c);
+      if (idx < 0) continue;
+      value = (value << 6) | idx;
+      bits += 6;
+      if (bits >= 8) {
+        bits -= 8;
+        binary += String.fromCharCode((value >> bits) & 0xff);
+      }
     }
   }
-  return str;
+  // Decode UTF-8 so names with accents show correctly.
+  try {
+    return decodeURIComponent(
+      binary
+        .split('')
+        .map((ch) => '%' + ch.charCodeAt(0).toString(16).padStart(2, '0'))
+        .join('')
+    );
+  } catch {
+    return binary;
+  }
 }
 
 function bytesToB64Url(bytes: Uint8Array): string {
   let str = '';
   for (const b of bytes) str += String.fromCharCode(b);
-  if (typeof btoa === 'function') {
-    try {
-      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    } catch {
-      // fall through
-    }
-  }
-  let out = '';
-  let bits = 0;
-  let value = 0;
-  for (const b of bytes) {
-    value = (value << 8) | b;
-    bits += 8;
-    while (bits >= 6) {
-      bits -= 6;
-      out += B64_CHARS[(value >> bits) & 0x3f];
-    }
-  }
-  if (bits > 0) out += B64_CHARS[(value << (6 - bits)) & 0x3f];
-  return out;
+  return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 function randomString(length: number): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+  const bytes = new Uint8Array(length);
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
   let out = '';
-  for (let i = 0; i < length; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+  for (const b of bytes) out += chars.charAt(b % chars.length);
   return out;
 }
 
-/** PKCE S256 challenge when Web Crypto is available (web); plain challenge otherwise. */
 async function codeChallengeFor(verifier: string): Promise<string> {
-  try {
-    if (typeof crypto !== 'undefined' && crypto.subtle?.digest) {
-      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-      return bytesToB64Url(new Uint8Array(hash));
-    }
-  } catch {}
-  return verifier;
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+  return bytesToB64Url(new Uint8Array(hash));
 }
 
 /** Decode the JWT payload to extract user info and check expiration. */
-function userFromToken(token: string): AuthUser | null {
+function userFromToken(token: string, leewaySeconds = 0): AuthUser | null {
   try {
     const parts = token.split('.');
     if (parts.length !== 3) return null;
     const payload = JSON.parse(b64UrlDecode(parts[1])) as {
       sub?: string;
       email?: string;
-      name?: string;
-      picture?: string;
       exp?: number;
+      user_metadata?: Record<string, unknown>;
     };
     if (!payload.sub) return null;
-    if (payload.exp && payload.exp * 1000 < Date.now()) return null;
+    if (payload.exp && (payload.exp - leewaySeconds) * 1000 < Date.now()) return null;
+    const meta = payload.user_metadata ?? {};
+    const str = (key: string) => {
+      const v = meta[key];
+      return typeof v === 'string' && v.trim() ? v : undefined;
+    };
     return {
       id: payload.sub,
-      email: payload.email ?? '',
-      name: payload.name,
-      picture: payload.picture,
+      email: payload.email || str('email') || '',
+      name: str('full_name') ?? str('name'),
+      picture: str('avatar_url') ?? str('picture'),
     };
   } catch {
     return null;
   }
+}
+
+function friendlyError(code: string | null, description: string | null): string {
+  const text = `${description ?? ''} ${code ?? ''}`.toLowerCase();
+  if (code === 'access_denied' || text.includes('cancel') || text.includes('denied')) {
+    return 'Sign-in was cancelled.';
+  }
+  if (text.includes('email')) {
+    return "Your account didn't share an email address. Please allow email access and try again.";
+  }
+  if (text.includes('not enabled') || text.includes('unsupported provider')) {
+    return "This sign-in option isn't available yet.";
+  }
+  return "Sign-in didn't finish. Please try again.";
+}
+
+async function authFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(`${SUPABASE_URL}/auth/v1${path}`, {
+    ...init,
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      ...(init.headers as Record<string, string> | undefined),
+    },
+  });
 }
 
 export const [AuthProvider, useAuth] = createContextHook(() => {
@@ -123,193 +156,166 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSigningIn, setIsSigningIn] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const codeVerifierRef = useRef<string | null>(null);
+  const [providers, setProviders] = useState<AuthProviderName[]>([]);
+  const [providersLoaded, setProvidersLoaded] = useState<boolean>(false);
 
-  const refreshToken = useCallback(async () => {
-    const storedRefreshToken = await getStoredRefreshToken();
-    if (!storedRefreshToken) {
+  const saveSession = useCallback(async (accessToken: string, refreshToken: string) => {
+    await setStoredTokens(accessToken, refreshToken);
+    setUser(userFromToken(accessToken));
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    const stored = await getStoredRefreshToken();
+    if (!stored) {
       setUser(null);
       return;
     }
     try {
-      const response = await fetch(`${AUTH_URL}/oauth/refresh`, {
+      const response = await authFetch('/token?grant_type=refresh_token', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ app_key: APP_KEY, refresh_token: storedRefreshToken }),
+        body: JSON.stringify({ refresh_token: stored }),
       });
-      if (!response.ok) {
+      if (response.status >= 400 && response.status < 500) {
         await clearStoredTokens();
         setUser(null);
         return;
       }
-      const { access_token } = (await response.json()) as { access_token: string };
-      await setStoredTokens(access_token, storedRefreshToken);
-      setUser(userFromToken(access_token));
+      if (!response.ok) return;
+      const body = (await response.json()) as { access_token: string; refresh_token?: string };
+      await saveSession(body.access_token, body.refresh_token || stored);
     } catch {
-      setUser(null);
+      // Offline: keep the session and try again later.
     }
-  }, []);
+  }, [saveSession]);
 
-  const checkAuth = useCallback(async () => {
+  /** Finishes a sign-in redirect on web (`?code=` or `?error=` in the address). */
+  const finishRedirect = useCallback(async (): Promise<boolean> => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
+    const url = new URL(window.location.href);
+    const hash = new URLSearchParams(url.hash.replace(/^#/, ''));
+    const code = url.searchParams.get('code');
+    const errCode = url.searchParams.get('error') ?? hash.get('error');
+    const errDesc = url.searchParams.get('error_description') ?? hash.get('error_description');
+    if (!code && !errCode && !errDesc) return false;
+
+    const clean = () => {
+      ['code', 'error', 'error_code', 'error_description', 'state'].forEach((k) =>
+        url.searchParams.delete(k)
+      );
+      window.history.replaceState(null, '', url.pathname + url.search);
+    };
+
+    if (errCode || errDesc) {
+      takeVerifier();
+      clean();
+      setError(friendlyError(errCode, errDesc));
+      return true;
+    }
+    const verifier = takeVerifier();
+    clean();
+    if (!verifier || !code) {
+      setError('Sign-in expired. Please try again.');
+      return true;
+    }
+    setIsSigningIn(true);
     try {
-      const accessToken = await getStoredAccessToken();
-      if (!accessToken) {
-        if (await getStoredRefreshToken()) await refreshToken();
-        return;
+      const response = await authFetch('/token?grant_type=pkce', {
+        method: 'POST',
+        body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
+      });
+      if (!response.ok) {
+        setError("Sign-in didn't finish. Please try again.");
+        return true;
       }
-      const decoded = userFromToken(accessToken);
-      if (decoded) {
-        setUser(decoded);
-      } else {
-        await refreshToken();
-      }
-    } catch (err) {
-      console.log('Auth check failed:', err);
+      const body = (await response.json()) as { access_token: string; refresh_token?: string };
+      await saveSession(body.access_token, body.refresh_token ?? '');
+    } catch {
+      setError('No connection. Check your internet and try again.');
     } finally {
-      setIsLoading(false);
+      setIsSigningIn(false);
     }
-  }, [refreshToken]);
+    return true;
+  }, [saveSession]);
 
   useEffect(() => {
-    void checkAuth();
-  }, [checkAuth]);
-
-  const exchangeCode = useCallback(async (code: string) => {
-    const verifier = codeVerifierRef.current;
-    if (!verifier) return;
-    codeVerifierRef.current = null;
-
-    const response = await fetch(`${AUTH_URL}/oauth/token`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ app_key: APP_KEY, code, code_verifier: verifier }),
-    });
-    if (!response.ok) {
-      const body = await response.json().catch(() => ({}));
-      const message = (body as { error?: string }).error || `Sign in failed (${response.status})`;
-      console.log('Auth token exchange failed:', response.status);
-      setError(message);
-      return;
-    }
-    const body = (await response.json().catch(() => null)) as {
-      access_token?: string;
-      refresh_token?: string;
-      user?: AuthUser;
-    } | null;
-    if (!body?.access_token) {
-      setError('Sign in could not be completed. Please try again.');
-      return;
-    }
-    await setStoredTokens(body.access_token, body.refresh_token ?? '');
-    setUser(body.user ?? userFromToken(body.access_token));
-  }, []);
-
-  const handleCallbackUrl = useCallback(
-    async (url: string) => {
+    let cancelled = false;
+    void (async () => {
       try {
-        const parsed = new URL(url);
-        if (parsed.pathname === '/auth/callback') {
-          const code = parsed.searchParams.get('code');
-          if (code) await exchangeCode(code);
-        }
-      } catch (err) {
-        console.log('Auth callback handling failed:', err);
-        setError(err instanceof Error ? err.message : 'Sign in failed');
-      }
-    },
-    [exchangeCode]
-  );
-
-  useEffect(() => {
-    const subscription = Linking.addEventListener('url', (event) => {
-      void handleCallbackUrl(event.url);
-    });
-    return () => subscription.remove();
-  }, [handleCallbackUrl]);
-
-  const signIn = useCallback(
-    async (provider: 'google' | 'apple') => {
-      if (!AUTH_URL || !APP_KEY) {
-        setError('Sign-in is not configured for this app yet.');
-        return;
-      }
-      setIsSigningIn(true);
-      setError(null);
-      try {
-        const verifier = randomString(64);
-        codeVerifierRef.current = verifier;
-        const challenge = await codeChallengeFor(verifier);
-
-        const isWeb = Platform.OS === 'web';
-        const target = 'rn';
-        const env = isWeb ? 'preview' : 'native';
-
-        const response = await fetch(`${AUTH_URL}/oauth/initiate`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            app_key: APP_KEY,
-            provider,
-            code_challenge: challenge,
-            target,
-            env,
-            app_path: 'expo',
-          }),
-        });
-
-        if (!response.ok) {
-          codeVerifierRef.current = null;
-          const body = await response.json().catch(() => ({}));
-          const message = (body as { error?: string }).error || `Sign in failed (${response.status})`;
-          setError(message);
-          return;
-        }
-
-        const { auth_url } = (await response.json()) as { auth_url: string };
-
-        if (isWeb) {
-          const popup = window.open(auth_url, '_blank', 'width=500,height=650');
-          await new Promise<void>((resolve) => {
-            const onMessage = (event: MessageEvent) => {
-              const data = event.data as { type?: string; code?: string } | null;
-              if (data?.type !== 'rork_auth_callback') return;
-              window.removeEventListener('message', onMessage);
-              if (pollTimer) clearInterval(pollTimer);
-              if (data.code) {
-                void exchangeCode(data.code).then(resolve);
-              } else {
-                resolve();
-              }
-            };
-            window.addEventListener('message', onMessage);
-            const pollTimer = setInterval(() => {
-              if (popup?.closed) {
-                clearInterval(pollTimer);
-                window.removeEventListener('message', onMessage);
-                codeVerifierRef.current = null;
-                resolve();
-              }
-            }, 500);
-          });
-        } else {
-          const result = await WebBrowser.openAuthSessionAsync(auth_url, CALLBACK_URL);
-          if (result.type === 'success' && result.url) {
-            await handleCallbackUrl(result.url);
+        await clearLegacyTokens();
+        const handled = await finishRedirect();
+        if (!handled) {
+          const accessToken = await getStoredAccessToken();
+          if (accessToken) {
+            const decoded = userFromToken(accessToken);
+            if (decoded) setUser(decoded);
+            else await refreshSession();
+          } else if (await getStoredRefreshToken()) {
+            await refreshSession();
           }
         }
       } catch (err) {
-        console.log('Sign in failed:', err);
-        setError(err instanceof Error ? err.message : 'Sign in failed');
+        console.log('Auth check failed:', err);
       } finally {
-        setIsSigningIn(false);
+        if (!cancelled) setIsLoading(false);
       }
-    },
-    [exchangeCode, handleCallbackUrl]
-  );
+    })();
+    void (async () => {
+      try {
+        const response = await authFetch('/settings', { method: 'GET' });
+        if (response.ok) {
+          const body = (await response.json()) as { external?: Record<string, boolean> };
+          if (!cancelled) setProviders(ALL_PROVIDERS.filter((p) => body.external?.[p] === true));
+        }
+      } catch {
+        // Leave the list empty; the card shows the "being set up" note.
+      } finally {
+        if (!cancelled) setProvidersLoaded(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [finishRedirect, refreshSession]);
+
+  const signIn = useCallback(async (provider: AuthProviderName) => {
+    if (!CAN_SIGN_IN_HERE || typeof window === 'undefined') {
+      setError('Sign in on zomitranslator.com or in the Zomi Translator app.');
+      return;
+    }
+    setIsSigningIn(true);
+    setError(null);
+    try {
+      const verifier = randomString(64);
+      saveVerifier(verifier);
+      const challenge = await codeChallengeFor(verifier);
+      const back = new URL(window.location.href);
+      back.search = '';
+      back.hash = '';
+      const params = new URLSearchParams({
+        provider,
+        redirect_to: back.toString(),
+        code_challenge: challenge,
+        code_challenge_method: 's256',
+      });
+      if (provider === 'facebook') params.set('scopes', 'email public_profile');
+      window.location.assign(`${SUPABASE_URL}/auth/v1/authorize?${params.toString()}`);
+    } catch (err) {
+      console.log('Sign in failed:', err);
+      setError("Couldn't open the sign-in page. Please try again.");
+      setIsSigningIn(false);
+    }
+  }, []);
 
   const signOut = useCallback(async () => {
+    const token = await getStoredAccessToken();
     await clearStoredTokens();
     setUser(null);
+    if (token) {
+      void authFetch('/logout?scope=local', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      }).catch(() => undefined);
+    }
   }, []);
 
   const clearError = useCallback(() => {
@@ -319,11 +325,23 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
   /** Current access token for authenticated API calls (cloud sync). */
   const getAccessToken = useCallback(async (): Promise<string | null> => {
     const token = await getStoredAccessToken();
-    if (token && userFromToken(token)) return token;
-    // Expired — refresh then retry.
-    await refreshToken();
-    return getStoredAccessToken();
-  }, [refreshToken]);
+    if (token && userFromToken(token, 60)) return token;
+    await refreshSession();
+    const next = await getStoredAccessToken();
+    return next && userFromToken(next) ? next : null;
+  }, [refreshSession]);
 
-  return { user, isLoading, isSigningIn, error, signIn, signOut, clearError, getAccessToken };
+  return {
+    user,
+    isLoading,
+    isSigningIn,
+    error,
+    providers,
+    providersLoaded,
+    canSignInHere: CAN_SIGN_IN_HERE,
+    signIn,
+    signOut,
+    clearError,
+    getAccessToken,
+  };
 });
