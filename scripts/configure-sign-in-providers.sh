@@ -60,7 +60,7 @@ r, i = read_int(der, i); s, _ = read_int(der, i)
 sys.stdout.write(signing_input.decode() + "." + b64(r + s))
 PY
   rork supabase auth config set external_apple_enabled=true \
-    "external_apple_client_id=$(trim "$APPLE_SERVICES_ID"),com.zomitranslator.app" \
+    "external_apple_client_id=$(trim "$APPLE_SERVICES_ID"),com.zomitranslator.ios" \
     'external_apple_secret=env(APPLE_CLIENT_SECRET)' >/dev/null
   echo "apple: enabled (web key renews in 180 days)"; done_any=1
 else
