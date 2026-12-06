@@ -1,0 +1,1 @@
+import{t as e}from"./Translate-DbGuqDTm.js";var t=e;export{t as component};

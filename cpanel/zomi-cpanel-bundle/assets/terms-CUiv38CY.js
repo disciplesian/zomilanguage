@@ -1,0 +1,1 @@
+import{i as e}from"./InfoPages-D_n1eD8s.js";var t=e;export{t as component};
