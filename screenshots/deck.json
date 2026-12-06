@@ -1,8 +1,8 @@
 {
   "appContext": {
-    "appName": "Zomi Translator & Dictionary",
-    "category": "Reference",
-    "summary": "Translate between Zomi and English instantly, search a verified dictionary of 33,000+ Zomi words that works offline, keep your 200 most recent translations in a searchable history with favorites, and optionally sign in with Apple, Google or Facebook to sync history across iPhone, iPad, Android and the web. Headlines, exactly, in order: 1 'Zomi and English, instantly'; 2 '33,000+ verified words'; 3 'Your translations, saved'; 4 'One account on every device'."
+    "appName": "Zomi Translator",
+    "category": "Books & Reference",
+    "summary": "Translate between Zomi and English instantly, search a dictionary of 33,000+ Zomi words that works offline, keep your 200 most recent translations in a searchable history with favorites, and optionally sign in with Google or Facebook to sync history across phones and the web. Dark navy theme with cyan accents. Headlines, exactly, in order: 1 'Zomi and English, instantly'; 2 '33,000+ Zomi words, offline'; 3 'Your translations, saved'; 4 'One account on every device'. Never mention Apple, iPhone or the word 'verified'."
   },
   "devices": {
     "iphone": {
@@ -110,6 +110,61 @@
         "en": {
           "Translate": "Zomi and English,<br>instantly",
           "Dictionary": "33,000+<br>verified words",
+          "History": "Your translations,<br>saved",
+          "Settings": "One account on<br>every device"
+        }
+      }
+    },
+    "android": {
+      "theme": {
+        "style": "Deep midnight navy world with luminous cyan light, like a calm night sky over mountain ridges. Soft glassy layers, fine starlike particles, and cool rim lighting give it a refined, literary feel. Backgrounds are bold but calm at the top so headlines stay readable, with cyan glows concentrated near the lower half.",
+        "headlineFont": "'Plus Jakarta Sans', sans-serif (@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=swap'))",
+        "headlineFontSize": 112,
+        "mockupIds": {
+          "iphone": "deep-blue",
+          "ipad": "space-gray"
+        },
+        "palette": {
+          "primary": "#0A1633",
+          "secondary": "#14305E",
+          "accent": "#22D3EE"
+        },
+        "layoutId": "hero-clipped"
+      },
+      "slides": [
+        {
+          "label": "Translate",
+          "capture": "screenshots/captures/android/01-translate.png",
+          "prompt": "Translate",
+          "backgroundPrompt": "Abstract digital art of sweeping arcs of cyan light curving across a deep midnight navy field, with a soft glow rising from the lower center. Colors: #0A1633 navy, #14305E royal blue, and electric cyan #22D3EE. Cinematic rim lighting from below, fine glowing particles, depth of field blur on the edges, and a calm dark upper region. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/android-translate.png"
+        },
+        {
+          "label": "Dictionary",
+          "capture": "screenshots/captures/android/02-dictionary.png",
+          "prompt": "Dictionary",
+          "backgroundPrompt": "3D rendered scene of layered translucent frosted glass planes stacked at steep angles in deep navy #0A1633, each edge catching a thin line of cyan #22D3EE light. Cool lighting from the upper right, deep shadows between layers, and subtle grain. The upper portion fades to near-black navy. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/android-dictionary.png"
+        },
+        {
+          "label": "History",
+          "capture": "screenshots/captures/android/03-history.png",
+          "prompt": "History",
+          "backgroundPrompt": "Abstract digital art of a vast dark navy expanse with a constellation of tiny cyan and pale aqua dots joined by hair-thin luminous threads. A soft diffused royal blue #14305E glow pools in the lower center. Gentle volumetric light, shallow depth of field, and an open, uncluttered top region. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/android-history.png"
+        },
+        {
+          "label": "Settings",
+          "capture": "screenshots/captures/android/04-settings.png",
+          "prompt": "Settings",
+          "backgroundPrompt": "Abstract digital art of a massive soft sphere of cyan #22D3EE light bleeding from the right edge into a deep navy #0A1633 field, with long horizontal gradients toward royal blue #14305E. Faint smoky wisps drift left and light rays are softly diffused. The upper region stays dark and calm. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/android-settings.png"
+        }
+      ],
+      "headlines": {
+        "en": {
+          "Translate": "Zomi and English,<br>instantly",
+          "Dictionary": "33,000+ Zomi words,<br>offline",
           "History": "Your translations,<br>saved",
           "Settings": "One account on<br>every device"
         }

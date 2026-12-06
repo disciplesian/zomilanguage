@@ -21,7 +21,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalFocusManager
@@ -64,6 +67,7 @@ private fun NavHostController.openTab(route: String) {
 
 /** Translate · Dictionary · History · Settings. Bottom bar on phones, a side
  *  rail on tablets, foldables, and Chromebooks. Free to use without sign-in. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AppNavigation(initialRoute: String? = null) {
     val navController = rememberNavController()
@@ -82,7 +86,7 @@ fun AppNavigation(initialRoute: String? = null) {
     }
 
     PortalBackground {
-        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
             val wide = maxWidth >= 600.dp
             val host: @Composable (Modifier) -> Unit = { m ->
                 NavHost(navController = navController, startDestination = "translate", modifier = m) {

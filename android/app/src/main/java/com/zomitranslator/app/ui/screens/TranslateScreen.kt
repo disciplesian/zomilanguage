@@ -62,6 +62,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -243,6 +244,7 @@ fun TranslateScreen(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = if (wide) 180.dp else 96.dp)
+                                        .testTag("translate_input")
                                         .semantics { contentDescription = "Text to translate from ${state.sourceLabel}" },
                                 )
                             }
