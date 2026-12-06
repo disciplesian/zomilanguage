@@ -360,8 +360,8 @@ const Translate = () => {
         {showBanner && (
           <div className="mb-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm">
             <span className="flex-1 text-white/80">Get Zomi Translator on your phone.</span>
-            <a href="https://apps.apple.com/app/id6804354953" target="_blank" rel="noreferrer" className="font-semibold text-[#00f0ff] hover:underline">App Store</a>
-            <a href="https://play.google.com/store/apps/details?id=com.rork.zomilanguageportal" target="_blank" rel="noreferrer" className="font-semibold text-[#00f0ff] hover:underline">Google Play</a>
+            <a href="https://apps.apple.com/app/id6843541330" target="_blank" rel="noreferrer" className="font-semibold text-[#00f0ff] hover:underline">App Store</a>
+            <a href="https://play.google.com/store/apps/details?id=com.zomitranslator.app" target="_blank" rel="noreferrer" className="font-semibold text-[#00f0ff] hover:underline">Google Play</a>
             <button
               type="button"
               aria-label="Dismiss"
