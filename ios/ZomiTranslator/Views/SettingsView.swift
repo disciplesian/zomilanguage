@@ -101,7 +101,7 @@ struct SettingsView: View {
                         Text(AppInfo.version)
                             .font(.footnote)
                             .foregroundStyle(colors.textMuted)
-                        Text("\u{00A9} 2026 Zomi Language & Literature Resource Center")
+                        Text("\u{00A9} 2026 Zomi Translator")
                             .font(.footnote)
                             .foregroundStyle(colors.textMuted)
                             .multilineTextAlignment(.center)

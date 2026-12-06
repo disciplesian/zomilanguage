@@ -7,6 +7,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/lib/auth";
 import { warmUpDictionary } from "@/lib/dictionary";
+import { HistorySyncer } from "@/lib/historySync";
 import { installProblemReporting } from "@/lib/problems";
 import { canonicalUrl, seo } from "@/lib/seo";
 import { getSiteOrigin } from "@/lib/site.functions";
@@ -78,6 +79,7 @@ function RootComponent() {
     <RootDocument>
       <AppErrorBoundary>
         <AuthProvider>
+          <HistorySyncer />
           <TooltipProvider>
             <Toaster position="bottom-center" />
             <Outlet />

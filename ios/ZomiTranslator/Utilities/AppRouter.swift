@@ -18,6 +18,10 @@ final class AppRouter {
     /// Incremented when a quick action asks Translate/Dictionary to focus its text box.
     var focusRequest = 0
 
+    init() {
+        if let tab = ScreenshotDemo.initialTab { selectedTab = tab }
+    }
+
     func open(_ tab: AppTab, focus: Bool = false) {
         selectedTab = tab
         if focus { focusRequest += 1 }

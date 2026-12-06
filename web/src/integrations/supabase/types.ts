@@ -500,6 +500,7 @@ export type Database = {
       }
       user_sync: {
         Row: {
+          deleted: NonNullable<Json>
           glossary: NonNullable<Json>
           translations: NonNullable<Json>
           updated_at: string
@@ -507,12 +508,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          deleted?: NonNullable<Json>
           glossary?: NonNullable<Json>
           translations?: NonNullable<Json>
           updated_at?: string
           user_id: string
         }
         Update: {
+          deleted?: NonNullable<Json>
           glossary?: NonNullable<Json>
           translations?: NonNullable<Json>
           updated_at?: string
@@ -747,9 +750,10 @@ export type Database = {
       }
       upsert_user_sync: {
         Args: {
-          p_glossary: Json
+          p_deleted?: Json
+          p_glossary?: Json
           p_secret: string
-          p_translations: Json
+          p_translations?: Json
           p_user_id: string
         }
         Returns: Json

@@ -81,6 +81,9 @@ struct DictionaryView: View {
                     .fontWeight(.semibold)
             }
         }
+        .onAppear {
+            if ScreenshotDemo.isActive && model.query.isEmpty { model.query = "family" }
+        }
         .onDisappear {
             searchFocused = false
             model.cancelAI()

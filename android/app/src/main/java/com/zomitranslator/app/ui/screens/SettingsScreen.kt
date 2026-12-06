@@ -201,7 +201,7 @@ fun SettingsScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text("Zomi Translator", color = PortalColors.TextSecondary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 Text("Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", color = PortalColors.TextFaint, fontSize = 12.sp)
-                Text("\u00A9 2026 Zomi Language & Literature Resource Center", color = PortalColors.TextFaint, fontSize = 12.sp)
+                Text("\u00A9 2026 Zomi Translator", color = PortalColors.TextFaint, fontSize = 12.sp)
             }
         }
     }

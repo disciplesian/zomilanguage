@@ -83,6 +83,12 @@ struct TranslatorView: View {
         .onAppear {
             viewModel.translationStore = translationStore
             if !viewModel.aiConsentGiven { showAIConsent = true }
+            if ScreenshotDemo.isActive && viewModel.inputText.isEmpty {
+                // Demo sentence; its saved translation answers instantly, with no network.
+                viewModel.isZomiToEnglish = false
+                viewModel.inputText = ScreenshotDemo.translateInput
+                viewModel.translateNow()
+            }
         }
         .onDisappear { inputFocused = false }
         .onChange(of: router.focusRequest) { _, _ in

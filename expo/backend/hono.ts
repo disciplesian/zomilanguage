@@ -21,6 +21,7 @@ import {
   recordModelFailure,
 } from "./geminiDirect";
 import { lookupVerifiedFor, groundingFor } from "./verifiedDictionary";
+import { parseSyncPush } from "./syncRules";
 import {
   GUEST_MAX_CHARS,
   MEMBER_MAX_CHARS,
@@ -813,41 +814,10 @@ function sanitizeString(value: unknown, max: number): string {
   return typeof value === "string" ? value.slice(0, max) : "";
 }
 
-function sanitizeGlossary(input: unknown): unknown[] {
-  if (!Array.isArray(input)) return [];
-  return input
-    .slice(0, 200)
-    .map((item: Record<string, unknown>) => ({
-      id: sanitizeString(item?.id, 64) || `g_${Math.random().toString(36).slice(2)}`,
-      term: sanitizeString(item?.term, 200),
-      meaning: sanitizeString(item?.meaning, 400),
-      createdAt: typeof item?.createdAt === "number" ? item.createdAt : 0,
-    }))
-    .filter((t) => t.term && t.meaning);
-}
-
 function sanitizeLanguageCode(v: unknown): string {
   if (typeof v !== "string") return "english";
   const t = v.trim().toLowerCase().slice(0, 32);
   return /^[a-z][a-z_]*$/.test(t) ? t : "english";
-}
-
-function sanitizeTranslations(input: unknown): unknown[] {
-  if (!Array.isArray(input)) return [];
-  return input
-    .slice(0, 100)
-    .map((item: Record<string, unknown>) => ({
-      key: sanitizeString(item?.key, 64),
-      sourceText: sanitizeString(item?.sourceText, 5000),
-      translatedText: sanitizeString(item?.translatedText, 5000),
-      sourceLanguage: sanitizeLanguageCode(item?.sourceLanguage),
-      targetLanguage: sanitizeLanguageCode(item?.targetLanguage),
-      confidence: typeof item?.confidence === "number" ? Math.round(item.confidence) : 0,
-      model: sanitizeString(item?.model, 64) || null,
-      createdAt: typeof item?.createdAt === "number" ? item.createdAt : 0,
-      isFavorite: item?.isFavorite === true,
-    }))
-    .filter((t) => t.key && t.sourceText && t.translatedText);
 }
 
 app.post("/sync/push", async (c) => {
@@ -855,23 +825,24 @@ app.post("/sync/push", async (c) => {
   if (!auth) return c.json({ error: "unauthorized" }, 401);
   const userId = auth.userId;
 
-  let body: Record<string, unknown> = {};
+  let body: unknown;
   try {
     body = await c.req.json();
   } catch {
     return c.json({ error: "invalid_json" }, 400);
   }
 
-  const glossary = sanitizeGlossary(body.glossary);
-  const translations = sanitizeTranslations(body.translations);
+  const push = parseSyncPush(body);
+  if ("error" in push) return c.json({ error: push.error }, 400);
   const updatedAt = new Date().toISOString();
 
   try {
     const db = await getDB();
     const res = await db.rpc<{ updatedAt: string }>("upsert_user_sync", {
       p_user_id: userId,
-      p_glossary: glossary,
-      p_translations: translations,
+      p_glossary: push.glossary,
+      p_translations: push.translations,
+      p_deleted: push.deleted,
     });
     return c.json({ success: true, updatedAt: res?.updatedAt ?? updatedAt });
   } catch (err) {
@@ -891,15 +862,17 @@ app.post("/sync/pull", async (c) => {
       user_id: string;
       glossary: unknown[];
       translations: unknown[];
+      deleted?: unknown[];
       updated_at: string | null;
     } | null>("get_user_sync", { p_user_id: userId });
     if (!row) {
-      return c.json({ exists: false, glossary: [], translations: [], updatedAt: null });
+      return c.json({ exists: false, glossary: [], translations: [], deleted: [], updatedAt: null });
     }
     return c.json({
       exists: true,
       glossary: Array.isArray(row.glossary) ? row.glossary : [],
       translations: Array.isArray(row.translations) ? row.translations : [],
+      deleted: Array.isArray(row.deleted) ? row.deleted : [],
       updatedAt: row.updated_at ?? null,
     });
   } catch (err) {

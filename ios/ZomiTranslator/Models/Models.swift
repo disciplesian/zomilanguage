@@ -36,6 +36,8 @@ nonisolated struct SavedTranslation: Identifiable, Codable, Equatable {
     let model: String?
     let createdAt: Date
     var isFavorite: Bool
+    /// Last change (saved or favorite toggled). Older saved items have none.
+    var updatedAt: Date?
 
     init(
         sourceText: String,
@@ -54,7 +56,36 @@ nonisolated struct SavedTranslation: Identifiable, Codable, Equatable {
         self.model = model
         self.createdAt = Date()
         self.isFavorite = false
+        self.updatedAt = self.createdAt
     }
+
+    /// A translation that came from the account's synced history.
+    init(
+        id: String,
+        sourceText: String,
+        translatedText: String,
+        sourceLanguage: String,
+        targetLanguage: String,
+        confidence: Int,
+        model: String?,
+        createdAt: Date,
+        updatedAt: Date,
+        isFavorite: Bool
+    ) {
+        self.id = id
+        self.sourceText = sourceText
+        self.translatedText = translatedText
+        self.sourceLanguage = sourceLanguage
+        self.targetLanguage = targetLanguage
+        self.confidence = confidence
+        self.model = model
+        self.createdAt = createdAt
+        self.updatedAt = updatedAt
+        self.isFavorite = isFavorite
+    }
+
+    /// When this item last changed, for merging with other devices.
+    var lastChanged: Date { updatedAt ?? createdAt }
 
     /// Normalized cache key (target + lowercased trimmed source).
     var cacheKey: String {

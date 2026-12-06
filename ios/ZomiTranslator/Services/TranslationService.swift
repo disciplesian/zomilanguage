@@ -32,6 +32,20 @@ nonisolated struct EntryExample: Codable, Sendable {
 nonisolated final class TranslationService: Sendable {
     static let shared = TranslationService()
 
+    /// The signed-in session's access token (saved by AuthManager), when it
+    /// has not expired. AuthManager refreshes it on app open and before sync.
+    static func currentAccessToken() -> String? {
+        guard let token = KeychainHelper.get("sb_access_token") else { return nil }
+        let parts = token.split(separator: ".")
+        guard parts.count == 3 else { return nil }
+        var payload = String(parts[1]).replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        while payload.count % 4 != 0 { payload += "=" }
+        guard let data = Data(base64Encoded: payload),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let exp = json["exp"] as? Double else { return nil }
+        return exp > Date().timeIntervalSince1970 + 30 ? token : nil
+    }
+
     private var baseURL: String {
         let url = (Config.EXPO_PUBLIC_RORK_FUNCTIONS_URL.isEmpty ? Config.EXPO_PUBLIC_RORK_API_BASE_URL : Config.EXPO_PUBLIC_RORK_FUNCTIONS_URL)
         if !url.isEmpty {
@@ -79,7 +93,7 @@ nonisolated final class TranslationService: Sendable {
             let task = Task {
                 // Free tier: signed-in users are unlimited; guests draw down a
                 // daily allowance tracked by an anonymous device ID.
-                let accessToken = KeychainHelper.get("access_token")
+                let accessToken = Self.currentAccessToken()
                 let guestId = anonymousId
                 guard let url = URL(string: "\(baseURL)/api/translate/stream") else {
                     continuation.yield(.failure(message: "invalid_url"))
@@ -243,7 +257,7 @@ nonisolated final class TranslationService: Sendable {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue(anonymousId, forHTTPHeaderField: "X-Anonymous-Id")
-        if let accessToken = KeychainHelper.get("access_token") {
+        if let accessToken = Self.currentAccessToken() {
             request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
         }
         request.timeoutInterval = 45

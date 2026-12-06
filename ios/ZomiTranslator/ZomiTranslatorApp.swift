@@ -11,8 +11,11 @@ struct ZomiTranslatorApp: App {
     @State private var themeManager = ThemeManager()
     @State private var translationStore = TranslationStore()
     @State private var authManager = AuthManager()
+    @State private var historySync = HistorySync()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
+        ScreenshotDemo.prepareDefaults()
         // Build the dictionary search index in the background so the first
         // keystroke on Translate or Dictionary is instant.
         DictionaryData.warmUp()
@@ -28,6 +31,21 @@ struct ZomiTranslatorApp: App {
                 .environment(authManager)
                 .environment(AppRouter.shared)
                 .environment(NetworkMonitor.shared)
+                .environment(historySync)
+                .task {
+                    historySync.attach(store: translationStore, auth: authManager)
+                    await historySync.syncNow()
+                }
+                // Signing in (or the saved session loading) merges this
+                // device's history with the account's.
+                .onChange(of: authManager.user?.id) { _, newId in
+                    guard newId != nil else { return }
+                    Task { await historySync.syncNow() }
+                }
+                .onChange(of: scenePhase) { _, phase in
+                    guard phase == .active, authManager.isSignedIn else { return }
+                    Task { await historySync.syncNow() }
+                }
         }
     }
 }

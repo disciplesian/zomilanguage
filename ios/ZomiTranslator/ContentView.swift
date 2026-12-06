@@ -16,6 +16,7 @@ struct ContentView: View {
                 NavigationStack {
                     TranslatorView()
                         .toolbar(.hidden, for: .navigationBar)
+                        .screenshotScreen("translate", scenario: ScreenshotDemo.scenario)
                 }
             }
 
@@ -24,12 +25,14 @@ struct ContentView: View {
                     DictionaryView()
                         .navigationTitle(L("Dictionary"))
                         .navigationBarTitleDisplayMode(.inline)
+                        .screenshotScreen("dictionary", scenario: ScreenshotDemo.scenario)
                 }
             }
 
             Tab(L("History"), systemImage: "clock.arrow.circlepath", value: AppTab.history) {
                 NavigationStack {
                     HistoryView()
+                        .screenshotScreen("history", scenario: ScreenshotDemo.scenario)
                 }
             }
 
@@ -38,6 +41,7 @@ struct ContentView: View {
                     SettingsView()
                         .navigationTitle(L("Settings"))
                         .navigationBarTitleDisplayMode(.inline)
+                        .screenshotScreen("settings", scenario: ScreenshotDemo.scenario)
                 }
             }
         }

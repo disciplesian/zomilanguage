@@ -15,6 +15,8 @@ import { flushProblemsNow } from "../expo/backend/problems";
  * Each instance re-reads the block list every 30s so admin blocks reach all
  * instances within ~30s. Problem reports (expo/backend/problems.ts) are
  * written during the request and also flushed here as a backstop.
+ * History sync (/api/sync/push|pull) validates with expo/backend/syncRules.ts
+ * and stores deletion markers so removed translations stay removed (Dec 2026).
  */
 const root = new Hono();
 root.get("/", (c) => c.json({ ok: true, service: "zomi-translator" }));

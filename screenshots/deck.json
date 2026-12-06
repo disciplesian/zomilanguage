@@ -1,53 +1,119 @@
 {
-  "theme": {
-    "style": "Deep navy and charcoal glass world inspired by nocturnal linguistic connection, with cyan and violet light threading through frosted translucent layers like data flowing between two languages. Moods shift from cool electric energy to warm scholarly calm, always with cinematic depth, soft glass reflections, and fine light-particle textures. The world feels premium, intelligent, and quietly global.",
-    "headlineFont": "'Plus Jakarta Sans', sans-serif — import via @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&display=swap')",
-    "headlineFontSize": 120,
-    "mockupIds": {
-      "iphone": "deep-blue",
-      "ipad": "space-gray"
-    },
-    "palette": {
-      "primary": "#0B1226",
-      "secondary": "#1E2A4A",
-      "accent": "#2FE0E0"
-    },
-    "layoutId": "hero-clipped"
+  "appContext": {
+    "appName": "Zomi Translator & Dictionary",
+    "category": "Reference",
+    "summary": "Translate between Zomi and English instantly, search a verified dictionary of 33,000+ Zomi words that works offline, keep your 200 most recent translations in a searchable history with favorites, and optionally sign in with Apple, Google or Facebook to sync history across iPhone, iPad, Android and the web. Headlines, exactly, in order: 1 'Zomi and English, instantly'; 2 '33,000+ verified words'; 3 'Your translations, saved'; 4 'One account on every device'."
   },
-  "slides": [
-    {
-      "label": "Translator",
-      "backgroundPrompt": "Abstract digital art of two intersecting streams of translucent light, one cyan and one deep violet, weaving through a dark navy glass void, converging into a bright glowing nexus at center. Colors are deep navy #0B1226, electric cyan #2FE0E0, and soft violet undertones, with cinematic side lighting casting sharp rim highlights along the streams. Fine particle glow drifts through the depth of field, the upper 30% fading to calm near-black for text clarity, 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
-      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/43d37120-7d5d-4773-b821-740581e2b2bc.png"
+  "devices": {
+    "iphone": {
+      "theme": {
+        "style": "Deep navy night glass with electric cyan and teal light threading across the frame, like two glowing currents meeting. Frosted glass layers, soft volumetric glow, fine particle dust and calm cinematic depth. Premium and quiet, with the upper area always dark for the bold white headline.",
+        "headlineFont": "Plus Jakarta Sans, weight 800 (@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=swap'))",
+        "headlineFontSize": 120,
+        "mockupIds": {
+          "iphone": "deep-blue",
+          "ipad": "space-gray"
+        },
+        "palette": {
+          "primary": "#07122B",
+          "secondary": "#0E7C86",
+          "accent": "#22E3F5"
+        },
+        "layoutId": "hero-clipped"
+      },
+      "slides": [
+        {
+          "label": "Translate",
+          "capture": "screenshots/captures/iphone/01-translate.png",
+          "prompt": "Translate",
+          "backgroundPrompt": "Abstract digital art of two luminous ribbons of electric cyan and teal light sweeping in from opposite lower corners and crossing in a soft glowing knot behind the center, over a deep midnight navy base. Cinematic rim lighting, fine glowing particles, frosted glass morphism layers, the upper 30% dark and calm. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/iphone-translate.png"
+        },
+        {
+          "label": "Dictionary",
+          "capture": "screenshots/captures/iphone/02-dictionary.png",
+          "prompt": "Dictionary",
+          "backgroundPrompt": "Layered translucent planes of frosted dark navy glass stacked at steep angles, each edge catching a thin line of electric cyan light, deep shadows between layers for depth. Teal glow rising from the bottom, subtle grain texture, the top region fading to near-black navy and calm. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/iphone-dictionary.png"
+        },
+        {
+          "label": "History",
+          "capture": "screenshots/captures/iphone/03-history.png",
+          "prompt": "History",
+          "backgroundPrompt": "Soft concentric rings of teal and cyan light rippling outward from a diffused glow low on the frame, over deep navy night space. Gentle volumetric haze, drifting luminous dust, depth of field blur on the edges, lighting from below, the upper area dark and uncluttered. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/iphone-history.png"
+        },
+        {
+          "label": "Settings",
+          "capture": "screenshots/captures/iphone/04-settings.png",
+          "prompt": "Settings",
+          "backgroundPrompt": "Constellation of tiny cyan and teal glowing dots scattered across a vast deep navy expanse, joined by hair-thin luminous threads that converge toward a soft aqua glow pooling in the lower center. Subtle glass reflections, light haze, depth of field, the top region open and dark. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/iphone-settings.png"
+        }
+      ],
+      "headlines": {
+        "en": {
+          "Translate": "Zomi and English,<br>instantly",
+          "Dictionary": "33,000+<br>verified words",
+          "History": "Your translations,<br>saved",
+          "Settings": "One account on<br>every device"
+        }
+      }
     },
-    {
-      "label": "Glossary",
-      "backgroundPrompt": "Abstract digital art of warm amber and deep bronze light layered over a dark charcoal-navy backdrop, with softly stacked translucent glass panels catching golden edge highlights like archived fragments of light. Colors are dark navy #0B1226, warm amber gold, and muted bronze, illuminated by a single warm glow from the lower right creating long soft shadows. Subtle dust particles float in shallow depth of field, the top third calm and dark for text overlay, 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
-      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/946b810e-13d3-4ce3-a5b8-4e7e6c749872.png"
-    },
-    {
-      "label": "Pronunciation",
-      "backgroundPrompt": "Abstract digital art of vivid concentric waveform ripples in electric cyan and magenta pulsing outward from a bright central point on a deep navy background, evoking rhythmic sound energy. Colors are deep navy #0B1226, electric cyan #2FE0E0, and vibrant magenta-violet accents, with dynamic radial lighting bursting from center and soft glow bleeding into the edges. Fine grain texture and gentle motion blur add energy, the upper portion darker and quieter for text legibility, 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
-      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/d5977176-4977-4eef-b719-ffa9b0cd62e3.png"
-    },
-    {
-      "label": "History",
-      "backgroundPrompt": "Abstract digital art of a luminous inverted scene with a soft pale ivory and cool silver base, gentle flowing ribbons of light navy and cyan drifting diagonally across the frame like a calm timeline. Colors are soft ivory white, pale silver-gray, and deep navy #0B1226 accents, lit by diffused overhead light creating a bright airy atmosphere with subtle soft shadows. Delicate glass morphism layers add depth near the edges, the upper 30% remaining clean and softly lit for text overlay, 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
-      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/f42ce384-9549-4b9d-b5aa-6cd28917f64e.png"
-    },
-    {
-      "label": "Settings",
-      "backgroundPrompt": "Abstract digital art of a quiet dark navy expanse with subtle deep purple and violet light pooling softly in the lower half, scattered faint points of light resembling a distant network of connected voices. Colors are deep navy #0B1226, muted violet, and soft indigo #1E2A4A, with gentle diffused lighting from below creating a calm, confident glow and soft ambient haze. Minimal fine grain texture adds richness, the upper region dark, still, and uncluttered for text overlay, 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
-      "backgroundUrl": "https://r2-pub.rork.com/app-store-screenshots/d5b5da4b-4e1d-4929-ab14-edeb5cb62ea2.png"
-    }
-  ],
-  "headlines": {
-    "en": {
-      "Translator": "Two Languages<br>Finally Speak",
-      "Glossary": "Every Word,<br>Saved Forever",
-      "Pronunciation": "Speak It With<br>Confidence",
-      "History": "Your Whole<br>Journey, Kept",
-      "Settings": "Part Of The<br>Zomi Community"
+    "ipad": {
+      "theme": {
+        "style": "Deep twilight-teal highland world with warm saffron and coral light, inspired by misty mountain dusk, woven textile sheen, and soft silk layers. Calm, dark upper areas hold the headline while glowing color blooms sit lower. Rich, confident, and culturally warm without being literal.",
+        "headlineFont": "'Plus Jakarta Sans', sans-serif (@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=swap');)",
+        "headlineFontSize": 128,
+        "mockupIds": {
+          "iphone": "deep-blue",
+          "ipad": "space-gray"
+        },
+        "palette": {
+          "primary": "#0B2A33",
+          "secondary": "#C8553D",
+          "accent": "#FFC857"
+        },
+        "layoutId": "hero-clipped"
+      },
+      "slides": [
+        {
+          "label": "Translate",
+          "capture": "screenshots/captures/ipad/01-translate.png",
+          "prompt": "Translate",
+          "backgroundPrompt": "Abstract digital art of sweeping layered silk ribbons curving diagonally across a deep teal #0B2A33 base, edges glowing in warm saffron #FFC857 and burnt coral #C8553D. Cinematic rim lighting from the lower right, fine glowing dust particles, soft depth of field on the edges, upper 30% calm and dark. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/ipad-translate.png"
+        },
+        {
+          "label": "Dictionary",
+          "capture": "screenshots/captures/ipad/02-dictionary.png",
+          "prompt": "Dictionary",
+          "backgroundPrompt": "3D rendered scene of stacked translucent frosted glass planes at steep angles over deep teal #0B2A33, each edge catching a thin line of saffron #FFC857 light. Deep shadows between layers, a soft coral #C8553D glow rising from the bottom left, upper region fading to near-dark teal. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/ipad-dictionary.png"
+        },
+        {
+          "label": "History",
+          "capture": "screenshots/captures/ipad/03-history.png",
+          "prompt": "History",
+          "backgroundPrompt": "Abstract digital art of a huge soft sphere of warm coral #C8553D light bleeding from the left edge into dark teal #0B2A33, creating long horizontal gradients with drifting smoke wisps in muted saffron #FFC857. Soft volumetric light, subtle grain texture, top area dark and uncluttered. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/ipad-history.png"
+        },
+        {
+          "label": "Settings",
+          "capture": "screenshots/captures/ipad/04-settings.png",
+          "prompt": "Settings",
+          "backgroundPrompt": "Abstract digital art of a constellation of tiny glowing saffron #FFC857 dots scattered across a vast deep teal #0B2A33 expanse, joined by hair-thin luminous threads with faint coral #C8553D nodes. A diffused warm glow pools at lower center, gentle bokeh depth, top region open and calm. 8K quality, ultra smooth gradients, premium feel, no text, no letters, no UI elements, no device mockups",
+          "background": "screenshots/backgrounds/ipad-settings.png"
+        }
+      ],
+      "headlines": {
+        "en": {
+          "Translate": "Zomi and English,<br>instantly",
+          "Dictionary": "33,000+<br>verified words",
+          "History": "Your translations,<br>saved",
+          "Settings": "One account on<br>every device"
+        }
+      }
     }
   }
 }

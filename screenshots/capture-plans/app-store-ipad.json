@@ -1,0 +1,63 @@
+{
+  "version": 2,
+  "platform": "ios",
+  "scrollDirection": "page",
+  "screenshotScenario": "app-store",
+  "screenshotPrompts": [
+    {
+      "label": "Translate",
+      "screenDescription": "Translate: ZOMI TRANSLATOR, Zomi ⇄ English, Swap languages, English, Zomi, Paste, Clear text",
+      "requiredLabels": [
+        "ZOMI TRANSLATOR, Zomi ⇄ English",
+        "Swap languages",
+        "English",
+        "Zomi",
+        "Paste",
+        "Clear text"
+      ],
+      "prompt": "Translate",
+      "screenshotTarget": "translate"
+    },
+    {
+      "label": "Dictionary",
+      "screenDescription": "Dictionary: Zomi Dictionary, Bookmark, OFFLINE READY, Wi-Fi Off, Clear search, Search",
+      "requiredLabels": [
+        "Zomi Dictionary",
+        "Bookmark",
+        "OFFLINE READY",
+        "Wi-Fi Off",
+        "Clear search",
+        "Search"
+      ],
+      "prompt": "Dictionary",
+      "screenshotTarget": "dictionary"
+    },
+    {
+      "label": "History",
+      "screenDescription": "History: History, All, Favorites, Zomi → English, English → Zomi",
+      "requiredLabels": [
+        "History",
+        "All",
+        "Favorites",
+        "Zomi → English",
+        "English → Zomi"
+      ],
+      "prompt": "History",
+      "screenshotTarget": "history"
+    },
+    {
+      "label": "Settings",
+      "screenDescription": "Settings: Settings, Account, help, and privacy, Interface language, English, Zomi, Menus and buttons only. Translation direction is unchanged.",
+      "requiredLabels": [
+        "Settings",
+        "Account, help, and privacy",
+        "Interface language",
+        "English",
+        "Zomi",
+        "Menus and buttons only. Translation direction is unchanged."
+      ],
+      "prompt": "Settings",
+      "screenshotTarget": "settings"
+    }
+  ]
+}

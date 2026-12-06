@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@800&display=swap');
+html,body{margin:0;padding:0;}
+body{background:#0B2A33;}
+.canvas{position:relative;width:2048px;height:2732px;overflow:hidden;background:#0B2A33;}
+.bg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;}
+.scrim{position:absolute;left:0;top:0;width:100%;height:28%;background:linear-gradient(to bottom,rgba(11,42,51,0.75),rgba(11,42,51,0));}
+h1{margin:0;font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:128px;line-height:1.1;color:#fff;text-shadow:0 4px 30px rgba(11,42,51,0.8),0 2px 6px rgba(0,0,0,0.4);}
+</style>
+</head>
+<body>
+<div class="canvas">
+  <img class="bg" src="../../backgrounds/ipad-history.png" draggable="false">
+  <div class="scrim"></div>
+  <div style="position:absolute; top:0%; left:50%; width:78%; height:24%; transform:translateX(-50%); display:flex; align-items:center; justify-content:center; text-align:center;">
+    <h1>Your translations,<br>saved</h1>
+  </div>
+  <div style="position:absolute; left:50%; top:24%; width:74%; transform:translateX(-50%);">
+    <div style="position:relative; aspect-ratio:2245/2930;">
+      <div style="position:absolute; overflow:hidden; left:4.28%; top:3.48%; width:91.22%; height:93.24%; border-radius:1.4% / 1.0%;">
+        <img src="../../captures/ipad/03-history.png" style="display:block; width:100%; height:100%; object-fit:cover; object-position:top;" draggable="false" />
+      </div>
+      <img src="https://r2-pub.rork.com/static/ipad-mockups/ipad-pro-13-space-gray-portrait.png" style="position:relative; z-index:10; display:block; width:100%; height:100%; pointer-events:none;" draggable="false" />
+    </div>
+  </div>
+</div>
+</body>
+</html>

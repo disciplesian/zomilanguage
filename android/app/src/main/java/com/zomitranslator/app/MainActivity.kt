@@ -11,6 +11,7 @@ import com.zomitranslator.app.data.AppConfig
 import com.zomitranslator.app.data.AuthManager
 import com.zomitranslator.app.data.DictionaryRepository
 import com.zomitranslator.app.data.HistoryRepository
+import com.zomitranslator.app.data.HistorySync
 import com.zomitranslator.app.data.ProblemReporter
 import com.zomitranslator.app.data.UiStrings
 import com.zomitranslator.app.ui.navigation.AppNavigation
@@ -32,6 +33,7 @@ class MainActivity : ComponentActivity() {
         UiStrings.initialize(applicationContext)
         AuthManager.initialize(applicationContext)
         HistoryRepository.initialize(applicationContext)
+        HistorySync.start()
         lifecycleScope.launch { AuthManager.restoreSession() }
         // Build the dictionary search index off the main thread so the first
         // keystroke on Translate or Dictionary is instant.
@@ -57,6 +59,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         AuthManager.onAppResumed(hasCallback = receivedCallback)
+        HistorySync.onAppResumed()
         receivedCallback = false
     }
 
