@@ -38,6 +38,9 @@ data class AuthUser(
     val picture: String? = null,
 )
 
+/** Flip to true once the Apple web sign-in key is added in Supabase. */
+private const val APPLE_WEB_READY = false
+
 /** Sign-in providers offered in the app, in display order. */
 enum class AuthProvider(val id: String, val label: String) {
     GOOGLE("google", "Google"),
@@ -119,7 +122,9 @@ object AuthManager {
             }.body()
             val external = settings["external"]?.jsonObject
             _providers.value = AuthProvider.entries.filter { provider ->
-                (external?.get(provider.id) as? JsonPrimitive)?.booleanOrNull == true
+                // Apple in the browser needs the web sign-in key; hidden until it is added.
+                (provider != AuthProvider.APPLE || APPLE_WEB_READY) &&
+                    (external?.get(provider.id) as? JsonPrimitive)?.booleanOrNull == true
             }
         } catch (_: Exception) {
             // Keep the previous list; the panel shows the "being set up" note.

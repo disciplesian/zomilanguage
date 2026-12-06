@@ -17,7 +17,12 @@ const SUPABASE_ANON_KEY =
   process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_YDMklEgkWSd32wdhiaa1wQ_3ZACnjar';
 
 export type AuthProviderName = 'google' | 'apple' | 'facebook';
-const ALL_PROVIDERS: AuthProviderName[] = ['apple', 'google', 'facebook'];
+/** Flip to true once the Apple web sign-in key is added in Supabase. Until then
+ * Apple is switched on for the iPhone app's native sheet only. */
+const APPLE_WEB_READY = false;
+const ALL_PROVIDERS: AuthProviderName[] = APPLE_WEB_READY
+  ? ['apple', 'google', 'facebook']
+  : ['google', 'facebook'];
 
 /**
  * Sign-in works on the web version (full-page redirect back to the site).

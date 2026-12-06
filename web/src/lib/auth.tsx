@@ -23,6 +23,9 @@ import {
 
 export type AuthProviderName = 'google' | 'apple' | 'facebook';
 
+/** Flip to true once the Apple web sign-in key is added in Supabase. */
+const APPLE_WEB_READY = false;
+
 export interface AuthUser {
   id: string;
   email: string;
@@ -225,7 +228,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const ext = data?.external ?? {};
         setProviders({
           google: ext.google === true,
-          apple: ext.apple === true,
+          // Apple on the web needs the web sign-in key (Services ID); until it is
+          // added, Apple is switched on for the iPhone's native sheet only.
+          apple: APPLE_WEB_READY && ext.apple === true,
           facebook: ext.facebook === true,
         });
       })
