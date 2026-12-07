@@ -1677,6 +1677,342 @@
     "No camera on this device. Choose a photo from your library instead.": {
       "zomi": "Hih device ah lim la thei lo hi. Na lim bu panin teel deuh in.",
       "status": "pending"
+    },
+    "My messages": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Contact us": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Translation fix": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Question": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Bug": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Church or school partnership": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Other": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Translation report": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Message": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Answered": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Received": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Reply from the team": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "No messages yet. Replies from the team will show here.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Sign in to see replies to your messages.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Could not load your messages.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Could not load your messages. Please try again.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Message (optional)": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Send message": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Admin console": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Console section": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Overview": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Review": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Inbox": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Reports": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Announcements": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Not signed in": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Sign in with your staff account to open the console.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Could not load": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Not staff": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Your role has no console sections.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Sign in from the Account section on the Settings screen, then come back here.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Word suggestions": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Messages": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Where answers came from": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Corrections": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Verified": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Missing words": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "People searched for these but the dictionary does not have them yet.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Zomi word": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "English word": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Dismiss": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Try again": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "No suggestions waiting. When someone suggests a word, it shows up here.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Approve": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Edit": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Reject": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Edit suggestion": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Zomi word or phrase": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "English meaning": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Note (optional)": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Anything the editors should know": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "The inbox is empty. Messages from Contact us show up here.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Email pending": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Your reply": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Working on it": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Mark done": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Reply": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "The sender sees this under My messages and gets it by email.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "No reports waiting. Flagged translations show up here.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Fix": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Fix translation": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Original": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Corrected translation": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "This wording is saved as a verified correction on every app within a minute.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Save fix": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "New announcement": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Title": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "What people see first": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "What it says": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Show in": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "All apps": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Website": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "iPhone": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Android": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "No announcements yet. One you save shows in the apps you pick.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Fill in both fields first.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Your role cannot do this.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "For safety, sign out and sign in again before making this change.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Please sign in again.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Too many at once. Please wait a moment.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Could not reach the server. Please try again.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "The server sent something this version cannot read. Update the app.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Could not reach the server.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Sending is not available on this device right now.": {
+      "zomi": "",
+      "status": "needs draft"
     }
   }
 }

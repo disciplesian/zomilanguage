@@ -47,6 +47,11 @@ struct SettingsView: View {
 
                     section("Account") {
                         AccountCard()
+                        GlassCard(padding: 0, colors: colors, isDark: true) {
+                            NavigationLink { AdminConsoleView() } label: {
+                                settingsRow(icon: "shield", tint: colors.primary, background: colors.primary.opacity(0.12), title: "Admin console")
+                            }
+                        }
                     }
 
                     section("Learn") {
