@@ -38,6 +38,7 @@ struct TranslatorView: View {
             ScrollView {
                 VStack(spacing: 14) {
                     header
+                    AnnouncementBanner()
                     if !network.isOnline { offlineNote }
                     languageSelector
                     quickActions

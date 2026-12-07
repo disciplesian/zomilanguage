@@ -19,6 +19,17 @@ nonisolated struct MySubmissionsResponse: Codable, Sendable {
     let items: [MySubmission]
 }
 
+/// A message staff post from the admin console, shown as a banner.
+nonisolated struct Announcement: Codable, Sendable, Identifiable, Hashable {
+    let id: String
+    let title: String
+    let body: String
+}
+
+nonisolated struct AnnouncementsResponse: Codable, Sendable {
+    let announcements: [Announcement]
+}
+
 nonisolated enum CommunityService {
     enum SendError: LocalizedError {
         case failed(String)
@@ -86,6 +97,18 @@ nonisolated enum CommunityService {
         if let sourceText, !sourceText.isEmpty { body["sourceText"] = String(sourceText.prefix(1000)) }
         if let translatedText, !translatedText.isEmpty { body["translatedText"] = String(translatedText.prefix(1000)) }
         try await post("/api/contact", body: body)
+    }
+
+    /// Live announcements for iPhone. Never throws; an empty list on any failure.
+    static func announcements() async -> [Announcement] {
+        guard let url = URL(string: baseURL + "/api/announcements?platform=ios") else { return [] }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 15
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status),
+              let decoded = try? JSONDecoder().decode(AnnouncementsResponse.self, from: data)
+        else { return [] }
+        return decoded.announcements.filter { !$0.id.isEmpty && !$0.title.isEmpty }
     }
 
     /// The caller's own messages, reports and suggestions, with any staff reply.

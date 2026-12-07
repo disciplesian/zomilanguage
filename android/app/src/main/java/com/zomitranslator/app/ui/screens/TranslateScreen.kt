@@ -36,6 +36,9 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.EditNote
+import com.zomitranslator.app.ui.components.AnnouncementBanner
+import com.zomitranslator.app.ui.components.SuggestTranslationSheet
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -139,6 +142,17 @@ fun TranslateScreen(
         )
     }
 
+    var showSuggest by remember { mutableStateOf(false) }
+    if (showSuggest) {
+        SuggestTranslationSheet(
+            sourceText = state.input.trim(),
+            translatedText = state.output,
+            sourceLang = if (state.zomiToEnglish) "zomi" else "english",
+            targetLang = if (state.zomiToEnglish) "english" else "zomi",
+            onDismiss = { showSuggest = false },
+        )
+    }
+
     var swapTurns by remember { mutableFloatStateOf(0f) }
     val rotation by animateFloatAsState(swapTurns, label = "swap")
 
@@ -209,6 +223,8 @@ fun TranslateScreen(
                     }
                     Spacer(Modifier.height(12.dp))
                 }
+
+                AnnouncementBanner()
 
                 // Language selector
                 Row(
@@ -348,6 +364,13 @@ fun TranslateScreen(
                                         IconButton(onClick = { Speaker.speakEnglish(context, state.output) }) {
                                             Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = tr("Hear English"), tint = PortalColors.TextSecondary)
                                         }
+                                    }
+                                    IconButton(onClick = {
+                                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        focusManager.clearFocus()
+                                        showSuggest = true
+                                    }) {
+                                        Icon(Icons.Filled.EditNote, contentDescription = tr("Suggest a better translation"), tint = PortalColors.TextSecondary)
                                     }
                                     IconButton(onClick = { share() }) {
                                         Icon(Icons.Filled.Share, contentDescription = tr("Share"), tint = PortalColors.TextSecondary)
