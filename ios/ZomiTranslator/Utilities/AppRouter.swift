@@ -4,7 +4,7 @@ import UIKit
 
 /// Top-level tabs of the app.
 enum AppTab: String, Hashable {
-    case translate, dictionary, history, settings
+    case translate, dictionary, learn, history, settings
 }
 
 /// Shared navigation state: lets any screen switch tabs (e.g. the daily

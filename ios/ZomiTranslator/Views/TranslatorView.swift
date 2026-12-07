@@ -20,6 +20,8 @@ struct TranslatorView: View {
     @State private var shareItems: ShareItems?
     @State private var showAIConsent = false
     @State private var community: CommunityTarget?
+    @State private var saveItem: CollectionsStore.NewItem?
+    @State private var exportJob: ExportJobItem?
 
     private var colors: ThemeColors { theme.colors }
     private var isWide: Bool { sizeClass == .regular }
@@ -103,6 +105,8 @@ struct TranslatorView: View {
             CommunitySheet(target: target)
                 .environment(theme)
         }
+        .sheet(item: $saveItem) { SaveToCollectionSheet(item: $0) }
+        .sheet(item: $exportJob) { ExportSheet(job: $0.job) }
         .onChange(of: router.pendingText) { _, _ in consumePendingText() }
         .alert("AI translation notice", isPresented: $showAIConsent) {
             Button("Agree & Continue") { viewModel.grantAIConsent() }
@@ -299,6 +303,7 @@ struct TranslatorView: View {
                         Menu {
                             Button("Share as image", systemImage: "photo") { shareAsImage() }
                             Button("Share as text", systemImage: "text.alignleft") { shareAsText() }
+                            Button(L("Export"), systemImage: "doc.richtext") { exportResult() }
                         } label: {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.body)
@@ -306,6 +311,7 @@ struct TranslatorView: View {
                                 .frame(width: 44, height: 44)
                         }
                         .accessibilityLabel(L("Share"))
+                        iconButton("bookmark", label: "Save") { saveResult() }
                         iconButton("doc.on.doc", label: "Copy") { copyOutput() }
                     }
                 }
@@ -495,6 +501,29 @@ struct TranslatorView: View {
     }
 
     // MARK: - Actions
+
+    private func saveResult() {
+        Haptics.light()
+        saveItem = .init(
+            front: viewModel.inputText,
+            back: viewModel.outputText,
+            from: viewModel.sourceLanguage,
+            to: viewModel.targetLanguage,
+            source: viewModel.resultSource ?? .ai
+        )
+    }
+
+    private func exportResult() {
+        let row = ExportRow(
+            front: viewModel.inputText.trimmingCharacters(in: .whitespacesAndNewlines),
+            back: viewModel.outputText.trimmingCharacters(in: .whitespacesAndNewlines),
+            from: viewModel.sourceLanguage,
+            to: viewModel.targetLanguage,
+            source: ExportRowSource(viewModel.resultSource),
+            at: Date()
+        )
+        exportJob = ExportJobItem(job: ExportJob(kind: .single, title: "\(viewModel.sourceLabel) → \(viewModel.targetLabel)", rows: [row]))
+    }
 
     private func showToast(_ message: String) {
         withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8)) { toast = L(message) }

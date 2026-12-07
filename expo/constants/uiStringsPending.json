@@ -1193,6 +1193,182 @@
     "Saved on this phone": {
       "zomi": "Hih phone ah kikoih",
       "status": "pending"
+    },
+    "%d due": {
+      "zomi": "%d sin ding",
+      "status": "pending"
+    },
+    "%d of %d learned": {
+      "zomi": "%d sin zo, a vekpi %d",
+      "status": "pending"
+    },
+    "%d of %d phrases verified": {
+      "zomi": "Kammal tom %d kipsak, a vekpi %d",
+      "status": "pending"
+    },
+    "%d of %d points today": {
+      "zomi": "Tuni point %d, a deihna %d",
+      "status": "pending"
+    },
+    "%d topics": {
+      "zomi": "Thulu %d",
+      "status": "pending"
+    },
+    "%d words": {
+      "zomi": "Kammal %d",
+      "status": "pending"
+    },
+    "%d-day streak": {
+      "zomi": "Ni %d zom",
+      "status": "pending"
+    },
+    "+%d points. Words you missed come back in your flashcards.": {
+      "zomi": "+%d point. Na khial kammalte na kammal kaat ah hong kik ding hi.",
+      "status": "pending"
+    },
+    "10 questions": {
+      "zomi": "Dotna 10",
+      "status": "pending"
+    },
+    "A few minutes a day builds your Zomi.": {
+      "zomi": "Ni khat in minute tawm khat sin in na Zomi pau hong hoih semsem ding hi.",
+      "status": "pending"
+    },
+    "AI translation is off": {
+      "zomi": "AI letna khak hi",
+      "status": "pending"
+    },
+    "Again": {
+      "zomi": "Kik in",
+      "status": "pending"
+    },
+    "Already in this list.": {
+      "zomi": "Hih list sungah om khin hi.",
+      "status": "pending"
+    },
+    "Card %d of %d": {
+      "zomi": "Kaat %d, a vekpi %d",
+      "status": "pending"
+    },
+    "Choose a list": {
+      "zomi": "List khat teel in",
+      "status": "pending"
+    },
+    "Colour": {
+      "zomi": "Meel",
+      "status": "pending"
+    },
+    "Couldn't make the file. Please try again.": {
+      "zomi": "File bawl thei lo hi. Thak in sin kik in.",
+      "status": "pending"
+    },
+    "Delete this list?": {
+      "zomi": "Hih list phiat ding hiam?",
+      "status": "pending"
+    },
+    "Everyday phrases for church, the clinic, school and more.": {
+      "zomi": "Biakinn, damdawi inn, sang leh a dang a zat ding nitak kammal tomte.",
+      "status": "pending"
+    },
+    "Excellent!": {
+      "zomi": "Hoih mahmah hi!",
+      "status": "pending"
+    },
+    "Exports show which parts are verified and which are AI.": {
+      "zomi": "Khahkhiatna ah bang kipsak a, bang AI hiam cih kilang hi.",
+      "status": "pending"
+    },
+    "Good practice!": {
+      "zomi": "Hoih takin na sin hi!",
+      "status": "pending"
+    },
+    "Hear English": {
+      "zomi": "English in ngai in",
+      "status": "pending"
+    },
+    "How do you say this in Zomi?": {
+      "zomi": "Zomi in bang ci na hiam?",
+      "status": "pending"
+    },
+    "More": {
+      "zomi": "A dang",
+      "status": "pending"
+    },
+    "My word lists": {
+      "zomi": "Ka kammal list",
+      "status": "pending"
+    },
+    "No cards are due right now. Come back later, or take a quiz.": {
+      "zomi": "Tu-in sin ding kaat om lo hi. Nungsang ciangin hong ciah kik in, ahih kei leh dotna dawng in.",
+      "status": "pending"
+    },
+    "No word lists yet": {
+      "zomi": "Kammal list om nai lo",
+      "status": "pending"
+    },
+    "OK": {
+      "zomi": "OK",
+      "status": "pending"
+    },
+    "Phrasebook topics": {
+      "zomi": "Kammal laibu thulu",
+      "status": "pending"
+    },
+    "Practise by topic": {
+      "zomi": "Thulu tawh sin in",
+      "status": "pending"
+    },
+    "Practised %d of the last 7 days": {
+      "zomi": "Ni 7 sung ah ni %d sin",
+      "status": "pending"
+    },
+    "Question %d of %d": {
+      "zomi": "Dotna %d, a vekpi %d",
+      "status": "pending"
+    },
+    "Save to a list": {
+      "zomi": "List ah kem in",
+      "status": "pending"
+    },
+    "Save to “My words”": {
+      "zomi": "“Ka kammalte” ah kem in",
+      "status": "pending"
+    },
+    "Saved on this phone. Sign in to keep them on all your devices.": {
+      "zomi": "Hih phone ah kikoih hi. Na phone dang khempeuh ah om nadingin lut in.",
+      "status": "pending"
+    },
+    "Tap Save on any translation or dictionary word to add it here.": {
+      "zomi": "Hih mun ah behlap nadingin letna ahih kei leh Kammal Bu kammal khat ah Kem in nek in.",
+      "status": "pending"
+    },
+    "Tap Save on any translation or dictionary word to start a list.": {
+      "zomi": "List kipat nadingin letna ahih kei leh Kammal Bu kammal khat ah Kem in nek in.",
+      "status": "pending"
+    },
+    "This list is full. Make a new list or remove some words.": {
+      "zomi": "Hih list dim khin hi. List thak bawl in, ahih kei leh kammal pawlkhat paikhia in.",
+      "status": "pending"
+    },
+    "This phrase isn't in the dictionary yet. Open Translate once and agree to AI translation to see it in Zomi.": {
+      "zomi": "Hih kammal tom Kammal Bu sungah om nai lo hi. Zomi in et nadingin Letna khat vei hong in AI letna pom in.",
+      "status": "pending"
+    },
+    "Well done!": {
+      "zomi": "Hoih hi!",
+      "status": "pending"
+    },
+    "You knew %d, and %d will come back soon.": {
+      "zomi": "%d na thei a, %d hong kik pah ding hi.",
+      "status": "pending"
+    },
+    "Your lists sync to every device you sign in on.": {
+      "zomi": "Na lutna phone khempeuh ah na list hong kibang ding hi.",
+      "status": "pending"
+    },
+    "“%@” and its %d words will be removed from all your devices.": {
+      "zomi": "“%@” leh a kammal %d te na phone khempeuh panin kiphiat ding hi.",
+      "status": "pending"
     }
   }
 }

@@ -12,6 +12,7 @@ struct HistoryView: View {
     @State private var filter: HistoryFilter = .all
     @State private var showClearAll = false
     @State private var copiedId: String?
+    @State private var exportJob: ExportJobItem?
 
     private var colors: ThemeColors { theme.colors }
 
@@ -89,10 +90,19 @@ struct HistoryView: View {
         .toolbar {
             if !store.entries.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        exportHistory()
+                    } label: {
+                        Label(L("Export"), systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(filteredHistory.isEmpty)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
                     Button(L("Clear all"), role: .destructive) { showClearAll = true }
                 }
             }
         }
+        .sheet(item: $exportJob) { ExportSheet(job: $0.job) }
         .confirmationDialog(L("Clear all history?"), isPresented: $showClearAll, titleVisibility: .visible) {
             Button(L("Clear all"), role: .destructive) {
                 Haptics.warning()
@@ -102,6 +112,16 @@ struct HistoryView: View {
         } message: {
             Text("This removes every saved translation on this device. It can't be undone.")
         }
+    }
+
+    /// Exports what the list shows now (filter and search applied).
+    private func exportHistory() {
+        Haptics.light()
+        let rows = filteredHistory.map {
+            ExportRow(front: $0.sourceText, back: $0.translatedText, from: $0.sourceLanguage, to: $0.targetLanguage,
+                      source: ExportRowSource(model: $0.model), at: $0.createdAt)
+        }
+        exportJob = ExportJobItem(job: ExportJob(kind: .history, title: L("Translation history"), rows: rows))
     }
 
     private var filterChips: some View {

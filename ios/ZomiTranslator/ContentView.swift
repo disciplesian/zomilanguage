@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Root navigation: Translate · Dictionary · History · Settings.
+/// Root navigation: Translate · Dictionary · Learn · History · Settings.
 /// Bottom tabs on iPhone; a sidebar on iPad and wide windows.
 struct ContentView: View {
     @Environment(ThemeManager.self) private var theme
@@ -27,6 +27,12 @@ struct ContentView: View {
                         .navigationBarTitleDisplayMode(.inline)
                         .screenshotScreen("dictionary", scenario: ScreenshotDemo.scenario)
                 }
+            }
+
+            Tab(L("Learn"), systemImage: "graduationcap", value: AppTab.learn) {
+                // Learn owns its NavigationStack (flashcards, quiz, phrasebook, lists).
+                LearnView()
+                    .screenshotScreen("learn", scenario: ScreenshotDemo.scenario)
             }
 
             Tab(L("History"), systemImage: "clock.arrow.circlepath", value: AppTab.history) {
@@ -137,4 +143,6 @@ struct WhatsNewView: View {
         .environment(AuthManager())
         .environment(AppRouter.shared)
         .environment(NetworkMonitor.shared)
+        .environment(LearnStore())
+        .environment(CollectionsStore())
 }

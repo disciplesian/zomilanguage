@@ -628,6 +628,7 @@ private struct EntryDetailSheet: View {
     @State private var failedExamples = false
     @State private var showConsent = false
     @State private var consentGiven = UserDefaults.standard.bool(forKey: "dictionary_ai_consent_given")
+    @State private var saveItem: CollectionsStore.NewItem?
 
     private var colors: ThemeColors { theme.colors }
 
@@ -645,6 +646,18 @@ private struct EntryDetailSheet: View {
                 VStack(alignment: .leading, spacing: 0) {
                     chipsRow
                         .padding(.bottom, 4)
+
+                    HStack(spacing: 8) {
+                        LearnChipButton(title: L("Hear English"), symbol: "speaker.wave.2.fill", colors: colors) {
+                            Haptics.light()
+                            Speaker.speakEnglish(current.english)
+                        }
+                        LearnChipButton(title: L("Save"), symbol: "bookmark.fill", colors: colors) {
+                            Haptics.light()
+                            saveItem = .init(front: current.zomi, back: current.english, from: "zomi", to: "english", source: .verified)
+                        }
+                    }
+                    .padding(.vertical, 6)
 
                     sectionLabel("Definition")
                     HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -716,6 +729,7 @@ private struct EntryDetailSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
+            .sheet(item: $saveItem) { SaveToCollectionSheet(item: $0) }
             .task(id: current) {
                 examples = []
                 failedExamples = false
