@@ -23,6 +23,8 @@ const androidPath = join(root, "android/app/src/main/assets/ui-strings.json");
 
 /** Drafts for labels the Expo app doesn't have yet. */
 const drafts: Record<string, string> = {
+  // Android conversation mode entry (draft, needs review).
+  "Conversation": "Kikum",
   // Documents, voice, camera and conversation (iPhone 2.0, part B).
   "%d of %d documents left this week": "Ni 7 sung ah laimai %d thei, na vekpi %d",
   "%d of %d parts done": "Hun %d zo, a vekpi %d",
@@ -231,6 +233,12 @@ const androidKeys = [
   "This device can't use translation right now.",
   "Open Settings",
   "Stop",
+  // Android conversation mode.
+  "Conversation",
+  "Their words appear here in your language.",
+  "Save to history",
+  "Saved to history",
+  "Free today: you've used your words. Sign in for unlimited translation.",
 ];
 
 /** Every label the native app's 2.0 screens read with L(). */

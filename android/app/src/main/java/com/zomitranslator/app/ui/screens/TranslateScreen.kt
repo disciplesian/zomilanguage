@@ -35,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import com.zomitranslator.app.data.Speaker
 import com.zomitranslator.app.ui.components.VoiceInputSheet
@@ -124,6 +125,10 @@ fun TranslateScreen(
     }
 
     var showVoice by remember { mutableStateOf(false) }
+    var showConversation by remember { mutableStateOf(false) }
+    if (showConversation) {
+        ConversationScreen(onClose = { showConversation = false })
+    }
     if (showVoice) {
         VoiceInputSheet(
             zomi = state.zomiToEnglish,
@@ -187,7 +192,26 @@ fun TranslateScreen(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text("Zomi \u21C4 English", color = PortalColors.TextMuted, fontSize = 15.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Zomi \u21C4 English", color = PortalColors.TextMuted, fontSize = 15.sp, modifier = Modifier.weight(1f))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .heightIn(min = 44.dp)
+                            .background(PortalColors.GlassFill, RoundedCornerShape(22.dp))
+                            .border(1.dp, PortalColors.GlassBorder, RoundedCornerShape(22.dp))
+                            .clickable {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                focusManager.clearFocus()
+                                showConversation = true
+                            }
+                            .padding(horizontal = 14.dp),
+                    ) {
+                        Icon(Icons.Filled.RecordVoiceOver, contentDescription = null, tint = PortalColors.Cyan, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.size(8.dp))
+                        Text(tr("Conversation"), color = PortalColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    }
+                }
                 Spacer(Modifier.height(14.dp))
 
                 if (!isOnline) {
