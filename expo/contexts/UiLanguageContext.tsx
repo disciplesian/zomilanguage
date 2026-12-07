@@ -12,17 +12,26 @@ const ZOMI: Record<string, string> = zomiStrings;
 
 export const [UiLanguageProvider, useUiLanguage] = createContextHook(() => {
   const [language, setLanguageState] = useState<UiLanguage>('en');
+  /** True once the stored choice has been read. */
+  const [ready, setReady] = useState<boolean>(false);
+  /** True when the person has picked an interface language on this device. */
+  const [hasChosen, setHasChosen] = useState<boolean>(false);
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((saved) => {
-        if (saved === 'en' || saved === 'zo') setLanguageState(saved);
+        if (saved === 'en' || saved === 'zo') {
+          setLanguageState(saved);
+          setHasChosen(true);
+        }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setReady(true));
   }, []);
 
   const setLanguage = useCallback((next: UiLanguage) => {
     setLanguageState(next);
+    setHasChosen(true);
     AsyncStorage.setItem(STORAGE_KEY, next).catch(() => {});
   }, []);
 
@@ -32,5 +41,8 @@ export const [UiLanguageProvider, useUiLanguage] = createContextHook(() => {
     [language]
   );
 
-  return useMemo(() => ({ language, setLanguage, t }), [language, setLanguage, t]);
+  return useMemo(
+    () => ({ language, setLanguage, t, ready, hasChosen }),
+    [language, setLanguage, t, ready, hasChosen]
+  );
 });

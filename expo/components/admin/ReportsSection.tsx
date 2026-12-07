@@ -27,7 +27,15 @@ const langName = (code: string) =>
  * Translations people flagged as wrong, side by side. "Fix" saves the right
  * answer as a correction the translator always uses; "Dismiss" closes it.
  */
-export default function ReportsSection({ getToken, canFix }: { getToken: TokenGetter; canFix: boolean }) {
+export default function ReportsSection({
+  getToken,
+  canFix,
+  canDismiss,
+}: {
+  getToken: TokenGetter;
+  canFix: boolean;
+  canDismiss: boolean;
+}) {
   const qc = useQueryClient();
   const [openId, setOpenId] = useState<string | null>(null);
   const [fix, setFix] = useState('');
@@ -151,20 +159,22 @@ export default function ReportsSection({ getToken, canFix }: { getToken: TokenGe
                       />
                     </View>
                   ) : null}
-                  <View style={canFix ? undefined : { flex: 1 }}>
-                    <ActionButton
-                      label="Dismiss"
-                      tone="quiet"
-                      compact={canFix}
-                      busy={busy}
-                      icon={<X size={16} color={Colors.textSecondary} />}
-                      onPress={() => {
-                        setError(null);
-                        setDone(null);
-                        resolve.mutate({ row, status: 'dismissed' });
-                      }}
-                    />
-                  </View>
+                  {canDismiss ? (
+                    <View style={canFix ? undefined : { flex: 1 }}>
+                      <ActionButton
+                        label="Dismiss"
+                        tone="quiet"
+                        compact={canFix}
+                        busy={busy}
+                        icon={<X size={16} color={Colors.textSecondary} />}
+                        onPress={() => {
+                          setError(null);
+                          setDone(null);
+                          resolve.mutate({ row, status: 'dismissed' });
+                        }}
+                      />
+                    </View>
+                  ) : null}
                 </View>
               )}
             </View>

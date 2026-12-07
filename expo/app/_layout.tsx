@@ -12,6 +12,7 @@ import {
 import { Text } from '@/components/ScaledText';
 import Colors from "@/constants/colors";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import LaunchIntro from "@/components/LaunchIntro";
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
 import { UserProfileProvider } from "@/contexts/UserProfileContext";
 import { TranslationCacheProvider } from "@/contexts/TranslationCacheContext";
@@ -154,6 +155,7 @@ function RootLayoutNav() {
         />
 
       </Stack>
+      <LaunchIntro />
     </>
   );
 }

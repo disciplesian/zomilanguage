@@ -4,6 +4,7 @@ import { Languages, BookOpen, History, Settings, BadgeCheck, UserRound } from 'l
 
 import { cn } from '@/lib/utils';
 import { useUiLanguage } from '@/lib/i18n';
+import { AnnouncementBanner } from '@/components/AnnouncementBanner';
 
 interface NavItem {
   to: LinkProps['to'];
@@ -93,6 +94,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
             key={location.pathname}
             className="flex-1 animate-in fade-in duration-300 pb-[calc(5.5rem+env(safe-area-inset-bottom))] motion-reduce:animate-none md:pb-10"
           >
+            <AnnouncementBanner />
             {children}
           </main>
         </div>

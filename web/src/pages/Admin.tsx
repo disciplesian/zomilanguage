@@ -19,6 +19,10 @@ import UsageDashboard from '@/components/admin/UsageDashboard';
 import ProblemReports from '@/components/admin/ProblemReports';
 import VerifiedCoverage from '@/components/admin/VerifiedCoverage';
 import DocumentLimits from '@/components/admin/DocumentLimits';
+import ReviewQueue from '@/components/admin/ReviewQueue';
+import FeedbackInbox from '@/components/admin/FeedbackInbox';
+import ReportedTranslations from '@/components/admin/ReportedTranslations';
+import Announcements from '@/components/admin/Announcements';
 import { useAuth } from '@/lib/auth';
 import {
   fetchAdminOverview,
@@ -183,6 +187,14 @@ const Admin = () => {
             <Loader2 className="h-6 w-6 animate-spin text-[#00f0ff]" />
           </GlassCard>
         )}
+
+        {/* Items waiting for action: same routes and audit log as the phone console */}
+        {(can('content') || can('moderate')) && <ReviewQueue token={token} canApprove={can('content')} />}
+        {(can('content') || can('moderate')) && (
+          <ReportedTranslations token={token} canFix={can('content')} canDismiss={can('moderate')} />
+        )}
+        {can('moderate') && <FeedbackInbox token={token} />}
+        <Announcements token={token} canEdit={can('manage')} />
 
         {can('manage') && profileQuery.data && (
           <RolesManager

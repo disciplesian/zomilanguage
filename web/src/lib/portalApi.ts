@@ -109,7 +109,13 @@ const ERROR_MESSAGES: Record<string, string> = {
   superadmin_protected: 'The super admin account cannot be changed.',
   superadmin_only: 'Only the super admin can make or remove admins.',
   own_role: 'You cannot change your own role.',
-  not_found: 'That account was not found.',
+  not_found: 'That item was not found. It may have been removed.',
+  not_pending: 'Someone already decided on this suggestion.',
+  not_open: 'Someone already handled this report.',
+  invalid_dates: 'The end date must be after the start date.',
+  invalid_platform: 'Pick who should see the announcement.',
+  missing_value: 'Please fill in the required fields.',
+  invalid_status: 'That status is not allowed.',
 };
 
 async function portalFetch(
@@ -454,6 +460,135 @@ export async function saveCorrection(
 
 export async function deleteCorrection(token: string, id: number): Promise<void> {
   await portalFetch(`/api/admin/corrections/${id}`, token, { method: 'DELETE' });
+}
+
+// ---- Review queue, feedback inbox, reported translations, announcements ----
+// Same server routes as the phone console, so both share one audit log.
+
+export interface SuggestionRow {
+  id: string;
+  zomi: string;
+  english: string;
+  example: string | null;
+  partOfSpeech: string | null;
+  by: string;
+  createdAt: string;
+}
+
+export type FeedbackStatus = 'new' | 'in_progress' | 'resolved' | 'closed';
+
+export interface FeedbackRow {
+  id: string;
+  type: 'bug' | 'feature' | 'translation' | 'general';
+  title: string;
+  content: string;
+  status: FeedbackStatus;
+  staffNote: string;
+  appVersion: string | null;
+  deviceInfo: string | null;
+  email: string;
+  name: string | null;
+  createdAt: string;
+}
+
+export interface ReportRow {
+  id: string;
+  sourceText: string;
+  translatedText: string;
+  sourceLang: string;
+  targetLang: string;
+  reason: string;
+  signedIn: boolean;
+  createdAt: string;
+}
+
+export interface ModerationData {
+  counts: { suggestions: number; feedback: number; reports: number };
+  suggestions: SuggestionRow[];
+  feedback: FeedbackRow[];
+  reports: ReportRow[];
+}
+
+export async function fetchModeration(token: string): Promise<ModerationData> {
+  const body = await portalFetch('/api/admin/moderation', token);
+  const counts = (body.counts ?? {}) as Partial<ModerationData['counts']>;
+  return {
+    counts: {
+      suggestions: Number(counts.suggestions ?? 0),
+      feedback: Number(counts.feedback ?? 0),
+      reports: Number(counts.reports ?? 0),
+    },
+    suggestions: Array.isArray(body.suggestions) ? (body.suggestions as SuggestionRow[]) : [],
+    feedback: Array.isArray(body.feedback) ? (body.feedback as FeedbackRow[]) : [],
+    reports: Array.isArray(body.reports) ? (body.reports as ReportRow[]) : [],
+  };
+}
+
+export async function decideSuggestion(
+  token: string,
+  input: { id: string; decision: 'approved' | 'rejected'; zomi?: string; english?: string; note?: string }
+): Promise<void> {
+  await portalFetch('/api/admin/suggestions/decide', token, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export async function updateFeedback(token: string, id: string, status: FeedbackStatus, note?: string): Promise<void> {
+  await portalFetch('/api/admin/feedback/update', token, { method: 'POST', body: JSON.stringify({ id, status, note }) });
+}
+
+export async function resolveReport(
+  token: string,
+  input:
+    | { id: string; status: 'dismissed' }
+    | { id: string; status: 'fixed'; sourceText: string; translation: string; sourceLang: string; targetLang: string }
+): Promise<void> {
+  await portalFetch('/api/admin/reports/resolve', token, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export type AnnouncementPlatform = 'all' | 'ios' | 'android' | 'web';
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  platform: AnnouncementPlatform;
+  startsAt: string;
+  endsAt: string | null;
+  createdAt?: string;
+}
+
+export async function fetchAdminAnnouncements(token: string): Promise<Announcement[]> {
+  const body = await portalFetch('/api/admin/announcements', token);
+  return Array.isArray(body.announcements) ? (body.announcements as Announcement[]) : [];
+}
+
+export async function saveAnnouncement(
+  token: string,
+  input: {
+    id?: string;
+    title: string;
+    body: string;
+    platform: AnnouncementPlatform;
+    startsAt?: string | null;
+    endsAt?: string | null;
+  }
+): Promise<void> {
+  await portalFetch('/api/admin/announcements', token, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export async function deleteAnnouncement(token: string, id: string): Promise<void> {
+  await portalFetch(`/api/admin/announcements/${encodeURIComponent(id)}`, token, { method: 'DELETE' });
+}
+
+/** Public: live announcements for the website. Never throws. */
+export async function fetchAnnouncements(): Promise<Announcement[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/announcements?platform=web`);
+    if (!res.ok) return [];
+    const body = (await res.json()) as { announcements?: Announcement[] };
+    return Array.isArray(body.announcements) ? body.announcements : [];
+  } catch {
+    return [];
+  }
 }
 
 export async function dismissMissingWord(token: string, word: string, source: string): Promise<void> {

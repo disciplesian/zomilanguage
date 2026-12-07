@@ -37,7 +37,7 @@ const SECTIONS: { id: AdminSectionId; label: string; caps: Capability[] }[] = [
   { id: 'review', label: 'Review queue', caps: ['content', 'moderate'] },
   { id: 'missing', label: 'Missing words', caps: ['content'] },
   { id: 'feedback', label: 'Feedback', caps: ['moderate'] },
-  { id: 'reports', label: 'Reports', caps: ['moderate'] },
+  { id: 'reports', label: 'Reports', caps: ['content', 'moderate'] },
   { id: 'announcements', label: 'Announcements', caps: ['view'] },
   { id: 'users', label: 'People and roles', caps: ['manage'] },
   { id: 'blocking', label: 'Blocking', caps: ['moderate'] },
@@ -185,7 +185,11 @@ export default function AdminConsoleScreen() {
           {active === 'review' ? <ReviewSection getToken={getToken} canApprove={roleCan(role, 'content')} /> : null}
           {active === 'missing' ? <MissingWordsSection getToken={getToken} /> : null}
           {active === 'feedback' ? <FeedbackSection getToken={getToken} /> : null}
-          {active === 'reports' ? <ReportsSection getToken={getToken} canFix={roleCan(role, 'content')} /> : null}
+          {active === 'reports' ? <ReportsSection
+              getToken={getToken}
+              canFix={roleCan(role, 'content')}
+              canDismiss={roleCan(role, 'moderate')}
+            /> : null}
           {active === 'announcements' ? (
             <AnnouncementsSection getToken={getToken} canEdit={roleCan(role, 'manage')} />
           ) : null}

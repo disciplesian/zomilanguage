@@ -170,7 +170,7 @@ begin
       from (select * from feedback order by (status in ('new', 'in_progress')) desc, created_at desc limit 100) f
       left join portal_users p on p.user_id = f.user_id
     ), '[]'::jsonb) else '[]'::jsonb end,
-    'reports', case when v_moderate then coalesce((
+    'reports', case when v_review then coalesce((
       select jsonb_agg(jsonb_build_object('id', r.id, 'sourceText', r.source_text,
         'translatedText', r.translated_text, 'sourceLang', r.source_lang, 'targetLang', r.target_lang,
         'reason', r.reason, 'signedIn', r.signed_in, 'createdAt', r.created_at) order by r.created_at)

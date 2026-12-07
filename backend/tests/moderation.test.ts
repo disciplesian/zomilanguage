@@ -104,7 +104,9 @@ test("the queue shows each role only what it may act on", async () => {
 
   const editor = await moderation("ed");
   expect(editor.suggestions.length).toBe(1);
-  expect(editor.feedback.length + editor.reports.length).toBe(0);
+  // Editors see reports (they fix them as corrections) but not the feedback inbox.
+  expect(editor.reports.length).toBe(1);
+  expect(editor.feedback.length).toBe(0);
 
   const mod = await moderation("mod");
   expect(mod.suggestions.length).toBe(1);
