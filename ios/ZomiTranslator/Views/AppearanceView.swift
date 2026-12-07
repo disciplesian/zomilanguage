@@ -135,7 +135,7 @@ struct AppearanceView: View {
                 }
                 Spacer(minLength: 0)
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 22))
+                    .scaledFont(size: 22)
                     .foregroundStyle(selected ? colors.primary : colors.glassBorder)
             }
             .padding(.horizontal, 16)
@@ -157,7 +157,7 @@ struct AppearanceView: View {
             }
         }
         .frame(width: 48, height: 40)
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.black.opacity(0.08), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(theme.colors.glassBorder, lineWidth: 1))
         .accessibilityHidden(true)
     }
 }
@@ -179,7 +179,7 @@ private struct ChristmasPreviewCard: View {
                 LinearGradient(
                     colors: night
                         ? [palette.backgroundTertiary, palette.background]
-                        : [Color.white, palette.background],
+                        : [palette.card, palette.background],
                     startPoint: .top,
                     endPoint: .bottom
                 )

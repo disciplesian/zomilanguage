@@ -48,6 +48,10 @@ struct CameraTranslateView: View {
     @State private var selectedWord: WordMeaning?
     @State private var copiedAll = false
     @State private var shutterFlash = false
+    @AppStorage("camera_live_text") private var liveTextOn = true
+    @State private var liveResult: CameraLine?
+    @State private var liveTask: Task<Void, Never>?
+    @State private var liveCopied = false
 
     struct CameraLine: Identifiable, Equatable {
         let id = UUID()
@@ -92,12 +96,19 @@ struct CameraTranslateView: View {
             }
             camera.start(onReady: { ready in
                 permissionDenied = !ready && camera.accessDenied
+                updateLiveText()
             })
         }
         .onDisappear {
             cancelTask?.cancel()
+            liveTask?.cancel()
+            camera.setLiveText(false)
             camera.stop()
         }
+        .onChange(of: liveTextOn) { _, _ in updateLiveText() }
+        .onChange(of: capturedImage == nil) { _, _ in updateLiveText() }
+        .onChange(of: isZomiToEnglish) { _, _ in closeLiveResult() }
+        .onChange(of: modeRaw) { _, _ in closeLiveResult() }
         .photosPicker(isPresented: $showPicker, selection: Binding(
             get: { nil },
             set: { item in
@@ -121,9 +132,13 @@ struct CameraTranslateView: View {
                     noCamera
                 } else {
                     CameraPreview(session: camera.session)
-                    ScanFrame(locked: false, active: true, reduceMotion: reduceMotion, accent: theme.colors.primary)
+                    ScanFrame(locked: false, active: !liveTextOn, reduceMotion: reduceMotion, accent: theme.colors.primary)
                         .padding(28)
                         .allowsHitTesting(false)
+                    if liveTextOn {
+                        liveTextOverlay
+                        liveTextChrome
+                    }
                 }
             }
             .clipShape(.rect(cornerRadius: 24))
@@ -143,6 +158,9 @@ struct CameraTranslateView: View {
             Spacer(minLength: 0)
 
             if capturedImage == nil && camera.hasCamera && !permissionDenied {
+                circleButton(liveTextOn ? "text.viewfinder" : "viewfinder", label: L("Live text"), highlighted: liveTextOn) {
+                    liveTextOn.toggle()
+                }
                 if camera.hasFlash {
                     circleButton(camera.flashOn ? "bolt.fill" : "bolt.slash", label: L("Flash"), highlighted: camera.flashOn) {
                         camera.flashOn.toggle()
@@ -303,6 +321,203 @@ struct CameraTranslateView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(hex: 0x14172B))
+    }
+
+    // MARK: - Live text
+
+    private func updateLiveText() {
+        let on = liveTextOn && capturedImage == nil && camera.hasCamera && !permissionDenied
+        camera.setLiveText(on)
+        if !on { closeLiveResult() }
+    }
+
+    /// Maps a normalized frame rect onto the aspect-filled preview.
+    private static func viewRect(_ rect: CGRect, frame: CGSize, in size: CGSize) -> CGRect {
+        guard frame.width > 0, frame.height > 0 else { return .zero }
+        let scale = max(size.width / frame.width, size.height / frame.height)
+        let width = frame.width * scale
+        let height = frame.height * scale
+        let x = (size.width - width) / 2
+        let y = (size.height - height) / 2
+        return CGRect(
+            x: x + rect.minX * width,
+            y: y + rect.minY * height,
+            width: rect.width * width,
+            height: rect.height * height
+        )
+    }
+
+    /// A soft mint highlight on every line of text the camera can read. Tap one to translate it.
+    private var liveTextOverlay: some View {
+        GeometryReader { proxy in
+            ForEach(camera.liveLines) { line in
+                let rect = Self.viewRect(line.rect, frame: camera.frameSize, in: proxy.size).insetBy(dx: -5, dy: -4)
+                let selected = liveResult?.source == line.text
+                Button {
+                    translateLive(line.text)
+                } label: {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Self.mint.opacity(selected ? 0.30 : 0.14))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .strokeBorder(Self.mint.opacity(selected ? 1 : 0.75), lineWidth: selected ? 2 : 1.2)
+                        )
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .frame(width: max(rect.width, 24), height: max(rect.height, 24))
+                .position(x: rect.midX, y: rect.midY)
+                .accessibilityLabel(line.text)
+                .accessibilityHint(L("Translate"))
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.18), value: camera.liveLines)
+    }
+
+    /// The hint while nothing is picked, and the translation card once a line is tapped.
+    private var liveTextChrome: some View {
+        VStack {
+            if camera.liveLines.isEmpty && liveResult == nil {
+                Text(L("Point at text, then tap a highlighted line to translate it."))
+                    .scaledFont(size: 13, weight: .medium)
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.black.opacity(0.5), in: Capsule())
+                    .padding(.top, 14)
+                    .padding(.horizontal, 20)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
+            Spacer(minLength: 0)
+            if let result = liveResult {
+                liveResultCard(result)
+                    .padding(12)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.25), value: liveResult)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: camera.liveLines.isEmpty)
+    }
+
+    private func liveResultCard(_ line: CameraLine) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top, spacing: 8) {
+                Text(line.source)
+                    .scaledFont(size: 13)
+                    .foregroundStyle(.white.opacity(0.7))
+                    .lineLimit(2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button {
+                    Haptics.light()
+                    closeLiveResult()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(.white.opacity(0.8))
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.top, -12)
+                .padding(.trailing, -12)
+                .accessibilityLabel(L("Close"))
+            }
+            if let translation = line.translation {
+                Text(translation)
+                    .scaledFont(size: 17, weight: .semibold)
+                    .foregroundStyle(.white)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 10) {
+                    if line.sourceKind == .verified {
+                        Label(L("Verified by the dictionary"), systemImage: "checkmark.seal.fill")
+                            .scaledFont(size: 12, weight: .semibold)
+                            .foregroundStyle(Self.mint)
+                    }
+                    Spacer(minLength: 0)
+                    Button {
+                        Haptics.light()
+                        UIPasteboard.general.string = translation
+                        liveCopied = true
+                        Task {
+                            try? await Task.sleep(for: .seconds(1.5))
+                            liveCopied = false
+                        }
+                    } label: {
+                        Label(L(liveCopied ? "Copied" : "Copy"), systemImage: liveCopied ? "checkmark" : "doc.on.doc")
+                            .scaledFont(size: 13, weight: .semibold)
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(.white.opacity(0.14), in: Capsule())
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                }
+            } else {
+                HStack(spacing: 8) {
+                    ProgressView().tint(.white)
+                    Text(L("Translating…"))
+                        .scaledFont(size: 13)
+                        .foregroundStyle(.white.opacity(0.75))
+                }
+                .frame(minHeight: 44)
+            }
+        }
+        .padding(14)
+        .background(Self.scanBackground.opacity(0.92), in: .rect(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(.white.opacity(0.12)))
+    }
+
+    private func closeLiveResult() {
+        liveTask?.cancel()
+        liveTask = nil
+        liveResult = nil
+    }
+
+    /// Translates one tapped line in place, without taking a photo.
+    private func translateLive(_ text: String) {
+        Haptics.light()
+        if liveResult?.source == text, liveResult?.translation != nil { return }
+        liveTask?.cancel()
+        let line = CameraLine(source: text, translation: nil, sourceKind: nil)
+        liveResult = line
+        let zomiToEnglish = isZomiToEnglish
+        let mode = self.mode
+        liveTask = Task {
+            @MainActor func finish(_ translation: String, _ kind: ResultSource?) {
+                guard !Task.isCancelled, liveResult?.id == line.id else { return }
+                liveResult?.translation = translation
+                liveResult?.sourceKind = kind
+            }
+            if mode != .text, let hit = DictionaryData.instantTranslation(text, zomiToEnglish: zomiToEnglish) {
+                finish(hit.text, .verified)
+                return
+            }
+            if mode == .dictionary {
+                finish(L("Not in the dictionary yet."), nil)
+                return
+            }
+            var done: (String, ResultSource?)?
+            for await event in TranslationService.shared.stream(
+                text: text,
+                sourceLanguage: zomiToEnglish ? "zomi" : "english",
+                targetLanguage: zomiToEnglish ? "english" : "zomi",
+                extraGlossary: [:]
+            ) {
+                if Task.isCancelled { return }
+                switch event {
+                case .done(let translated, _, _, _, let info):
+                    done = (translated, info.source)
+                case .failure(let message):
+                    done = (Self.message(for: message), nil)
+                default:
+                    break
+                }
+            }
+            finish(done?.0 ?? L("That didn't work. Please try again."), done?.1)
+        }
     }
 
     // MARK: - Result
@@ -798,6 +1013,45 @@ final class CameraController {
     private var input: AVCaptureDeviceInput?
     private var position: AVCaptureDevice.Position = .back
 
+    /// Live text: lines found in the current frame, and that frame's size in pixels.
+    private(set) var liveLines: [LiveTextLine] = []
+    private(set) var frameSize: CGSize = .zero
+    private let liveText = LiveTextReader()
+    private var liveTextWanted = false
+
+    init() {
+        liveText.onLines = { [weak self] lines, size in
+            Task { @MainActor [weak self] in
+                self?.applyLiveLines(lines, size: size)
+            }
+        }
+    }
+
+    private func applyLiveLines(_ lines: [LiveTextLine], size: CGSize) {
+        guard liveTextWanted else { return }
+        if frameSize != size { frameSize = size }
+        if liveLines != lines { liveLines = lines }
+    }
+
+    /// Turns frame reading on or off (off while a photo is shown or the switch is off).
+    func setLiveText(_ on: Bool) {
+        liveTextWanted = on
+        liveText.isEnabled = on
+        if !on, !liveLines.isEmpty { liveLines = [] }
+    }
+
+    /// Upright, unmirrored-to-the-eye frames so the boxes line up with the preview.
+    private func orientLiveText() {
+        guard let connection = liveText.output.connection(with: .video) else { return }
+        if connection.isVideoRotationAngleSupported(90) {
+            connection.videoRotationAngle = 90
+        }
+        if connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = position == .front
+        }
+    }
+
     func start(onReady: @escaping (Bool) -> Void) {
         Task {
             let status = AVCaptureDevice.authorizationStatus(for: .video)
@@ -860,9 +1114,11 @@ final class CameraController {
             session.sessionPreset = .photo
             if session.canAddInput(input) { session.addInput(input) }
             if session.canAddOutput(output) { session.addOutput(output) }
+            if session.canAddOutput(liveText.output) { session.addOutput(liveText.output) }
             session.commitConfiguration()
             self.input = input
             configured = true
+            orientLiveText()
             hasFlash = device.hasFlash
             canFlip = AVCaptureDevice.DiscoverySession(
                 deviceTypes: [.builtInWideAngleCamera],
@@ -896,6 +1152,8 @@ final class CameraController {
             session.addInput(current)
         }
         session.commitConfiguration()
+        orientLiveText()
+        liveLines = []
         canFlip = true
     }
 

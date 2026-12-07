@@ -590,7 +590,7 @@ struct TranslatorView: View {
     private var alternativesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(L("Other ways to say it"))
-                .font(.system(size: 17, weight: .semibold))
+                .scaledFont(size: 17, weight: .semibold)
                 .foregroundStyle(colors.text)
             VStack(spacing: 0) {
                 ForEach(Array(viewModel.alternatives.enumerated()), id: \.offset) { index, alternative in
@@ -603,7 +603,7 @@ struct TranslatorView: View {
                     } label: {
                         HStack(spacing: 12) {
                             Text(alternative)
-                                .font(.system(size: 15))
+                                .scaledFont(size: 15)
                                 .foregroundStyle(colors.text)
                                 .multilineTextAlignment(.leading)
                                 .frame(maxWidth: .infinity, alignment: .leading)

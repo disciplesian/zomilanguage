@@ -90,7 +90,7 @@ struct AccountCard: View {
                     .foregroundStyle(colors.textSecondary)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.black.opacity(0.15))
+                    .background(colors.backgroundSecondary)
                     .clipShape(.rect(cornerRadius: 10))
             } else {
                 VStack(spacing: 10) {
@@ -230,7 +230,7 @@ struct AccountCard: View {
                         if user.verified ?? false {
                             Image(systemName: "checkmark.seal.fill")
                                 .scaledFont(size: 12)
-                                .foregroundStyle(Color(red: 0.39, green: 0.75, blue: 1.0))
+                                .foregroundStyle(colors.success)
                                 .accessibilityLabel("Verified contributor")
                         }
                     }
@@ -266,7 +266,7 @@ struct AccountCard: View {
                     .foregroundStyle(colors.textSecondary)
             }
             .padding(10)
-            .background(Color.black.opacity(0.15))
+            .background(colors.backgroundSecondary)
             .clipShape(.rect(cornerRadius: 10))
 
             if isDeleting {

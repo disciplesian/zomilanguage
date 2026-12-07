@@ -8,6 +8,7 @@ import {
   Loader2,
   RefreshCw,
   Search,
+  SearchX,
   Sparkles,
   Star,
   Trash2,
@@ -614,6 +615,14 @@ export default function Dictionary() {
               ? 'Show fewer entries'
               : `Show all ${fullBrowseData.length.toLocaleString()} entries`}
           </button>
+        )}
+
+        {!isBrowsing && results.length === 0 && !(needsAI || isAskingAI || aiResult || aiError) && (
+          <div className="flex flex-col items-center py-12 text-center" role="status">
+            <SearchX className="h-10 w-10 text-z-ink/50" aria-hidden="true" />
+            <p className="mt-3 text-[17px] font-semibold">{t('No matches')}</p>
+            <p className="mt-1 text-[15px] text-z-ink/75">{t('Check the spelling or try another word.')}</p>
+          </div>
         )}
 
         {/* AI fallback */}

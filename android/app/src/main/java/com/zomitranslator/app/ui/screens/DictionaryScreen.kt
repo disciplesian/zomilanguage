@@ -322,6 +322,24 @@ fun DictionaryScreen(viewModel: DictionaryViewModel = viewModel()) {
 
         if (state.needsAI || state.isAskingAI || state.aiResult != null || state.aiError != null) {
             item { AICard(state) { copy(it) } }
+        } else if (trimmed.isNotEmpty() && state.results.isEmpty()) {
+            item {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
+                ) {
+                    Icon(Icons.Filled.Search, contentDescription = null, tint = PortalColors.TextFaint, modifier = Modifier.size(40.dp))
+                    Spacer(Modifier.height(10.dp))
+                    Text(tr("No matches"), color = PortalColors.TextPrimary, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        tr("Check the spelling or try another word."),
+                        color = PortalColors.TextSecondary,
+                        fontSize = 15.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    )
+                }
+            }
         }
 
         item { Spacer(Modifier.height(24.dp)) }

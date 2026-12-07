@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
+import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
@@ -31,6 +32,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DocumentScanner
+import androidx.compose.material.icons.outlined.DocumentScanner
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.CircularProgressIndicator
@@ -113,6 +116,41 @@ fun CameraTranslateScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
 
+    // Live text: lines are read on the phone as you point; only a tapped line is translated.
+    val cameraPrefs = remember { context.getSharedPreferences("zomi_camera", android.content.Context.MODE_PRIVATE) }
+    var liveTextOn by remember { mutableStateOf(cameraPrefs.getBoolean("live_text", true)) }
+    var liveLines by remember { mutableStateOf(listOf<LiveTextLine>()) }
+    var liveFrame by remember { mutableStateOf(0 to 0) }
+    var liveResult by remember { mutableStateOf<CameraLine?>(null) }
+    var liveJob by remember { mutableStateOf<Job?>(null) }
+    var liveCopied by remember { mutableStateOf(false) }
+    val analysisExecutor = remember { java.util.concurrent.Executors.newSingleThreadExecutor() }
+    val liveAnalyzer = remember {
+        LiveTextAnalyzer { found, w, h ->
+            liveLines = found
+            liveFrame = w to h
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            liveAnalyzer.close()
+            analysisExecutor.shutdown()
+        }
+    }
+    val liveActive = liveTextOn && capturedBitmap == null && !permissionDenied && hasCamera
+    androidx.compose.runtime.LaunchedEffect(liveActive) {
+        liveAnalyzer.enabled = liveActive
+        if (!liveActive) {
+            liveLines = emptyList()
+            liveJob?.cancel()
+            liveResult = null
+        }
+    }
+    androidx.compose.runtime.LaunchedEffect(isZomiToEnglish, mode) {
+        liveJob?.cancel()
+        liveResult = null
+    }
+
     // The real CameraX pipeline: a live preview plus one photo per shutter tap.
     var cameraProvider by remember { mutableStateOf<ProcessCameraProvider?>(null) }
     DisposableEffect(lifecycleOwner) {
@@ -124,8 +162,18 @@ fun CameraTranslateScreen(
         try {
             val provider = ProcessCameraProvider.getInstance(pv.context).get()
             val preview = Preview.Builder().build().also { it.setSurfaceProvider(pv.surfaceProvider) }
+            val analysis = ImageAnalysis.Builder()
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build()
+                .also { it.setAnalyzer(analysisExecutor, liveAnalyzer) }
             provider.unbindAll()
-            provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
+            try {
+                provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture, analysis)
+            } catch (_: IllegalArgumentException) {
+                // Some cameras can't run three streams at once: keep the photo flow.
+                provider.unbindAll()
+                provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture)
+            }
             cameraProvider = provider
         } catch (_: Exception) {
             hasCamera = false
@@ -146,6 +194,47 @@ fun CameraTranslateScreen(
         "photo_too_large", "audio_too_large", "file_too_large" -> tr("That file is too large.")
         "blocked" -> tr("This device can't use translation right now.")
         else -> tr("That didn't work. Please try again.")
+    }
+
+    fun translateLive(text: String) {
+        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        val current = liveResult
+        if (current != null && current.source == text && current.translation != null) return
+        liveJob?.cancel()
+        liveCopied = false
+        val start = CameraLine(id = -1, source = text)
+        liveResult = start
+        val toEnglish = isZomiToEnglish
+        val currentMode = mode
+        liveJob = scope.launch {
+            val hit = if (currentMode != ScanMode.TEXT) {
+                com.zomitranslator.app.data.DictionaryRepository.instantTranslation(text, toEnglish)
+            } else {
+                null
+            }
+            val finished: Pair<String, com.zomitranslator.app.data.ResultSource?> = when {
+                hit != null -> hit.first to com.zomitranslator.app.data.ResultSource.VERIFIED
+                currentMode == ScanMode.DICTIONARY -> tr("Not in the dictionary yet.") to null
+                else -> try {
+                    val translation = com.zomitranslator.app.data.PortalApi.streamTranslation(
+                        token = AuthManager.accessToken(),
+                        anonymousId = AuthManager.anonymousId(),
+                        text = text,
+                        sourceLanguage = if (toEnglish) "zomi" else "english",
+                        targetLanguage = if (toEnglish) "english" else "zomi",
+                        onDelta = {},
+                    )
+                    translation.text to translation.source
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    friendlyMessage(if (e is DocumentsException) e.code else null) to null
+                }
+            }
+            if (liveResult?.source == text) {
+                liveResult = start.copy(translation = finished.first, sourceKind = finished.second)
+            }
+        }
     }
 
     fun processJpeg(jpegBase64: String) {
@@ -301,7 +390,33 @@ fun CameraTranslateScreen(
                             modifier = Modifier.fillMaxSize(),
                             update = { previewView = it },
                         )
-                        ScanFrame(scanning = true, locked = false, modifier = Modifier.fillMaxSize().padding(12.dp))
+                        ScanFrame(scanning = !liveTextOn, locked = false, modifier = Modifier.fillMaxSize().padding(12.dp))
+                        if (liveTextOn) {
+                            val shown = liveResult
+                            LiveTextHighlights(
+                                lines = liveLines,
+                                frameWidth = liveFrame.first,
+                                frameHeight = liveFrame.second,
+                                selectedText = shown?.source,
+                                onTap = { translateLive(it) },
+                            )
+                            LiveTextChrome(
+                                hasLines = liveLines.isNotEmpty(),
+                                source = shown?.source,
+                                translation = shown?.translation,
+                                sourceKind = shown?.sourceKind,
+                                copied = liveCopied,
+                                onCopy = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    clipboard.setText(androidx.compose.ui.text.AnnotatedString(shown?.translation.orEmpty()))
+                                    liveCopied = true
+                                },
+                                onClose = {
+                                    liveJob?.cancel()
+                                    liveResult = null
+                                },
+                            )
+                        }
                     }
                 }
                 // Shutter bar
@@ -331,6 +446,25 @@ fun CameraTranslateScreen(
                         Spacer(Modifier.height(10.dp))
                     }
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (!permissionDenied && hasCamera) {
+                            IconButton(
+                                onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    liveTextOn = !liveTextOn
+                                    cameraPrefs.edit().putBoolean("live_text", liveTextOn).apply()
+                                },
+                                modifier = Modifier.size(52.dp),
+                            ) {
+                                Icon(
+                                    if (liveTextOn) Icons.Filled.DocumentScanner else Icons.Outlined.DocumentScanner,
+                                    contentDescription = tr("Live text"),
+                                    tint = if (liveTextOn) PortalColors.ImmersiveMint else Color.White,
+                                    modifier = Modifier.size(26.dp),
+                                )
+                            }
+                        } else {
+                            Spacer(Modifier.size(52.dp))
+                        }
                         Spacer(Modifier.weight(1f))
                         Box(
                             contentAlignment = Alignment.Center,

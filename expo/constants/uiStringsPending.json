@@ -2117,6 +2117,22 @@
     "%d of %d practised": {
       "zomi": "",
       "status": "needs draft"
+    },
+    "Live text": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Point at text, then tap a highlighted line to translate it.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Not in the dictionary yet.": {
+      "zomi": "",
+      "status": "needs draft"
+    },
+    "Check the spelling or try another word.": {
+      "zomi": "",
+      "status": "needs draft"
     }
   }
 }

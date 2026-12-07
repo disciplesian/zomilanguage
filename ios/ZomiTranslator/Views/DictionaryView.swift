@@ -18,6 +18,25 @@ struct DictionaryView: View {
     /// Entries shown per letter in browse mode before the user expands the list.
     private let browsePreviewCount = 4
 
+    private var noResults: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "text.magnifyingglass")
+                .scaledFont(size: 40)
+                .foregroundStyle(colors.textMuted)
+                .accessibilityHidden(true)
+            Text(L("No matches"))
+                .scaledFont(size: 17, weight: .semibold)
+                .foregroundStyle(colors.text)
+            Text(L("Check the spelling or try another word."))
+                .scaledFont(size: 15)
+                .foregroundStyle(colors.textSecondary)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 40)
+        .accessibilityElement(children: .combine)
+    }
+
     var body: some View {
         ZStack {
             AppBackground(colors: colors, isDark: theme.isDark)
@@ -59,6 +78,8 @@ struct DictionaryView: View {
 
                     if model.needsAI || model.isAskingAI || model.aiResult != nil || model.aiError != nil {
                         aiCard
+                    } else if !model.isBrowsing && model.results.isEmpty {
+                        noResults
                     }
                 }
                 .padding(.horizontal, sizeClass == .regular ? 32 : 16)
