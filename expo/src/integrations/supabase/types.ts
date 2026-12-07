@@ -878,11 +878,12 @@ export type Database = {
       admin_set_role: {
         Args: {
           p_admin_user_id: string
+          p_note?: string
           p_role: string
           p_secret: string
           p_target_user_id: string
         }
-        Returns: undefined
+        Returns: Json
       }
       admin_set_user_document_limit: {
         Args: {
@@ -979,15 +980,26 @@ export type Database = {
       }
       document_allowance_for: { Args: { p_user_id: string }; Returns: Json }
       document_week_start: { Args: Record<PropertyKey, never>; Returns: string }
-      ensure_portal_user: {
-        Args: {
-          p_email: string
-          p_name: string
-          p_secret: string
-          p_user_id: string
-        }
-        Returns: Json
-      }
+      ensure_portal_user:
+        | {
+            Args: {
+              p_email: string
+              p_name: string
+              p_secret: string
+              p_user_id: string
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_email: string
+              p_name: string
+              p_secret: string
+              p_super_verified: boolean
+              p_user_id: string
+            }
+            Returns: Json
+          }
       get_anonymous_words: {
         Args: { p_anonymous_id: string; p_secret: string }
         Returns: number
@@ -1089,7 +1101,9 @@ export type Database = {
         Returns: Json
       }
       user_id: { Args: Record<PropertyKey, never>; Returns: string }
+      zomi_can: { Args: { p_cap: string; p_user_id: string }; Returns: boolean }
       zomi_is_admin: { Args: { p_user_id: string }; Returns: boolean }
+      zomi_role: { Args: { p_user_id: string }; Returns: string }
       zomi_verify: { Args: { p_secret: string }; Returns: undefined }
     }
     Enums: {

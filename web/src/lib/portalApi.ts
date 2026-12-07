@@ -2,7 +2,27 @@ import { API_BASE_URL } from './config';
 
 /** Client for the Zomi Translator backend (translation, account, admin). */
 
-export type PortalRole = 'user' | 'moderator' | 'admin';
+export type PortalRole = 'user' | 'viewer' | 'moderator' | 'editor' | 'admin' | 'superadmin';
+export type Capability = 'view' | 'content' | 'moderate' | 'manage' | 'super';
+/** Roles that can be given from the console (never superadmin). */
+export type AssignableRole = Exclude<PortalRole, 'superadmin'>;
+
+const ROLE_CAPS: Record<PortalRole, Capability[]> = {
+  user: [],
+  viewer: ['view'],
+  moderator: ['view', 'moderate'],
+  editor: ['view', 'content'],
+  admin: ['view', 'content', 'moderate', 'manage'],
+  superadmin: ['view', 'content', 'moderate', 'manage', 'super'],
+};
+
+export function capabilitiesFor(role: string): Capability[] {
+  return ROLE_CAPS[role as PortalRole] ?? [];
+}
+
+export function roleCan(role: string | undefined, cap: Capability): boolean {
+  return capabilitiesFor(role ?? 'user').includes(cap);
+}
 export type VerificationStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
 export interface PortalProfile {
@@ -10,6 +30,7 @@ export interface PortalProfile {
   email: string;
   name: string | null;
   role: PortalRole;
+  capabilities: Capability[];
   verified: boolean;
   verificationStatus: VerificationStatus;
   translationCount: number;
@@ -83,6 +104,14 @@ async function fetchWithRetry(
   throw lastError ?? new Error('Network request failed');
 }
 
+const ERROR_MESSAGES: Record<string, string> = {
+  reauth_required: 'For safety, sign out and sign in again before making this change.',
+  superadmin_protected: 'The super admin account cannot be changed.',
+  superadmin_only: 'Only the super admin can make or remove admins.',
+  own_role: 'You cannot change your own role.',
+  not_found: 'That account was not found.',
+};
+
 async function portalFetch(
   path: string,
   token: string,
@@ -103,6 +132,8 @@ async function portalFetch(
       throw new Error('Your session expired. Please sign in again.');
     }
     if (code === 'forbidden') throw new Error('You do not have permission to do this.');
+    const friendly = ERROR_MESSAGES[code];
+    if (friendly) throw new Error(friendly);
     throw new Error(code);
   }
   return body;
@@ -115,6 +146,7 @@ export async function fetchPortalProfile(token: string): Promise<PortalProfile> 
     email: String(body.email ?? ''),
     name: (body.name as string | null) || null,
     role: (body.role as PortalRole) ?? 'user',
+    capabilities: capabilitiesFor(String(body.role ?? 'user')),
     verified: body.verified === true,
     verificationStatus: (body.verificationStatus as VerificationStatus) ?? 'none',
     translationCount: Number(body.translationCount ?? 0),
@@ -247,11 +279,12 @@ export async function fetchAdminUsage(token: string): Promise<AdminUsage> {
 export async function setAdminUserRole(
   token: string,
   userId: string,
-  role: PortalRole
+  role: AssignableRole,
+  note = ''
 ): Promise<void> {
   await portalFetch('/api/admin/role', token, {
     method: 'POST',
-    body: JSON.stringify({ userId, role }),
+    body: JSON.stringify({ userId, role, note }),
   });
 }
 

@@ -41,10 +41,12 @@ import {
   Check,
   CloudOff,
   ImagePlus,
+  Languages,
 } from 'lucide-react-native';
 import type { Svg } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import * as Clipboard from 'expo-clipboard';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { trpc } from '@/lib/trpc';
 import {
@@ -68,6 +70,14 @@ import { createShareLink } from '@/lib/share';
 import TranslationShareCard from '@/components/TranslationShareCard';
 import { shareTranslationCard } from '@/lib/shareImage';
 import { useUiLanguage } from '@/contexts/UiLanguageContext';
+
+const DIRECTION_KEY = 'zomi.translate.direction';
+
+/** One word (no spaces) translates as you type; anything longer waits for the button. */
+function isSingleWord(text: string): boolean {
+  const trimmed = text.trim();
+  return trimmed.length > 0 && trimmed.length <= 40 && !/\s/.test(trimmed);
+}
 
 export default function TranslatorScreen() {
   const { t } = useUiLanguage();
@@ -507,6 +517,29 @@ export default function TranslatorScreen() {
   inputTextRef.current = inputText;
   const hasMountedRef = useRef(false);
 
+  // Remember the last direction the user picked (Zomi → English by default).
+  const directionLoadedRef = useRef(false);
+  useEffect(() => {
+    AsyncStorage.getItem(DIRECTION_KEY)
+      .then((saved) => {
+        if (saved === 'english') {
+          setSourceLanguage('english');
+          setTargetLanguage('zomi');
+        }
+      })
+      .catch(() => {})
+      .finally(() => {
+        directionLoadedRef.current = true;
+      });
+  }, []);
+  useEffect(() => {
+    if (!directionLoadedRef.current) return;
+    AsyncStorage.setItem(DIRECTION_KEY, sourceLanguage).catch(() => {});
+  }, [sourceLanguage]);
+
+  // Single words translate as you type (verified dictionary first, so it's
+  // instant and free). Sentences wait for the Translate button or the Go key,
+  // so half-typed text is never sent.
   useEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
@@ -519,12 +552,39 @@ export default function TranslatorScreen() {
       lastTranslatedText.current = '';
       return;
     }
+    if (!isSingleWord(inputText)) return;
     const timeoutId = setTimeout(() => {
       translateRef.current(inputText, sourceLanguage, targetLanguage);
-    }, 600);
+    }, 250);
 
     return () => clearTimeout(timeoutId);
   }, [inputText, sourceLanguage, targetLanguage]);
+
+  const sourceRef = useRef(sourceLanguage);
+  sourceRef.current = sourceLanguage;
+  const targetRef = useRef(targetLanguage);
+  targetRef.current = targetLanguage;
+
+  /** Translate the current text now (button, Go key, paste). */
+  const translateNow = useCallback((text?: string) => {
+    const value = (text ?? inputTextRef.current).trim();
+    if (!value) return;
+    if (Platform.OS !== 'web') {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    }
+    translateRef.current(value, sourceRef.current, targetRef.current);
+  }, []);
+
+  /** Typing goes through as-is; a jump of several characters at once is a paste, which translates right away. */
+  const handleInputChange = useCallback((next: string) => {
+    const previous = inputTextRef.current;
+    setInputText(next);
+    const added = next.length - previous.length;
+    if (added >= 8 && !isSingleWord(next)) {
+      inputTextRef.current = next;
+      translateNow(next);
+    }
+  }, [translateNow]);
 
   const handleSwapLanguages = useCallback(() => {
     if (Platform.OS !== 'web') {
@@ -742,6 +802,7 @@ export default function TranslatorScreen() {
             const text = await navigator.clipboard.readText();
             if (text) {
               setInputText(text);
+              translateNow(text);
               return;
             }
           }
@@ -752,6 +813,7 @@ export default function TranslatorScreen() {
           const text = await Clipboard.getStringAsync();
           if (text) {
             setInputText(text);
+            translateNow(text);
           }
         } catch {
           console.log('Expo clipboard fallback used');
@@ -761,12 +823,13 @@ export default function TranslatorScreen() {
         if (text) {
           setInputText(text);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          translateNow(text);
         }
       }
     } catch {
       console.log('Paste operation completed');
     }
-  }, []);
+  }, [translateNow]);
 
   const wordCount = inputText.trim() ? inputText.trim().split(/\s+/).length : 0;
   const charCount = inputText.length;
@@ -908,20 +971,39 @@ export default function TranslatorScreen() {
               placeholder={t('Type or paste text')}
               placeholderTextColor={Colors.textMuted}
               value={inputText}
-              onChangeText={setInputText}
+              onChangeText={handleInputChange}
               multiline
               textAlignVertical="top"
               blurOnSubmit={true}
               autoCorrect={false}
               autoCapitalize="none"
               spellCheck={false}
-              returnKeyType="done"
+              returnKeyType="go"
+              onSubmitEditing={() => translateNow()}
               accessibilityLabel={`Text to translate from ${sourceLabel}`}
             />
             <View style={styles.inputStats}>
               <Text style={styles.statsText}>{charCount}/5000</Text>
               <Text style={styles.statsText}>{wordCount} words</Text>
             </View>
+            {!!inputText.trim() && !isSingleWord(inputText) && (
+              <TouchableOpacity
+                style={[styles.translateButton, isTranslating && styles.translateButtonBusy]}
+                onPress={() => translateNow()}
+                disabled={isTranslating}
+                activeOpacity={0.85}
+                accessibilityRole="button"
+                accessibilityLabel={t('Translate it')}
+                testID="translate-button"
+              >
+                {isTranslating ? (
+                  <ActivityIndicator size="small" color="#0B0E1A" />
+                ) : (
+                  <Languages size={18} color="#0B0E1A" />
+                )}
+                <Text style={styles.translateButtonText}>{t('Translate it')}</Text>
+              </TouchableOpacity>
+            )}
           </GlassCard>
 
           <GlassCard variant="green" glow style={styles.outputCard}>
@@ -1541,6 +1623,24 @@ const styles = StyleSheet.create({
   statsText: {
     fontSize: 12,
     color: Colors.textMuted,
+  },
+  translateButton: {
+    marginTop: 14,
+    minHeight: 48,
+    borderRadius: 14,
+    backgroundColor: Colors.accent,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  translateButtonBusy: {
+    opacity: 0.7,
+  },
+  translateButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#0B0E1A',
   },
 
   outputCard: {

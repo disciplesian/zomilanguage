@@ -13,9 +13,27 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import GlassCard from './GlassCard';
 import Colors from '@/constants/colors';
 import { useAuth } from '@/contexts/AuthContext';
-import { fetchPortalProfile, requestVerification } from '@/lib/portal';
+import { fetchPortalProfile, requestVerification, roleCan } from '@/lib/portal';
 
 const ROLE_STYLES: Record<string, { bg: string; border: string; text: string; label: string }> = {
+  superadmin: {
+    bg: 'rgba(255, 208, 0, 0.15)',
+    border: 'rgba(255, 208, 0, 0.5)',
+    text: '#FFD000',
+    label: 'Super admin',
+  },
+  editor: {
+    bg: 'rgba(0, 240, 255, 0.12)',
+    border: 'rgba(0, 240, 255, 0.45)',
+    text: '#00F0FF',
+    label: 'Editor',
+  },
+  viewer: {
+    bg: 'rgba(0, 255, 136, 0.12)',
+    border: 'rgba(0, 255, 136, 0.4)',
+    text: '#00FF88',
+    label: 'Viewer',
+  },
   admin: {
     bg: 'rgba(255, 181, 71, 0.15)',
     border: 'rgba(255, 181, 71, 0.45)',
@@ -107,7 +125,7 @@ export default function PortalAccountCard() {
 
       <View style={styles.badgeRow}>
         <View style={[styles.roleChip, { backgroundColor: roleStyle.bg, borderColor: roleStyle.border }]}>
-          {profile.role === 'admin' ? (
+          {roleCan(profile.role, 'view') ? (
             <Shield size={12} color={roleStyle.text} />
           ) : null}
           <Text style={[styles.roleText, { color: roleStyle.text }]}>{roleStyle.label}</Text>
@@ -206,7 +224,7 @@ export default function PortalAccountCard() {
         )
       ) : null}
 
-      {profile.role === 'admin' ? (
+      {roleCan(profile.role, 'view') ? (
         <TouchableOpacity
           style={styles.adminButton}
           onPress={() => router.push('/admin' as never)}
@@ -214,7 +232,7 @@ export default function PortalAccountCard() {
           accessibilityLabel="Open admin dashboard"
         >
           <LayoutDashboard size={16} color={Colors.accent} />
-          <Text style={styles.adminText}>Open Admin Dashboard</Text>
+          <Text style={styles.adminText}>Open Admin Console</Text>
         </TouchableOpacity>
       ) : null}
     </GlassCard>

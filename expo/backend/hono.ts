@@ -73,7 +73,13 @@ import {
   portalProfileFor,
   logTranslation,
   recordAnonymousWords,
+  capabilitiesFor,
+  roleCan,
+  signedInRecently,
+  SUPER_ADMIN_EMAIL,
   type AuthInfo,
+  type Capability,
+  type PortalUserRecord,
 } from "./portal";
 import {
   buildSystemInstruction,
@@ -876,7 +882,7 @@ app.post("/telemetry/problems", async (c) => {
 
 /** Admin: aggregated problem reports for the last N days (default 7). */
 app.get("/admin/problems", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "view");
   if (!guard.ok) return guard.response;
   const days = Math.min(90, Math.max(1, Number(c.req.query("days") ?? 7) || 7));
   try {
@@ -891,8 +897,16 @@ app.get("/admin/problems", async (c) => {
   }
 });
 
-/** Verifies the caller is a signed-in admin or editor (moderator role). */
-async function requireEditor(c: Context): Promise<AdminGuard> {
+/**
+ * Verifies the caller is signed in and their role has `cap` (see roleCan and
+ * zomi_can in roles.sql, which the database checks again). Sensitive actions
+ * pass `recent` and also need a sign-in within the last 7 days.
+ */
+async function requireStaff(
+  c: Context,
+  cap: Capability,
+  opts: { recent?: boolean } = {}
+): Promise<AdminGuard> {
   const auth = await authFromRequest(c.req.header("authorization"));
   if (!auth) return { ok: false, response: c.json({ error: "unauthorized" }, 401) };
   let db: ZomiDB;
@@ -901,16 +915,48 @@ async function requireEditor(c: Context): Promise<AdminGuard> {
   } catch {
     return { ok: false, response: c.json({ error: "db_unavailable" }, 500) };
   }
-  const profile = await ensurePortalUser(db, auth);
-  if (profile.role !== "admin" && profile.role !== "moderator") {
+  let profile: PortalUserRecord;
+  try {
+    profile = await ensurePortalUser(db, auth);
+  } catch {
+    return { ok: false, response: c.json({ error: "portal_failed" }, 500) };
+  }
+  if (!roleCan(profile.role, cap)) {
     return { ok: false, response: c.json({ error: "forbidden" }, 403) };
   }
-  return { ok: true, auth, db };
+  if (opts.recent && !signedInRecently(auth)) {
+    return { ok: false, response: c.json({ error: "reauth_required" }, 403) };
+  }
+  return { ok: true, auth, db, profile };
+}
+
+/** Emails the project owner (the super admin) when someone is made an admin. */
+async function notifyNewAdmin(by: string, target: string, note: string): Promise<void> {
+  const base = (process.env.EXPO_PUBLIC_TOOLKIT_URL ?? "").replace(/\/$/, "");
+  const key = process.env.EXPO_PUBLIC_RORK_TOOLKIT_SECRET_KEY ?? "";
+  if (!base || !key) return;
+  try {
+    await fetch(`${base}/v2/email/form-submission`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        form: "Zomi Translator: new admin",
+        fields: [
+          { label: "New admin", value: target },
+          { label: "Made admin by", value: by },
+          { label: "Note", value: note || "(none)" },
+          { label: "When", value: new Date().toISOString() },
+        ],
+      }),
+    });
+  } catch (err) {
+    console.warn("[admin] new-admin email failed:", err instanceof Error ? err.message : err);
+  }
 }
 
 /** Admin: verified coverage per day, the missing-word queue and corrections. */
 app.get("/admin/verified", async (c) => {
-  const guard = await requireEditor(c);
+  const guard = await requireStaff(c, "view");
   if (!guard.ok) return guard.response;
   const days = Math.min(365, Math.max(1, Number(c.req.query("days") ?? 30) || 30));
   try {
@@ -938,7 +984,7 @@ app.get("/admin/verified", async (c) => {
  * "Add to dictionary" makes a missing word verified at once.
  */
 app.post("/admin/corrections", async (c) => {
-  const guard = await requireEditor(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   let body: { text?: string; source?: string; target?: string; translation?: string; note?: string } = {};
   try {
@@ -972,7 +1018,7 @@ app.post("/admin/corrections", async (c) => {
 });
 
 app.delete("/admin/corrections/:id", async (c) => {
-  const guard = await requireEditor(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   const id = Number(c.req.param("id"));
   if (!Number.isFinite(id) || id <= 0) return c.json({ error: "invalid_id" }, 400);
@@ -988,7 +1034,7 @@ app.delete("/admin/corrections/:id", async (c) => {
 
 /** Admin: remove a word from the missing-word queue without adding it. */
 app.post("/admin/missing-words/dismiss", async (c) => {
-  const guard = await requireEditor(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   let body: { word?: string; source?: string } = {};
   try {
@@ -1038,7 +1084,11 @@ type StoredDocument = {
 
 const DOCUMENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-async function requireMember(c: Context): Promise<AdminGuard> {
+type MemberGuard =
+  | { ok: true; auth: AuthInfo; db: ZomiDB }
+  | { ok: false; response: Response };
+
+async function requireMember(c: Context): Promise<MemberGuard> {
   const auth = await authFromRequest(c.req.header("authorization"));
   if (!auth) return { ok: false, response: c.json({ error: "unauthorized", message: "Sign in to translate documents." }, 401) };
   try {
@@ -1272,7 +1322,7 @@ app.delete("/documents/:id", async (c) => {
 
 /** Admin (editors may read): limits, this week's usage and totals. */
 app.get("/admin/documents", async (c) => {
-  const guard = await requireEditor(c);
+  const guard = await requireStaff(c, "view");
   if (!guard.ok) return guard.response;
   try {
     const overview = await guard.db.rpc<Record<string, unknown>>("admin_document_overview", {
@@ -1287,7 +1337,7 @@ app.get("/admin/documents", async (c) => {
 
 /** Admin only: { weeklyLimit, maxWords }. */
 app.post("/admin/documents/settings", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "manage", { recent: true });
   if (!guard.ok) return guard.response;
   let body: { weeklyLimit?: unknown; maxWords?: unknown } = {};
   try {
@@ -1314,7 +1364,7 @@ app.post("/admin/documents/settings", async (c) => {
 
 /** Admin only: { userId, weeklyLimit | null } — a personal weekly limit. */
 app.post("/admin/documents/user-limit", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "manage", { recent: true });
   if (!guard.ok) return guard.response;
   let body: { userId?: unknown; weeklyLimit?: unknown } = {};
   try {
@@ -1510,6 +1560,11 @@ app.delete("/portal/me", async (c) => {
   if (!auth) return c.json({ error: "unauthorized" }, 401);
   try {
     const db = await getDB();
+    const profile = await ensurePortalUser(db, auth);
+    if (profile.role === "superadmin") {
+      // The permanent super admin account can't be deleted.
+      return c.json({ error: "superadmin_protected" }, 403);
+    }
     await deletePortalUser(db, auth);
     return c.json({ success: true });
   } catch (err) {
@@ -1530,6 +1585,8 @@ app.get("/portal/me", async (c) => {
       email: profile.email,
       name: profile.name,
       role: profile.role,
+      capabilities: capabilitiesFor(profile.role),
+      protected: profile.role === "superadmin",
       verified: profile.verified,
       verificationStatus: profile.verificationStatus,
       translationCount: profile.translationCount,
@@ -1569,29 +1626,12 @@ app.post("/portal/verification/request", async (c) => {
 });
 
 type AdminGuard =
-  | { ok: true; auth: AuthInfo; db: ZomiDB }
+  | { ok: true; auth: AuthInfo; db: ZomiDB; profile: PortalUserRecord }
   | { ok: false; response: Response };
-
-/** Verifies the caller is a signed-in admin before any /api/admin route runs. */
-async function requireAdmin(c: Context): Promise<AdminGuard> {
-  const auth = await authFromRequest(c.req.header("authorization"));
-  if (!auth) return { ok: false, response: c.json({ error: "unauthorized" }, 401) };
-  let db: ZomiDB;
-  try {
-    db = await getDB();
-  } catch {
-    return { ok: false, response: c.json({ error: "db_unavailable" }, 500) };
-  }
-  const profile = await ensurePortalUser(db, auth);
-  if (profile.role !== "admin") {
-    return { ok: false, response: c.json({ error: "forbidden" }, 403) };
-  }
-  return { ok: true, auth, db };
-}
 
 /** Admin dashboard overview: usage stats, top users, recent translations. */
 app.get("/admin/overview", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "view");
   if (!guard.ok) return guard.response;
   try {
     const overview = await guard.db.rpc<Record<string, unknown>>("admin_overview", {
@@ -1606,7 +1646,7 @@ app.get("/admin/overview", async (c) => {
 
 /** Admin: aggregate AI usage, spend estimate and rate-limit alerts. */
 app.get("/admin/usage", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "view");
   if (!guard.ok) return guard.response;
   const snapshot = usageSnapshot();
   let history: unknown[] = [];
@@ -1632,7 +1672,7 @@ app.get("/admin/usage", async (c) => {
 
 /** Admin: abuse-protection status (block list, safety brake, memory size). */
 app.get("/admin/guard", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "moderate");
   if (!guard.ok) return guard.response;
   await ensureBlockListLoaded();
   return c.json({ ...guardSnapshot(), blocks: listBlocks() });
@@ -1640,7 +1680,7 @@ app.get("/admin/guard", async (c) => {
 
 /** Admin: block a device id or network address. Body: { value, kind, note? }. */
 app.post("/admin/block", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "moderate");
   if (!guard.ok) return guard.response;
   let body: { value?: unknown; kind?: unknown; note?: unknown } = {};
   try {
@@ -1672,7 +1712,7 @@ app.post("/admin/block", async (c) => {
 
 /** Admin: unblock a device id or network address. Body: { value }. */
 app.delete("/admin/block", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "moderate");
   if (!guard.ok) return guard.response;
   let body: { value?: unknown } = {};
   try {
@@ -1696,7 +1736,7 @@ app.delete("/admin/block", async (c) => {
 
 /** Admin: list every portal user with roles, verification state, usage. */
 app.get("/admin/users", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "manage");
   if (!guard.ok) return guard.response;
   try {
     const res = await guard.db.rpc<{ users: unknown[] }>("admin_users", {
@@ -1709,31 +1749,55 @@ app.get("/admin/users", async (c) => {
   }
 });
 
-/** Admin: assign a role (user | moderator | admin) to any account. */
+const ASSIGNABLE_ROLES = ["user", "viewer", "moderator", "editor", "admin"] as const;
+
+/**
+ * Assign a staff role. Admins give viewer, moderator or editor; only the super
+ * admin gives or removes admin; nobody changes the super admin or their own role.
+ * Needs a recent sign-in. The database enforces the same rules and logs each change.
+ */
 app.post("/admin/role", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "manage", { recent: true });
   if (!guard.ok) return guard.response;
 
-  let body: { userId?: string; role?: string } = {};
+  let body: { userId?: string; role?: string; note?: string } = {};
   try {
     body = await c.req.json();
   } catch {
     return c.json({ error: "invalid_json" }, 400);
   }
   const userId = typeof body.userId === "string" ? body.userId.trim() : "";
-  const role = body.role;
+  const role = body.role as (typeof ASSIGNABLE_ROLES)[number];
+  const note = typeof body.note === "string" ? body.note.trim().slice(0, 300) : "";
   if (!userId) return c.json({ error: "missing_user_id" }, 400);
-  if (role !== "user" && role !== "moderator" && role !== "admin") {
+  if (!ASSIGNABLE_ROLES.includes(role)) {
     return c.json({ error: "invalid_role" }, 400);
   }
+  if (role === "admin" && guard.profile.role !== "superadmin") {
+    return c.json({ error: "superadmin_only" }, 403);
+  }
   try {
-    await guard.db.rpc("admin_set_role", {
-      p_admin_user_id: guard.auth.userId,
-      p_target_user_id: userId,
-      p_role: role,
-    });
-    return c.json({ success: true });
+    const res = await guard.db.rpc<{ email?: string; from?: string; to?: string; changed?: boolean }>(
+      "admin_set_role",
+      {
+        p_admin_user_id: guard.auth.userId,
+        p_target_user_id: userId,
+        p_role: role,
+        p_note: note,
+      }
+    );
+    if (res?.changed && role === "admin") {
+      await notifyNewAdmin(guard.profile.email || SUPER_ADMIN_EMAIL, res.email || userId, note);
+    }
+    return c.json({ success: true, from: res?.from ?? null, to: role, changed: res?.changed ?? true });
   } catch (err) {
+    const message = err instanceof Error ? err.message : "";
+    const known = ["superadmin_protected", "superadmin_only", "own_role", "not_found", "forbidden"].find((k) =>
+      message.includes(k)
+    );
+    if (known) {
+      return c.json({ error: known }, known === "not_found" ? 404 : 403);
+    }
     console.error("[admin] role update failed", err);
     return c.json({ error: "role_update_failed" }, 500);
   }
@@ -1741,7 +1805,7 @@ app.post("/admin/role", async (c) => {
 
 /** Admin: approve or reject a verification request (also used to grant directly). */
 app.post("/admin/verification", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "manage");
   if (!guard.ok) return guard.response;
 
   let body: { userId?: string; decision?: string } = {};
@@ -1771,7 +1835,7 @@ app.post("/admin/verification", async (c) => {
 
 /** Admin: status of the published dictionary dataset (light — no payload). */
 app.get("/admin/dictionary", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   try {
     const { data } = await guard.db.client
@@ -1804,7 +1868,7 @@ const MAX_DICTIONARY_CELL = 1000;
 /** Admin: publish a new version of the dictionary dataset.
  *  Body: { payload: string (JSON with an entries array), fileName?, note? }. */
 app.post("/admin/dictionary/import", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "content", { recent: true });
   if (!guard.ok) return guard.response;
 
   let body: { payload?: unknown; fileName?: unknown; note?: unknown } = {};
@@ -1878,7 +1942,7 @@ app.post("/admin/dictionary/import", async (c) => {
 /** Admin: record that a dataset export was downloaded (CSV or JSON bundle).
  *  Body: { format: "csv" | "json", count, fileName?, scope? ("bundled" | "import") }. */
 app.post("/admin/dictionary/export", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   let body: { format?: unknown; count?: unknown; fileName?: unknown; scope?: unknown } = {};
   try {
@@ -1965,7 +2029,7 @@ async function saveDatasetVersion(
 
 /** Admin: full published dataset entries (source of truth for entry editing). */
 app.get("/admin/dictionary/entries", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   try {
     const dataset = await loadPublishedDataset(guard.db);
@@ -1984,7 +2048,7 @@ app.get("/admin/dictionary/entries", async (c) => {
 
 /** Admin: version history — every upload and entry mutation, newest first. */
 app.get("/admin/dictionary/history", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   try {
     const res = await guard.db.rpc<{ versions: unknown[] }>("admin_dictionary_history", {
@@ -2000,7 +2064,7 @@ app.get("/admin/dictionary/history", async (c) => {
 /** Admin: add one entry to the published dataset.
  *  Body: { entry: [english, pos, zomi, category] }. */
 app.post("/admin/dictionary/entry", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   let body: { entry?: unknown } = {};
   try {
@@ -2036,7 +2100,7 @@ app.post("/admin/dictionary/entry", async (c) => {
 /** Admin: edit one entry in the published dataset.
  *  Body: { original: [english, pos, zomi], entry: [english, pos, zomi, category] }. */
 app.put("/admin/dictionary/entry", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   let body: { original?: unknown; entry?: unknown } = {};
   try {
@@ -2078,7 +2142,7 @@ app.put("/admin/dictionary/entry", async (c) => {
 /** Admin: delete one entry from the published dataset.
  *  Body: { original: [english, pos, zomi] }. */
 app.delete("/admin/dictionary/entry", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "content");
   if (!guard.ok) return guard.response;
   let body: { original?: unknown } = {};
   try {
@@ -2116,7 +2180,7 @@ app.delete("/admin/dictionary/entry", async (c) => {
 
 /** Admin: central audit log — recent admin actions across the portal. */
 app.get("/admin/audit-log", async (c) => {
-  const guard = await requireAdmin(c);
+  const guard = await requireStaff(c, "super");
   if (!guard.ok) return guard.response;
   try {
     const res = await guard.db.rpc<{ events: unknown[] }>("admin_audit_log", {

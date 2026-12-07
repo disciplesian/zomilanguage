@@ -19,7 +19,7 @@ end; $$;
 create table public.portal_users (user_id text primary key, email text not null default '', role text not null default 'user');
 alter table public.portal_users enable row level security;
 insert into public.portal_users (user_id, email, role) values
-  ('admin-1', 'a@example.com', 'admin'), ('editor-1', 'e@example.com', 'moderator'), ('user-1', 'u@example.com', 'user');
+  ('admin-1', 'a@example.com', 'admin'), ('editor-1', 'e@example.com', 'editor'), ('user-1', 'u@example.com', 'user');
 create table public.admin_audit_log (id uuid primary key default gen_random_uuid(), action text not null, user_id text not null, email text not null default '', details jsonb not null default '{}', created_at timestamptz default now());
 alter table public.admin_audit_log enable row level security;
 `;
@@ -28,7 +28,7 @@ const db = await createTestDatabase({
   auth: "supabase",
   setup: LIVE,
   migrationsDir: join(import.meta.dir, "..", "sql"),
-  only: ["documents.sql"],
+  only: ["documents.sql", "roles.sql"],
 });
 
 afterAll(() => db.close());

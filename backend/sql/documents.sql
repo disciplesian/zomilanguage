@@ -321,10 +321,7 @@ declare
   v_week date := document_week_start();
 begin
   perform zomi_verify(p_secret);
-  if not exists (
-    select 1 from public.portal_users
-    where user_id = p_admin_user_id and role in ('admin', 'moderator')
-  ) then
+  if not zomi_can(p_admin_user_id, 'view') then
     raise exception 'forbidden';
   end if;
   return jsonb_build_object(
@@ -368,7 +365,7 @@ set search_path = public
 as $$
 begin
   perform zomi_verify(p_secret);
-  if not exists (select 1 from public.portal_users where user_id = p_admin_user_id and role = 'admin') then
+  if not zomi_can(p_admin_user_id, 'manage') then
     raise exception 'forbidden';
   end if;
   update document_settings
@@ -399,7 +396,7 @@ set search_path = public
 as $$
 begin
   perform zomi_verify(p_secret);
-  if not exists (select 1 from public.portal_users where user_id = p_admin_user_id and role = 'admin') then
+  if not zomi_can(p_admin_user_id, 'manage') then
     raise exception 'forbidden';
   end if;
   if p_weekly_limit is null then

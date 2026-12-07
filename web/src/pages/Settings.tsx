@@ -21,7 +21,7 @@ import { SignInPanel } from '@/components/SignInPanel';
 import { useAuth } from '@/lib/auth';
 import { useUiLanguage, setUiLanguage, type UiLanguage } from '@/lib/i18n';
 import { history } from '@/lib/history';
-import { deleteAccount, fetchPortalProfile } from '@/lib/portalApi';
+import { deleteAccount, fetchPortalProfile, roleCan } from '@/lib/portalApi';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -117,7 +117,7 @@ const Settings = () => {
               <p className="text-sm text-white/70">{user.email}</p>
               <p className="mt-2 text-sm text-white/80">Unlimited translation and synced history are on.</p>
               <div className="mt-4 space-y-1">
-                {profileQuery.data?.role === 'admin' && <Row to="/admin" icon={ShieldHalf} label="Admin dashboard" tint="#ff4d9e" />}
+                {roleCan(profileQuery.data?.role, 'view') && <Row to="/admin" icon={ShieldHalf} label="Admin console" tint="#ff4d9e" />}
                 <button type="button" onClick={signOut} className="flex min-h-14 w-full items-center gap-3.5 rounded-xl px-3 text-left hover:bg-white/5">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10"><LogOut className="h-5 w-5" aria-hidden="true" /></span>
                   <span className="flex-1 text-[15px] font-medium">{t('Sign out')}</span>

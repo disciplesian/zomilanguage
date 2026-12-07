@@ -11,6 +11,8 @@ import { flushSignalsNow } from "../expo/backend/verifiedEngine";
  * client (iOS, Android, web, Expo) uses identical paths.
  * Persistence (usage history, block list) goes through secret-gated Supabase
  * RPCs defined in backend/sql/ (gemini-usage.sql, abuse-protection.sql).
+ * Staff roles (superadmin, admin, editor, moderator, viewer) are checked per
+ * route by requireStaff in hono.ts and again in every admin RPC (roles.sql).
  * Note: the verified dictionary is bundled from expo/constants/dictionary.json;
  * edit this file (or any under functions/) to redeploy after data changes.
  * Each instance re-reads the block list every 30s so admin blocks reach all

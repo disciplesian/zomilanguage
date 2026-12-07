@@ -182,9 +182,20 @@ export function GlassCard({
 /** Role badge for the admin screens. */
 export function RoleBadge({ role, verified }: { role: string; verified: boolean }) {
   const styles: Record<string, string> = {
+    superadmin: 'border-[#ffd000]/45 bg-[#ffd000]/15 text-[#ffe066]',
     admin: 'border-[#ff4d9e]/40 bg-[#ff4d9e]/15 text-[#ff9ecb]',
+    editor: 'border-[#00f0ff]/40 bg-[#00f0ff]/12 text-[#8af7ff]',
     moderator: 'border-[#8c5cff]/40 bg-[#8c5cff]/15 text-[#c0a6ff]',
+    viewer: 'border-[#00ff88]/35 bg-[#00ff88]/10 text-[#8affc4]',
     user: 'border-white/20 bg-white/8 text-white/80',
+  };
+  const labels: Record<string, string> = {
+    superadmin: 'Super admin',
+    admin: 'Admin',
+    editor: 'Editor',
+    moderator: 'Moderator',
+    viewer: 'Viewer',
+    user: 'User',
   };
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -194,7 +205,7 @@ export function RoleBadge({ role, verified }: { role: string; verified: boolean 
           styles[role] ?? styles.user
         )}
       >
-        {role === 'user' ? 'User' : role}
+        {labels[role] ?? role}
       </span>
       {verified && (
         <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#1d9bf0]/40 bg-[#1d9bf0]/15" title="Verified">

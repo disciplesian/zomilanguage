@@ -114,7 +114,7 @@ begin
 end;
 $$;
 
--- Admin: save (or replace) a correction. Admins and moderators (editors).
+-- Editors and above: save (or replace) a correction (zomi_can is in roles.sql).
 create or replace function public.admin_upsert_correction(
   p_secret text,
   p_admin_user_id text,
@@ -134,10 +134,7 @@ declare
   v_id bigint;
 begin
   perform zomi_verify(p_secret);
-  if not exists (
-    select 1 from public.portal_users
-    where user_id = p_admin_user_id and role in ('admin', 'moderator')
-  ) then
+  if not zomi_can(p_admin_user_id, 'content') then
     raise exception 'forbidden';
   end if;
   if length(trim(coalesce(p_source_key, ''))) = 0 or length(trim(coalesce(p_translation, ''))) = 0 then
@@ -184,10 +181,7 @@ set search_path = public
 as $$
 begin
   perform zomi_verify(p_secret);
-  if not exists (
-    select 1 from public.portal_users
-    where user_id = p_admin_user_id and role in ('admin', 'moderator')
-  ) then
+  if not zomi_can(p_admin_user_id, 'content') then
     raise exception 'forbidden';
   end if;
   delete from public.translation_corrections where id = p_id;
@@ -211,10 +205,7 @@ declare
   v_days integer := greatest(1, least(coalesce(p_days, 30), 365));
 begin
   perform zomi_verify(p_secret);
-  if not exists (
-    select 1 from public.portal_users
-    where user_id = p_admin_user_id and role in ('admin', 'moderator')
-  ) then
+  if not zomi_can(p_admin_user_id, 'view') then
     raise exception 'forbidden';
   end if;
   return jsonb_build_object(
@@ -254,10 +245,7 @@ set search_path = public
 as $$
 begin
   perform zomi_verify(p_secret);
-  if not exists (
-    select 1 from public.portal_users
-    where user_id = p_admin_user_id and role in ('admin', 'moderator')
-  ) then
+  if not zomi_can(p_admin_user_id, 'content') then
     raise exception 'forbidden';
   end if;
   update public.missing_words set dismissed = true

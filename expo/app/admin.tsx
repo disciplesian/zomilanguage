@@ -36,11 +36,21 @@ import {
   fetchAdminUsers,
   setAdminUserRole,
   decideAdminVerification,
+  roleCan,
+  type AssignableRole,
   type PortalRole,
   type PortalUserRecord,
 } from '@/lib/portal';
 
-const ROLES: PortalRole[] = ['user', 'moderator', 'admin'];
+const ROLES: AssignableRole[] = ['user', 'viewer', 'moderator', 'editor', 'admin'];
+const ROLE_LABELS: Record<PortalRole, string> = {
+  user: 'Member',
+  viewer: 'Viewer',
+  moderator: 'Moderator',
+  editor: 'Editor',
+  admin: 'Admin',
+  superadmin: 'Super admin',
+};
 
 function formatTime(iso: string): string {
   if (!iso) return '';
@@ -87,7 +97,9 @@ export default function AdminDashboardScreen() {
     retry: 1,
   });
 
-  const isAdmin = profileQuery.data?.role === 'admin';
+  const myRole = profileQuery.data?.role;
+  const isAdmin = roleCan(myRole, 'view');
+  const canManage = roleCan(myRole, 'manage');
 
   const overviewQuery = useQuery({
     queryKey: ['admin-overview'],
@@ -107,7 +119,7 @@ export default function AdminDashboardScreen() {
       if (!token) throw new Error('not_signed_in');
       return fetchAdminUsers(token);
     },
-    enabled: isAdmin,
+    enabled: canManage,
     retry: 1,
   });
 
@@ -133,7 +145,7 @@ export default function AdminDashboardScreen() {
     }
   };
 
-  const handleSetRole = (userId: string, role: PortalRole) =>
+  const handleSetRole = (userId: string, role: AssignableRole) =>
     runAdminAction(`role:${userId}`, async () => {
       const token = await getAccessToken();
       if (!token) throw new Error('not_signed_in');
@@ -299,6 +311,8 @@ export default function AdminDashboardScreen() {
           )}
         </GlassCard>
 
+        {canManage ? (
+        <>
         <GlassCard variant="yellow" style={styles.card}>
           <View style={styles.sectionHeader}>
             <Text style={styles.sectionTitle}>Verification Queue</Text>
@@ -367,10 +381,14 @@ export default function AdminDashboardScreen() {
                 busyKey={busyKey}
                 onSetRole={handleSetRole}
                 onVerify={handleVerification}
+                myRole={myRole ?? 'user'}
+                myUserId={profileQuery.data?.userId ?? ''}
               />
             ))
           )}
         </GlassCard>
+        </>
+        ) : null}
 
         {overview && overview.topUsers.length > 0 ? (
           <GlassCard variant="green" style={styles.card}>
@@ -433,12 +451,20 @@ function MemberRow({
   busyKey,
   onSetRole,
   onVerify,
+  myRole,
+  myUserId,
 }: {
   user: PortalUserRecord;
   busyKey: string | null;
-  onSetRole: (userId: string, role: PortalRole) => void;
+  onSetRole: (userId: string, role: AssignableRole) => void;
   onVerify: (userId: string, decision: 'approve' | 'reject') => void;
+  myRole: PortalRole;
+  myUserId: string;
 }) {
+  const isSuper = myRole === 'superadmin';
+  const locked =
+    user.role === 'superadmin' || user.userId === myUserId || (user.role === 'admin' && !isSuper);
+  const options = ROLES.filter((r) => r !== 'admin' || isSuper);
   return (
     <View style={styles.memberRow}>
       <View style={{ flex: 1 }}>
@@ -473,8 +499,17 @@ function MemberRow({
         )}
       </TouchableOpacity>
 
+      {locked ? (
+        <Text style={styles.emptyText}>
+          {user.role === 'superadmin'
+            ? 'Super admin · protected'
+            : user.userId === myUserId
+              ? 'Your account'
+              : `${ROLE_LABELS[user.role] ?? user.role} · super admin only`}
+        </Text>
+      ) : (
       <View style={styles.rolePicker}>
-        {ROLES.map((role) => {
+        {options.map((role) => {
           const active = user.role === role;
           return (
             <TouchableOpacity
@@ -486,12 +521,13 @@ function MemberRow({
               accessibilityLabel={`Set role ${role}`}
             >
               <Text style={[styles.roleOptionText, active && styles.roleOptionTextActive]}>
-                {role === 'user' ? 'Member' : role.charAt(0).toUpperCase() + role.slice(1)}
+                {ROLE_LABELS[role]}
               </Text>
             </TouchableOpacity>
           );
         })}
       </View>
+      )}
     </View>
   );
 }

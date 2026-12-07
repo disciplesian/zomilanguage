@@ -58,13 +58,50 @@ export interface AuthInfo {
   userId: string;
   email: string;
   name: string;
+  /** When the person last actually signed in (seconds), from the token's `amr`. */
+  signedInAt: number | null;
+}
+
+export type PortalRole = "user" | "viewer" | "moderator" | "editor" | "admin" | "superadmin";
+
+/** What each role may do. Mirrors zomi_can() in backend/sql/roles.sql. */
+export type Capability = "view" | "content" | "moderate" | "manage" | "super";
+
+const ROLE_CAPS: Record<PortalRole, Capability[]> = {
+  user: [],
+  viewer: ["view"],
+  moderator: ["view", "moderate"],
+  editor: ["view", "content"],
+  admin: ["view", "content", "moderate", "manage"],
+  superadmin: ["view", "content", "moderate", "manage", "super"],
+};
+
+export function capabilitiesFor(role: string): Capability[] {
+  return ROLE_CAPS[role as PortalRole] ?? [];
+}
+
+export function roleCan(role: string, cap: Capability): boolean {
+  return capabilitiesFor(role).includes(cap);
+}
+
+/** The permanent super admin. Granted only through a confirmed zomi.net Google sign-in. */
+export const SUPER_ADMIN_EMAIL = "sianpu@zomi.net";
+const SUPER_ADMIN_DOMAIN = "zomi.net";
+
+/** Sensitive admin actions need a sign-in within this window. */
+export const RECENT_SIGN_IN_MS = 7 * 24 * 60 * 60 * 1000;
+
+export function signedInRecently(auth: AuthInfo): boolean {
+  // Tokens without amr (older sessions) can't prove it, so they must sign in again.
+  if (!auth.signedInAt) return false;
+  return Date.now() - auth.signedInAt * 1000 <= RECENT_SIGN_IN_MS;
 }
 
 export interface PortalUserRecord {
   userId: string;
   email: string;
   name: string | null;
-  role: "user" | "moderator" | "admin";
+  role: PortalRole;
   verified: boolean;
   verificationStatus: "none" | "pending" | "approved" | "rejected";
   verificationReason: string;
@@ -182,6 +219,7 @@ interface SupabaseClaims {
   iss?: string;
   aud?: string | string[];
   role?: string;
+  amr?: { method?: string; timestamp?: number }[];
   user_metadata?: { full_name?: string; name?: string };
 }
 
@@ -233,7 +271,16 @@ export async function authFromRequest(header: string | undefined): Promise<AuthI
   }
 
   const meta = payload.user_metadata ?? {};
+  // amr lists how and when the person signed in; token refreshes don't change it.
+  const signedInAt = Array.isArray(payload.amr)
+    ? payload.amr.reduce<number | null>((latest, entry) => {
+        const ts = typeof entry?.timestamp === "number" ? entry.timestamp : null;
+        if (ts === null || (entry?.method ?? "") === "token_refresh") return latest;
+        return latest === null || ts > latest ? ts : latest;
+      }, null)
+    : null;
   return {
+    signedInAt,
     userId: String(payload.sub),
     email: typeof payload.email === "string" ? payload.email : "",
     name:
@@ -245,16 +292,68 @@ export async function authFromRequest(header: string | undefined): Promise<AuthI
   };
 }
 
+interface AuthAdminIdentity {
+  provider?: string;
+  identity_data?: {
+    email?: string;
+    email_verified?: boolean;
+    custom_claims?: { hd?: string };
+  };
+}
+
+const superCheckCache = new Map<string, { ok: boolean; at: number }>();
+const SUPER_CHECK_TTL_MS = 10 * 60 * 1000;
+
+/**
+ * True only when this account has a Google identity for sianpu@zomi.net that
+ * Google marked as verified and as part of the zomi.net Workspace (hd claim).
+ * Read from the Auth admin API, never from user_metadata, which the user can edit.
+ */
+export async function isConfirmedSuperAdmin(auth: AuthInfo): Promise<boolean> {
+  if (auth.email.trim().toLowerCase() !== SUPER_ADMIN_EMAIL) return false;
+  const cached = superCheckCache.get(auth.userId);
+  if (cached && Date.now() - cached.at < SUPER_CHECK_TTL_MS) return cached.ok;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!serviceKey) return false;
+  let ok = false;
+  try {
+    const res = await fetch(`${supabaseUrl()}/auth/v1/admin/users/${encodeURIComponent(auth.userId)}`, {
+      headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    });
+    if (!res.ok) return false;
+    const user = (await res.json()) as { email?: string; identities?: AuthAdminIdentity[] };
+    const emailMatches = (user.email ?? "").trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+    ok =
+      emailMatches &&
+      (user.identities ?? []).some((identity) => {
+        const data = identity.identity_data ?? {};
+        return (
+          identity.provider === "google" &&
+          (data.email ?? "").trim().toLowerCase() === SUPER_ADMIN_EMAIL &&
+          data.email_verified === true &&
+          (data.custom_claims?.hd ?? "").toLowerCase() === SUPER_ADMIN_DOMAIN
+        );
+      });
+  } catch (err) {
+    console.warn("[portal] super admin check failed:", err instanceof Error ? err.message : err);
+    return false;
+  }
+  superCheckCache.set(auth.userId, { ok, at: Date.now() });
+  return ok;
+}
+
 /**
  * Fetches (or lazily creates) the portal profile for a signed-in user.
- * The very first user to register becomes the admin — this bootstraps the
- * role system without any manual setup (enforced inside ensure_portal_user).
+ * Everyone starts as "user". The super admin role is granted only after
+ * isConfirmedSuperAdmin(); the database also refuses it for any other address.
  */
 export async function ensurePortalUser(db: ZomiDB, auth: AuthInfo): Promise<PortalUserRecord> {
+  const superVerified = await isConfirmedSuperAdmin(auth);
   const row = await db.rpc<PortalUserRow>("ensure_portal_user", {
     p_user_id: auth.userId,
     p_email: auth.email,
     p_name: auth.name,
+    p_super_verified: superVerified,
   });
   if (!row) throw new Error("Failed to load portal user");
   return mapUserRow(row);

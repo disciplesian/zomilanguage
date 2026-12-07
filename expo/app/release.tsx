@@ -32,7 +32,7 @@ import GlassCard from '@/components/GlassCard';
 import PageBottomNav, { PAGE_BOTTOM_NAV_SPACING } from '@/components/PageBottomNav';
 import Colors from '@/constants/colors';
 import { useAuth } from '@/contexts/AuthContext';
-import { fetchPortalProfile } from '@/lib/portal';
+import { fetchPortalProfile, roleCan } from '@/lib/portal';
 import {
   useStoreCaptions,
   STORE_LOCALES,
@@ -132,7 +132,7 @@ export default function StoreReleaseScreen() {
     retry: 1,
   });
 
-  const isAdmin = profileQuery.data?.role === 'admin';
+  const isAdmin = roleCan(profileQuery.data?.role, 'manage');
 
   if (!user || profileQuery.isLoading) {
     return (
