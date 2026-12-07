@@ -140,8 +140,8 @@ fun FlashcardsScreen(topic: String, onBack: () -> Unit) {
                         }
                         .background(
                             Brush.linearGradient(
-                                if (showingBack) listOf(accent.copy(alpha = 0.22f), PortalColors.Purple.copy(alpha = 0.14f))
-                                else listOf(PortalColors.CanvasHigh, PortalColors.CanvasMid)
+                                if (showingBack) listOf(accent.copy(alpha = 0.14f), PortalColors.Surface)
+                                else listOf(PortalColors.Surface, PortalColors.Surface)
                             ),
                             RoundedCornerShape(24.dp),
                         )

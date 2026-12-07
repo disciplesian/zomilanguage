@@ -5,6 +5,8 @@ import { Languages, BookOpen, History, Settings, BadgeCheck, UserRound } from 'l
 import { cn } from '@/lib/utils';
 import { useUiLanguage } from '@/lib/i18n';
 import { AnnouncementBanner } from '@/components/AnnouncementBanner';
+import { HolidayGarland, HolidayTree, Snowfall } from '@/components/HolidayDecorations';
+import { useAppearance } from '@/lib/appearance';
 
 interface NavItem {
   to: LinkProps['to'];
@@ -14,7 +16,7 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/', label: 'Translate', icon: Languages, match: (p) => p === '/' || p.startsWith('/translate') },
+  { to: '/', label: 'Translate', icon: Languages, match: (p) => p === '/' || p.startsWith('/translate') || p.startsWith('/scan') },
   { to: '/dictionary', label: 'Dictionary', icon: BookOpen, match: (p) => p.startsWith('/dictionary') },
   { to: '/history', label: 'History', icon: History, match: (p) => p.startsWith('/history') },
   {
@@ -35,23 +37,32 @@ const NAV_ITEMS: NavItem[] = [
 export function SiteLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { t } = useUiLanguage();
+  const { decorations } = useAppearance();
+  const lights = decorations !== 'off';
+  const full = decorations === 'full';
+
+  const brand = (compact: boolean) => (
+    <Link to="/" className={cn('flex items-center gap-3', compact ? '' : 'mb-7 px-2')} aria-label="Zomi Translator home">
+      <img src="/zomi-mark.png" alt="" width={40} height={40} className={cn('object-contain', compact ? 'h-9 w-9' : 'h-10 w-10')} />
+      <span className="leading-tight">
+        <span className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight text-z-ink">
+          Zomi Translator
+          {full && <HolidayTree size={18} />}
+        </span>
+        <span className="block text-[12px] text-z-ink/60">Zomi ⇄ English</span>
+      </span>
+    </Link>
+  );
 
   return (
-    <div className="relative min-h-[100dvh] overflow-x-hidden bg-[#2a2f45] text-white">
-      <div className="pointer-events-none fixed inset-0 bg-[linear-gradient(135deg,#2a2f45_0%,#363d5a_45%,#323854_75%,#2a2f45_100%)]" />
-      <div className="pointer-events-none fixed -right-24 -top-24 h-[22rem] w-[22rem] rounded-full bg-[#8c5cff]/15 blur-[90px]" />
-      <div className="pointer-events-none fixed -bottom-32 -left-24 h-[22rem] w-[22rem] rounded-full bg-[#00f0ff]/12 blur-[90px]" />
+    <div className="relative min-h-[100dvh] overflow-x-hidden bg-z-bg text-z-ink">
+      <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-z-bg via-z-bg to-z-bg2" />
+      {full && <Snowfall />}
 
       <div className="relative flex min-h-[100dvh]">
         {/* Sidebar: tablets and desktops */}
-        <aside className="sticky top-0 hidden h-[100dvh] w-64 shrink-0 flex-col border-r border-white/10 bg-[#20243a]/70 px-4 py-6 backdrop-blur-xl md:flex">
-          <Link to="/" className="mb-8 flex items-center gap-3 px-2" aria-label="Zomi Translator home">
-            <img src="/zomi-logo.png" alt="" className="h-10 w-10 rounded-xl object-cover shadow-[0_0_20px_rgba(0,240,255,0.25)]" />
-            <span className="leading-tight">
-              <span className="block text-[13px] font-semibold tracking-[0.08em] text-[#00d9ff]">ZOMI TRANSLATOR</span>
-              <span className="block text-xs text-white/70">Zomi ⇄ English</span>
-            </span>
-          </Link>
+        <aside className="sticky top-0 hidden h-[100dvh] w-64 shrink-0 flex-col border-r border-z-border bg-z-card px-4 py-6 md:flex">
+          {brand(false)}
           <nav className="flex flex-col gap-1" aria-label="Main">
             {NAV_ITEMS.map((item) => {
               const active = item.match(location.pathname);
@@ -62,8 +73,8 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                   to={item.to}
                   aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors',
-                    active ? 'bg-[#00f0ff]/15 text-[#00f0ff]' : 'text-white/75 hover:bg-white/5 hover:text-white'
+                    'flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-semibold transition-colors active:scale-[0.98] motion-reduce:active:scale-100',
+                    active ? 'bg-z-primary text-z-on-primary' : 'text-z-ink/75 hover:bg-z-ink/[0.05] hover:text-z-ink'
                   )}
                 >
                   <Icon className="h-5 w-5" aria-hidden="true" />
@@ -72,23 +83,25 @@ export function SiteLayout({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
-          <div className="mt-auto space-y-1 px-2 text-xs text-white/60">
-            <Link to="/support" className="block py-1 hover:text-white">{t('Help & Support')}</Link>
-            <Link to="/privacy" className="block py-1 hover:text-white">{t('Privacy Policy')}</Link>
-            <Link to="/terms" className="block py-1 hover:text-white">{t('Terms of Service')}</Link>
-            <p className="pt-2 text-white/45">© {new Date().getFullYear()} Zomi Translator</p>
+          <div className="mt-auto space-y-1 px-2 text-[13px] text-z-ink/60">
+            <Link to="/support" className="block py-1 hover:text-z-ink">{t('Help & Support')}</Link>
+            <Link to="/privacy" className="block py-1 hover:text-z-ink">{t('Privacy Policy')}</Link>
+            <Link to="/terms" className="block py-1 hover:text-z-ink">{t('Terms of Service')}</Link>
+            <p className="pt-2 text-z-ink/55">© {new Date().getFullYear()} Zomi Translator</p>
           </div>
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Compact header: phones */}
-          <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-white/10 bg-[#2a2f45]/85 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl md:hidden">
-            <img src="/zomi-logo.png" alt="" className="h-9 w-9 rounded-xl object-cover" />
-            <span className="leading-tight">
-              <span className="block text-[13px] font-semibold tracking-[0.08em] text-[#00d9ff]">ZOMI TRANSLATOR</span>
-              <span className="block text-xs text-white/70">Zomi ⇄ English</span>
-            </span>
+          <header className="sticky top-0 z-40 border-b border-z-border bg-z-bg/90 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md md:hidden">
+            <div className="flex items-center gap-3 px-4 pb-3">{brand(true)}</div>
+            {lights && <HolidayGarland className="pointer-events-none -mb-3 block h-6 w-full" />}
           </header>
+          {lights && (
+            <div className="sticky top-0 z-30 hidden md:block">
+              <HolidayGarland />
+            </div>
+          )}
 
           <main
             key={location.pathname}
@@ -103,7 +116,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       {/* Bottom tabs: phones */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-white/15 bg-[#2a2f45]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-z-border bg-z-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-4">
           {NAV_ITEMS.map((item) => {
@@ -116,7 +129,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex min-h-[3.5rem] flex-col items-center justify-center gap-1 text-[12px] font-semibold transition-colors',
-                  active ? 'text-[#00f0ff]' : 'text-white/65'
+                  active ? 'text-z-hibiscus' : 'text-z-ink/60'
                 )}
               >
                 <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
@@ -143,15 +156,15 @@ export function PageHeader({
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-5 pt-6 sm:px-6 md:pt-10">
       {eyebrow && (
-        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#00f0ff]">{eyebrow}</p>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-z-primary">{eyebrow}</p>
       )}
       <h1 className="text-[22px] font-semibold tracking-tight sm:text-[22px]">{title}</h1>
-      {subtitle && <p className="mt-2 text-base leading-relaxed text-white/75">{subtitle}</p>}
+      {subtitle && <p className="mt-2 text-base leading-relaxed text-z-ink/75">{subtitle}</p>}
     </div>
   );
 }
 
-/** Frosted glass card — the same surface as the mobile apps. */
+/** Card surface: solid, with a hairline border and a soft shadow on light themes. */
 export function GlassCard({
   children,
   className,
@@ -162,20 +175,14 @@ export function GlassCard({
   tint?: 'cyan' | 'purple' | 'green' | 'pink' | 'yellow';
 }) {
   const tints: Record<string, string> = {
-    cyan: 'border-[#00f0ff]/45 bg-gradient-to-br from-[#00e5ff]/20 to-[#00e5ff]/[0.06]',
-    purple: 'border-[#8c5cff]/45 bg-gradient-to-br from-[#7c4dff]/20 to-[#7c4dff]/[0.06]',
-    green: 'border-[#00ff88]/45 bg-gradient-to-br from-[#00e676]/20 to-[#00e676]/[0.06]',
-    pink: 'border-[#ff4d9e]/45 bg-gradient-to-br from-[#ff4081]/20 to-[#ff4081]/[0.06]',
-    yellow: 'border-[#fff200]/45 bg-gradient-to-br from-[#ffea00]/20 to-[#ffea00]/[0.06]',
+    cyan: 'border-z-primary/25 bg-z-card',
+    purple: 'border-z-tertiary/25 bg-z-card',
+    green: 'border-z-green/30 bg-z-green/[0.06]',
+    pink: 'border-z-hibiscus/30 bg-z-hibiscus/[0.05]',
+    yellow: 'border-z-gold/35 bg-z-gold/[0.07]',
   };
   return (
-    <div
-      className={cn(
-        'rounded-[20px] border p-5 shadow-[0_8px_32px_rgba(0,0,0,0.22)] backdrop-blur-xl',
-        tint ? tints[tint] : 'border-white/25 bg-gradient-to-br from-white/15 to-white/[0.06]',
-        className
-      )}
-    >
+    <div className={cn('z-card-shadow rounded-[20px] border p-5', tint ? tints[tint] : 'border-z-border bg-z-card', className)}>
       {children}
     </div>
   );
@@ -184,12 +191,12 @@ export function GlassCard({
 /** Role badge for the admin screens. */
 export function RoleBadge({ role, verified }: { role: string; verified: boolean }) {
   const styles: Record<string, string> = {
-    superadmin: 'border-[#ffd000]/45 bg-[#ffd000]/15 text-[#ffe066]',
-    admin: 'border-[#ff4d9e]/40 bg-[#ff4d9e]/15 text-[#ff9ecb]',
-    editor: 'border-[#00f0ff]/40 bg-[#00f0ff]/12 text-[#8af7ff]',
-    moderator: 'border-[#8c5cff]/40 bg-[#8c5cff]/15 text-[#c0a6ff]',
-    viewer: 'border-[#00ff88]/35 bg-[#00ff88]/10 text-[#8affc4]',
-    user: 'border-white/20 bg-white/8 text-white/80',
+    superadmin: 'border-z-gold/45 bg-z-gold/15 text-z-gold',
+    admin: 'border-z-hibiscus/40 bg-z-hibiscus/15 text-z-hibiscus',
+    editor: 'border-z-primary/40 bg-z-primary/12 text-z-primary',
+    moderator: 'border-z-tertiary/40 bg-z-tertiary/15 text-z-tertiary',
+    viewer: 'border-z-green/35 bg-z-green/10 text-z-green',
+    user: 'border-z-border bg-z-ink/[0.04] text-z-ink/80',
   };
   const labels: Record<string, string> = {
     superadmin: 'Super admin',
@@ -210,8 +217,8 @@ export function RoleBadge({ role, verified }: { role: string; verified: boolean 
         {labels[role] ?? role}
       </span>
       {verified && (
-        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[#1d9bf0]/40 bg-[#1d9bf0]/15" title="Verified">
-          <BadgeCheck className="h-3 w-3 text-[#63c0ff]" />
+        <span className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-z-tertiary/40 bg-z-tertiary/15" title="Verified">
+          <BadgeCheck className="h-3 w-3 text-z-tertiary" />
         </span>
       )}
     </span>

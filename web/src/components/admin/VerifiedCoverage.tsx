@@ -16,10 +16,10 @@ import {
 } from '@/lib/portalApi';
 
 const KINDS: { kind: AnswerSourceKind; label: string; color: string }[] = [
-  { kind: 'correction', label: 'Corrections', color: '#ffd000' },
-  { kind: 'verified', label: 'Dictionary', color: '#00ff88' },
-  { kind: 'memory', label: 'Remembered', color: '#63c0ff' },
-  { kind: 'ai', label: 'AI', color: '#8c5cff' },
+  { kind: 'correction', label: 'Corrections', color: 'rgb(var(--z-gold))' },
+  { kind: 'verified', label: 'Dictionary', color: 'rgb(var(--z-green))' },
+  { kind: 'memory', label: 'Remembered', color: 'rgb(var(--z-tertiary))' },
+  { kind: 'ai', label: 'AI', color: 'rgb(var(--z-tertiary))' },
 ];
 
 const pct = (part: number, whole: number): string =>
@@ -30,10 +30,10 @@ const sideLabel = (s: string): string => (s === 'zomi' ? 'Zomi' : s === 'english
 
 function Tile({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone: string }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+    <div className="rounded-2xl border border-z-border bg-z-card p-4">
       <p className={cn('text-[22px] font-semibold', tone)}>{value}</p>
-      <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-white/40">{label}</p>
-      {hint && <p className="mt-1 text-[12px] text-white/40">{hint}</p>}
+      <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-z-ink/55">{label}</p>
+      {hint && <p className="mt-1 text-[12px] text-z-ink/55">{hint}</p>}
     </div>
   );
 }
@@ -74,14 +74,14 @@ function AddWordRow({
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState('');
   return (
-    <div className="rounded-xl border border-white/10 bg-white/[0.04] p-3">
+    <div className="rounded-xl border border-z-border bg-z-card p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-semibold">{row.word}</span>
-          <span className="rounded-full border border-white/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-white/45">
+          <span className="rounded-full border border-z-border px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-z-ink/60">
             {sideLabel(row.source)}
           </span>
-          <span className="text-xs text-white/40">{row.hits.toLocaleString()}×</span>
+          <span className="text-xs text-z-ink/55">{row.hits.toLocaleString()}×</span>
         </div>
         {!open && (
           <div className="flex gap-1.5">
@@ -89,7 +89,7 @@ function AddWordRow({
               type="button"
               disabled={busy}
               onClick={() => setOpen(true)}
-              className="inline-flex items-center gap-1 rounded-lg bg-[#00ff88] px-2.5 py-1.5 text-xs font-semibold text-[#10131f] transition-transform hover:scale-[1.03] disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-z-green px-2.5 py-1.5 text-xs font-semibold text-z-on-color transition-transform hover:scale-[1.03] disabled:opacity-50"
             >
               <Plus className="h-3.5 w-3.5" />
               Add to dictionary
@@ -99,7 +99,7 @@ function AddWordRow({
               disabled={busy}
               onClick={onDismiss}
               aria-label={`Dismiss ${row.word}`}
-              className="rounded-lg border border-white/15 px-2 py-1.5 text-white/50 transition-colors hover:border-white/30 hover:text-white disabled:opacity-50"
+              className="rounded-lg border border-z-border px-2 py-1.5 text-z-ink/60 transition-colors hover:border-z-ink/20 hover:text-z-ink disabled:opacity-50"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -114,7 +114,7 @@ function AddWordRow({
             if (value.trim()) onSave(value.trim());
           }}
         >
-          <span className="inline-flex items-center gap-1 text-xs text-white/45">
+          <span className="inline-flex items-center gap-1 text-xs text-z-ink/60">
             {sideLabel(row.source)} <ArrowRight className="h-3 w-3" /> {sideLabel(otherSide(row.source))}
           </span>
           <input
@@ -122,12 +122,12 @@ function AddWordRow({
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder={`${sideLabel(otherSide(row.source))} meaning`}
-            className="min-w-[180px] flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-1.5 text-[15px] outline-none focus:border-[#00ff88]/60"
+            className="min-w-[180px] flex-1 rounded-lg border border-z-border bg-black/30 px-3 py-1.5 text-[15px] outline-none focus:border-z-green/60"
           />
           <button
             type="submit"
             disabled={busy || !value.trim()}
-            className="inline-flex items-center gap-1 rounded-lg bg-[#00ff88] px-3 py-1.5 text-xs font-semibold text-[#10131f] disabled:opacity-40"
+            className="inline-flex items-center gap-1 rounded-lg bg-z-green px-3 py-1.5 text-xs font-semibold text-z-on-color disabled:opacity-40"
           >
             {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
             Save
@@ -135,7 +135,7 @@ function AddWordRow({
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-lg px-2 py-1.5 text-xs text-white/50 hover:text-white"
+            className="rounded-lg px-2 py-1.5 text-xs text-z-ink/60 hover:text-z-ink"
           >
             Cancel
           </button>
@@ -153,7 +153,7 @@ function NewCorrection({ busy, onSave }: { busy: boolean; onSave: (v: { text: st
   const [source, setSource] = useState<'english' | 'zomi'>('english');
   return (
     <form
-      className="mt-3 grid gap-2 rounded-xl border border-white/10 bg-black/20 p-3 sm:grid-cols-[1fr_auto_1fr]"
+      className="mt-3 grid gap-2 rounded-xl border border-z-border bg-black/20 p-3 sm:grid-cols-[1fr_auto_1fr]"
       onSubmit={(e) => {
         e.preventDefault();
         if (!text.trim() || !translation.trim()) return;
@@ -167,12 +167,12 @@ function NewCorrection({ busy, onSave }: { busy: boolean; onSave: (v: { text: st
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={`${sideLabel(source)} word or phrase`}
-        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-[#00f0ff]/60"
+        className="rounded-lg border border-z-border bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-z-primary/60"
       />
       <button
         type="button"
         onClick={() => setSource(source === 'english' ? 'zomi' : 'english')}
-        className="inline-flex items-center justify-center gap-1 rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white/70 hover:text-white"
+        className="inline-flex items-center justify-center gap-1 rounded-lg border border-z-border px-3 py-2 text-xs font-semibold text-z-ink/70 hover:text-z-ink"
         title="Swap direction"
       >
         {sideLabel(source)} <ArrowRight className="h-3 w-3" /> {sideLabel(otherSide(source))}
@@ -181,18 +181,18 @@ function NewCorrection({ busy, onSave }: { busy: boolean; onSave: (v: { text: st
         value={translation}
         onChange={(e) => setTranslation(e.target.value)}
         placeholder={`${sideLabel(otherSide(source))} answer`}
-        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-[#00f0ff]/60"
+        className="rounded-lg border border-z-border bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-z-primary/60"
       />
       <input
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder="Note (optional)"
-        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-[#00f0ff]/60 sm:col-span-2"
+        className="rounded-lg border border-z-border bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-z-primary/60 sm:col-span-2"
       />
       <button
         type="submit"
         disabled={busy || !text.trim() || !translation.trim()}
-        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#00f0ff] px-3 py-2 text-[15px] font-semibold text-[#10131f] disabled:opacity-40"
+        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-z-primary px-3 py-2 text-[15px] font-semibold text-z-on-primary disabled:opacity-40"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
         Save correction
@@ -254,7 +254,7 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
     <GlassCard className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <BookCheck className="h-5 w-5 text-[#00ff88]" />
+          <BookCheck className="h-5 w-5 text-z-green" />
           <h2 className="text-[17px] font-semibold">Verified coverage</h2>
         </div>
         <div className="flex items-center gap-2">
@@ -266,8 +266,8 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
               className={cn(
                 'rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
                 days === d
-                  ? 'border-[#00ff88]/50 bg-[#00ff88]/15 text-[#7dffbe]'
-                  : 'border-white/10 text-white/50 hover:text-white/80'
+                  ? 'border-z-green/50 bg-z-green/15 text-z-green'
+                  : 'border-z-border text-z-ink/60 hover:text-z-ink/80'
               )}
             >
               {d} days
@@ -275,17 +275,17 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
           ))}
         </div>
       </div>
-      <p className="mt-2 text-[12px] text-white/40">
+      <p className="mt-2 text-[12px] text-z-ink/55">
         Answers come from corrections first, then the dictionary, then remembered sentences, then AI guided by the
         dictionary. Missing words store the word only, never the sentence or who asked.
       </p>
 
       {query.isLoading ? (
         <div className="flex justify-center py-8">
-          <Loader2 className="h-6 w-6 animate-spin text-[#00ff88]" />
+          <Loader2 className="h-6 w-6 animate-spin text-z-green" />
         </div>
       ) : query.isError || !data || !stats ? (
-        <p className="mt-4 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-4 text-[15px] text-[#ffb3b3]">
+        <p className="mt-4 rounded-xl border border-z-danger/30 bg-z-danger/10 p-4 text-[15px] text-z-danger">
           {query.error instanceof Error ? query.error.message : 'Could not load coverage.'}
         </p>
       ) : (
@@ -295,16 +295,16 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
               label="Fully verified answers"
               value={pct(stats.byKind.correction + stats.byKind.verified, stats.total)}
               hint={`${(stats.byKind.correction + stats.byKind.verified).toLocaleString()} of ${stats.total.toLocaleString()}`}
-              tone="text-[#7dffbe]"
+              tone="text-z-green"
             />
             <Tile
               label="Verified words in AI sentences"
               value={pct(stats.wordsVerified, stats.wordsTotal)}
               hint={`${stats.wordsVerified.toLocaleString()} of ${stats.wordsTotal.toLocaleString()} words`}
-              tone="text-[#63c0ff]"
+              tone="text-z-tertiary"
             />
-            <Tile label="AI answers" value={stats.byKind.ai.toLocaleString()} tone="text-[#b79bff]" />
-            <Tile label="Saved corrections" value={data.corrections.toLocaleString()} tone="text-[#ffe066]" />
+            <Tile label="AI answers" value={stats.byKind.ai.toLocaleString()} tone="text-z-tertiary" />
+            <Tile label="Saved corrections" value={data.corrections.toLocaleString()} tone="text-z-gold" />
           </div>
 
           {/* Answers per day, stacked by source */}
@@ -329,7 +329,7 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
               </div>
               <div className="mt-2 flex flex-wrap gap-3">
                 {KINDS.map((k) => (
-                  <span key={k.kind} className="inline-flex items-center gap-1.5 text-[12px] text-white/55">
+                  <span key={k.kind} className="inline-flex items-center gap-1.5 text-[12px] text-z-ink/65">
                     <span className="h-2 w-2 rounded-full" style={{ background: k.color }} />
                     {k.label} {stats.byKind[k.kind].toLocaleString()}
                   </span>
@@ -342,12 +342,12 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
             {/* Missing words */}
             <div>
               <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-[#b79bff]" />
+                <Sparkles className="h-4 w-4 text-z-tertiary" />
                 <h3 className="text-[15px] font-semibold">Missing words</h3>
-                <span className="text-xs text-white/40">most asked, AI only</span>
+                <span className="text-xs text-z-ink/55">most asked, AI only</span>
               </div>
               {data.missing.length === 0 ? (
-                <p className="mt-3 text-[15px] text-white/45">No missing words waiting. Nice.</p>
+                <p className="mt-3 text-[15px] text-z-ink/60">No missing words waiting. Nice.</p>
               ) : (
                 <div className="mt-3 max-h-[420px] space-y-2 overflow-y-auto pr-1">
                   {data.missing.map((row) => (
@@ -369,22 +369,22 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#ffe066]" />
+                  <Check className="h-4 w-4 text-z-gold" />
                   <h3 className="text-[15px] font-semibold">Corrections</h3>
-                  <span className="text-xs text-white/40">always win, every app</span>
+                  <span className="text-xs text-z-ink/55">always win, every app</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowNew((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-semibold text-white/70 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-z-border px-2.5 py-1 text-xs font-semibold text-z-ink/70 hover:text-z-ink"
                 >
                   {showNew ? <X className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
                   {showNew ? 'Close' : 'New'}
                 </button>
               </div>
               {showNew && <NewCorrection busy={save.isPending} onSave={(v) => save.mutate(v)} />}
-              <label className="mt-3 flex items-center gap-2 rounded-lg border border-white/10 bg-black/20 px-3 py-1.5">
-                <Search className="h-3.5 w-3.5 text-white/40" />
+              <label className="mt-3 flex items-center gap-2 rounded-lg border border-z-border bg-black/20 px-3 py-1.5">
+                <Search className="h-3.5 w-3.5 text-z-ink/55" />
                 <input
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
@@ -393,20 +393,20 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
                 />
               </label>
               {corrections.length === 0 ? (
-                <p className="mt-3 text-[15px] text-white/45">
+                <p className="mt-3 text-[15px] text-z-ink/60">
                   {filter ? 'No corrections match.' : 'No corrections yet. Add a missing word or a new correction.'}
                 </p>
               ) : (
                 <div className="mt-3 max-h-[380px] space-y-2 overflow-y-auto pr-1">
                   {corrections.map((c) => (
-                    <div key={c.id} className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
+                    <div key={c.id} className="flex items-start justify-between gap-3 rounded-xl border border-z-border bg-z-card p-3">
                       <div className="min-w-0">
                         <p className="text-[15px]">
                           <span className="font-semibold">{c.text}</span>
-                          <span className="mx-1.5 text-white/30">→</span>
-                          <span className="text-[#7dffbe]">{c.translation}</span>
+                          <span className="mx-1.5 text-z-ink/55">→</span>
+                          <span className="text-z-green">{c.translation}</span>
                         </p>
-                        <p className="mt-0.5 text-[12px] text-white/40">
+                        <p className="mt-0.5 text-[12px] text-z-ink/55">
                           {sideLabel(c.source)} to {sideLabel(c.target)}
                           {c.note ? ` · ${c.note}` : ''}
                         </p>
@@ -418,7 +418,7 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
                           if (window.confirm(`Remove the correction for “${c.text}”?`)) remove.mutate(c.id);
                         }}
                         aria-label={`Remove correction for ${c.text}`}
-                        className="shrink-0 rounded-lg p-1.5 text-white/40 transition-colors hover:bg-[#ff5e5e]/10 hover:text-[#ff8a8a] disabled:opacity-50"
+                        className="shrink-0 rounded-lg p-1.5 text-z-ink/55 transition-colors hover:bg-z-danger/10 hover:text-z-danger disabled:opacity-50"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>

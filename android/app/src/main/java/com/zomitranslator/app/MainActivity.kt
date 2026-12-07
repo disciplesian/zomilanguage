@@ -20,6 +20,7 @@ import com.zomitranslator.app.data.TranslatePrefs
 import com.zomitranslator.app.data.UiStrings
 import com.zomitranslator.app.ui.navigation.AppNavigation
 import com.zomitranslator.app.ui.theme.AppTheme
+import com.zomitranslator.app.ui.theme.ThemeStore
 import com.zomitranslator.app.widget.WordOfDayWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -36,6 +37,7 @@ class MainActivity : ComponentActivity() {
         ProblemReporter.install(applicationContext)
         lifecycleScope.launch(Dispatchers.IO) { ProblemReporter.sendPending(applicationContext) }
         UiStrings.initialize(applicationContext)
+        ThemeStore.initialize(applicationContext)
         TranslatePrefs.initialize(applicationContext)
         AuthManager.initialize(applicationContext)
         HistoryRepository.initialize(applicationContext)

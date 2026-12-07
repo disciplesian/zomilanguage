@@ -55,10 +55,10 @@ function StatTile({
   tone: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-5">
+    <div className="rounded-2xl border border-z-border bg-z-card p-5">
       <Icon className={`h-5 w-5 ${tone}`} />
       <p className="mt-3 text-[22px] font-semibold">{value.toLocaleString()}</p>
-      <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-white/40">{label}</p>
+      <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-z-ink/55">{label}</p>
     </div>
   );
 }
@@ -98,7 +98,7 @@ const Admin = () => {
     return (
       <SiteLayout>
         <div className="flex min-h-[60vh] items-center justify-center">
-          <Loader2 className="h-7 w-7 animate-spin text-[#00f0ff]" />
+          <Loader2 className="h-7 w-7 animate-spin text-z-primary" />
         </div>
       </SiteLayout>
     );
@@ -122,16 +122,16 @@ const Admin = () => {
       <SiteLayout>
         <div className="mx-auto w-full max-w-md px-5 py-20">
           <GlassCard className="text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10">
-              <Lock className="h-6 w-6 text-[#ff8a8a]" />
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-z-danger/30 bg-z-danger/10">
+              <Lock className="h-6 w-6 text-z-danger" />
             </span>
             <h1 className="mt-5 text-xl font-semibold">Staff only</h1>
-            <p className="mt-2.5 text-[15px] leading-relaxed text-white/55">
+            <p className="mt-2.5 text-[15px] leading-relaxed text-z-ink/65">
               Your account does not have staff access to the admin console.
             </p>
             <Link
               to="/account"
-              className="mt-6 inline-flex rounded-xl border border-white/20 px-5 py-2.5 text-[15px] font-semibold text-white/80 hover:border-white/40 hover:text-white"
+              className="mt-6 inline-flex rounded-xl border border-z-border px-5 py-2.5 text-[15px] font-semibold text-z-ink/80 hover:border-z-ink/20 hover:text-z-ink"
             >
               Back to my account
             </Link>
@@ -150,11 +150,11 @@ const Admin = () => {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="text-[22px] font-semibold tracking-tight">Admin console</h1>
-            <p className="mt-1.5 text-[15px] text-white/50">
+            <p className="mt-1.5 text-[15px] text-z-ink/60">
               Users, verification and translation activity.
             </p>
           </div>
-          <span className="rounded-full border border-[#ff4d9e]/40 bg-[#ff4d9e]/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#ff9ecb]">
+          <span className="rounded-full border border-z-hibiscus/40 bg-z-hibiscus/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-z-hibiscus">
             {ROLE_TITLES[role ?? ''] ?? 'Staff'}
           </span>
         </div>
@@ -162,29 +162,29 @@ const Admin = () => {
         {/* Stats */}
         {overview ? (
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatTile icon={Users} label="Users" value={overview.totalUsers} tone="text-[#00f0ff]" />
+            <StatTile icon={Users} label="Users" value={overview.totalUsers} tone="text-z-primary" />
             <StatTile
               icon={Languages}
               label="Translations"
               value={overview.totalTranslations}
-              tone="text-[#8c5cff]"
+              tone="text-z-tertiary"
             />
             <StatTile
               icon={TrendingUp}
               label="Today"
               value={overview.translationsToday}
-              tone="text-[#00ff88]"
+              tone="text-z-green"
             />
             <StatTile
               icon={BadgeCheck}
               label="Verified"
               value={overview.verifiedUsers}
-              tone="text-[#63c0ff]"
+              tone="text-z-tertiary"
             />
           </div>
         ) : (
           <GlassCard className="mt-8 flex items-center justify-center py-10">
-            <Loader2 className="h-6 w-6 animate-spin text-[#00f0ff]" />
+            <Loader2 className="h-6 w-6 animate-spin text-z-primary" />
           </GlassCard>
         )}
 
@@ -221,21 +221,21 @@ const Admin = () => {
         {overview && overview.topUsers.length > 0 && (
           <GlassCard className="mt-6">
             <div className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-[#ffd000]" />
+              <Trophy className="h-5 w-5 text-z-gold" />
               <h2 className="text-[17px] font-semibold">Top translators</h2>
             </div>
             <div className="mt-4 space-y-2">
               {overview.topUsers.map((entry, index) => (
                 <div
                   key={entry.userId}
-                  className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3"
+                  className="flex items-center gap-3 rounded-xl border border-z-border bg-z-card px-4 py-3"
                 >
-                  <span className="w-6 text-[15px] font-semibold text-white/35">#{index + 1}</span>
+                  <span className="w-6 text-[15px] font-semibold text-z-ink/55">#{index + 1}</span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[15px] font-semibold">{entry.name ?? entry.email}</p>
-                    <p className="truncate text-xs text-white/40">{entry.email}</p>
+                    <p className="truncate text-xs text-z-ink/55">{entry.email}</p>
                   </div>
-                  <span className="text-[15px] font-semibold text-[#00f0ff]">
+                  <span className="text-[15px] font-semibold text-z-primary">
                     {entry.total.toLocaleString()}
                   </span>
                 </div>
@@ -252,21 +252,21 @@ const Admin = () => {
               {overview.recentTranslations.map((log, index) => (
                 <div
                   key={`${log.userId}-${log.createdAt}-${index}`}
-                  className="rounded-xl border border-white/10 bg-white/[0.04] p-4"
+                  className="rounded-xl border border-z-border bg-z-card p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-white/60">
+                    <p className="text-xs font-semibold text-z-ink/60">
                       {log.name ?? log.email}
                     </p>
-                    <p className="text-xs text-white/35">
+                    <p className="text-xs text-z-ink/55">
                       {log.createdAt ? new Date(log.createdAt).toLocaleString() : ''}
                     </p>
                   </div>
-                  <p className="mt-2 line-clamp-2 text-[15px] text-white/80">{log.sourceText}</p>
-                  <p className="mt-1 line-clamp-2 text-[15px] text-[#00f0ff]/85">
+                  <p className="mt-2 line-clamp-2 text-[15px] text-z-ink/80">{log.sourceText}</p>
+                  <p className="mt-1 line-clamp-2 text-[15px] text-z-primary/85">
                     {log.translatedText}
                   </p>
-                  <p className="mt-2 text-[12px] uppercase tracking-wider text-white/30">
+                  <p className="mt-2 text-[12px] uppercase tracking-wider text-z-ink/55">
                     → {log.targetLanguage} · {log.wordCount} words · {log.confidence}%
                   </p>
                 </div>

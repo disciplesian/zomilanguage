@@ -1,0 +1,89 @@
+import { Check } from 'lucide-react';
+
+import { GlassCard } from '@/components/SiteLayout';
+import { HolidayGarland, HolidayTree } from '@/components/HolidayDecorations';
+import { DECORATION_OPTIONS, THEMES, setDecorations, setTheme, useAppearance } from '@/lib/appearance';
+import { useUiLanguage } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
+
+/** Settings › Appearance: theme picker, and Christmas decorations in season. */
+export function AppearanceSettings() {
+  const { theme, decorations, inSeason } = useAppearance();
+  const { t } = useUiLanguage();
+
+  return (
+    <section aria-labelledby="appearance-heading" className="space-y-3">
+      <h2 id="appearance-heading" className="text-[17px] font-semibold">{t('Appearance')}</h2>
+
+      {inSeason && (
+        <GlassCard className="overflow-hidden p-0">
+          <div className="relative bg-[#0E2419] px-5 pb-5 pt-1 text-[#F7EFDF]">
+            <HolidayGarland className="pointer-events-none -mx-5 block h-7 w-[calc(100%+2.5rem)]" />
+            <div className="mt-2 flex items-center gap-3">
+              <HolidayTree size={36} />
+              <div>
+                <p className="text-[17px] font-semibold">{t('Merry Christmas')}</p>
+                <p className="text-[13px] text-[#F7EFDF]/70">{t('Decorations stay up until January 6.')}</p>
+              </div>
+            </div>
+          </div>
+          <div role="radiogroup" aria-label={t('Christmas decorations')} className="grid grid-cols-3 gap-1.5 p-2">
+            {DECORATION_OPTIONS.map((o) => {
+              const active = decorations === o.id;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setDecorations(o.id)}
+                  className={cn(
+                    'min-h-11 rounded-xl px-2 text-[13px] font-semibold transition-all active:scale-[0.97] motion-reduce:active:scale-100',
+                    active ? 'bg-z-primary text-z-on-primary' : 'text-z-ink/75 hover:bg-z-ink/[0.05]'
+                  )}
+                >
+                  {t(o.label)}
+                </button>
+              );
+            })}
+          </div>
+        </GlassCard>
+      )}
+
+      <GlassCard className="p-2">
+        <div role="radiogroup" aria-labelledby="appearance-heading" className="flex flex-col">
+          {THEMES.map((th) => {
+            const active = theme === th.id;
+            return (
+              <button
+                key={th.id}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => setTheme(th.id)}
+                className={cn(
+                  'flex min-h-14 items-center gap-3.5 rounded-xl px-3 text-left transition-colors active:scale-[0.99] motion-reduce:active:scale-100',
+                  active ? 'bg-z-ink/[0.05]' : 'hover:bg-z-ink/[0.03]'
+                )}
+              >
+                <span className="flex h-10 w-10 shrink-0 flex-wrap overflow-hidden rounded-xl border border-z-border" aria-hidden="true">
+                  {th.swatches.map((c) => (
+                    <span key={c} className="h-1/2 w-1/2" style={{ backgroundColor: c }} />
+                  ))}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-medium">{t(th.label)}</span>
+                  <span className="block text-[13px] text-z-ink/60">{t(th.subtitle)}</span>
+                </span>
+                {active && <Check className="h-5 w-5 text-z-hibiscus" aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      </GlassCard>
+      <p className="px-1 text-[15px] text-z-ink/65">
+        {t('Saved in this browser. Lights stay steady and snow is off when your device asks for less motion.')}
+      </p>
+    </section>
+  );
+}

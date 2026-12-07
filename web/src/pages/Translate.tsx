@@ -7,6 +7,7 @@ import {
   ClipboardPaste,
   Copy,
   Image as ImageIcon,
+  ScanText,
   Loader2,
   Megaphone,
   Share2,
@@ -58,9 +59,9 @@ type ConfidenceLevel = { label: string; color: string; hint: string };
 
 /** Maps the translator's 0–100 score to a small, plain-language level. */
 function confidenceLevel(score: number): ConfidenceLevel {
-  if (score >= 85) return { label: 'High', color: '#3dff9e', hint: 'Very likely accurate.' };
-  if (score >= 60) return { label: 'Medium', color: '#ffd000', hint: 'Probably right — double-check important text.' };
-  return { label: 'Low', color: '#ff6b6b', hint: 'Unsure — check with a fluent Zomi speaker.' };
+  if (score >= 85) return { label: 'High', color: 'rgb(var(--z-green))', hint: 'Very likely accurate.' };
+  if (score >= 60) return { label: 'Medium', color: 'rgb(var(--z-gold))', hint: 'Probably right — double-check important text.' };
+  return { label: 'Low', color: 'rgb(var(--z-danger))', hint: 'Unsure — check with a fluent Zomi speaker.' };
 }
 
 type Lang = 'zomi' | 'english';
@@ -325,20 +326,29 @@ const Translate = () => {
       <div className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 md:pt-10">
         <SiteHero />
 
-        <div className="mb-5 hidden md:block">
-          <h2 className="text-[22px] font-semibold tracking-tight">{t('Translate')}</h2>
-          <p className="mt-1 text-[15px] text-white/70">{t('Free, instant Zomi ⇄ English. No sign-in needed.')}</p>
+        <div className="mb-5 flex items-end justify-between gap-3">
+          <div className="hidden md:block">
+            <h2 className="text-[22px] font-semibold tracking-tight">{t('Translate')}</h2>
+            <p className="mt-1 text-[15px] text-z-ink/70">{t('Free, instant Zomi ⇄ English. No sign-in needed.')}</p>
+          </div>
+          <Link
+            to="/scan"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-z-border bg-z-card px-4 text-[15px] font-semibold transition-transform active:scale-[0.97] motion-reduce:active:scale-100 md:ml-auto"
+          >
+            <ScanText className="h-5 w-5 text-z-hibiscus" aria-hidden="true" />
+            {t('Scan a photo')}
+          </Link>
         </div>
 
         {showWhatsNew && (
-          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#ffd000]/30 bg-gradient-to-r from-[#ffd000]/[0.12] to-[#00f0ff]/[0.06] px-4 py-3 text-[15px]">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ffd000]/15">
-              <Megaphone className="h-4 w-4 text-[#ffd000]" aria-hidden="true" />
+          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-z-gold/30 bg-gradient-to-r from-z-gold/[0.12] to-z-primary/[0.06] px-4 py-3 text-[15px]">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-z-gold/15">
+              <Megaphone className="h-4 w-4 text-z-gold" aria-hidden="true" />
             </span>
-            <span className="flex-1 text-white/85">
-              <span className="font-semibold text-white">What&rsquo;s new: </span>
+            <span className="flex-1 text-z-ink/85">
+              <span className="font-semibold text-z-ink">What&rsquo;s new: </span>
               star dictionary words to save them to Favorites, and see how confident each translation is.{' '}
-              <Link to="/dictionary" className="font-semibold text-[#ffd000] hover:underline">
+              <Link to="/dictionary" className="font-semibold text-z-gold hover:underline">
                 Try it
               </Link>
             </span>
@@ -353,7 +363,7 @@ const Translate = () => {
                 }
                 setShowWhatsNew(false);
               }}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-z-ink/60 hover:bg-z-ink/[0.05] hover:text-z-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -361,10 +371,10 @@ const Translate = () => {
         )}
 
         {showBanner && (
-          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-[15px]">
-            <span className="flex-1 text-white/80">Get Zomi Translator on your phone.</span>
-            <a href="https://apps.apple.com/app/id6843541330" target="_blank" rel="noreferrer" className="font-semibold text-[#00f0ff] hover:underline">App Store</a>
-            <a href="https://play.google.com/store/apps/details?id=com.zomitranslator.app" target="_blank" rel="noreferrer" className="font-semibold text-[#00f0ff] hover:underline">Google Play</a>
+          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-z-border bg-z-card px-4 py-3 text-[15px]">
+            <span className="flex-1 text-z-ink/80">Get Zomi Translator on your phone.</span>
+            <a href="https://apps.apple.com/app/id6843541330" target="_blank" rel="noreferrer" className="font-semibold text-z-primary hover:underline">App Store</a>
+            <a href="https://play.google.com/store/apps/details?id=com.zomitranslator.app" target="_blank" rel="noreferrer" className="font-semibold text-z-primary hover:underline">Google Play</a>
             <button
               type="button"
               aria-label="Dismiss"
@@ -372,7 +382,7 @@ const Translate = () => {
                 localStorage.setItem(BANNER_KEY, '1');
                 setShowBanner(false);
               }}
-              className="flex h-9 w-9 items-center justify-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-z-ink/60 hover:bg-z-ink/[0.05] hover:text-z-ink"
             >
               <X className="h-4 w-4" />
             </button>
@@ -380,7 +390,7 @@ const Translate = () => {
         )}
 
         {!online && (
-          <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-[#ffd000]/35 bg-[#ffd000]/10 px-4 py-3 text-[15px] font-medium text-[#ffd000]">
+          <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-z-gold/35 bg-z-gold/10 px-4 py-3 text-[15px] font-medium text-z-gold">
             <WifiOff className="h-4 w-4" aria-hidden="true" />
             {t('Offline: dictionary words still work.')}
           </div>
@@ -388,15 +398,15 @@ const Translate = () => {
 
         {prefsLoaded && !consent && (
           <GlassCard tint="cyan" className="mb-4">
-            <p className="text-[15px] leading-relaxed text-white/85">
+            <p className="text-[15px] leading-relaxed text-z-ink/85">
               Dictionary words are translated in your browser. Sentences are sent securely to the Zomi AI translation
               service, which uses a third-party AI provider, with a secure backup AI service. Your text is not used to identify
-              you. See the <Link to="/privacy" className="text-[#00f0ff] underline">Privacy Policy</Link>.
+              you. See the <Link to="/privacy" className="text-z-primary underline">Privacy Policy</Link>.
             </p>
             <button
               type="button"
               onClick={acceptConsent}
-              className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-[15px] font-semibold text-[#0b1020] transition-transform active:scale-95"
+              className="mt-3 inline-flex min-h-11 items-center rounded-full bg-z-primary px-5 text-[15px] font-semibold text-z-on-primary transition-transform active:scale-95"
             >
               Agree &amp; continue
             </button>
@@ -406,12 +416,12 @@ const Translate = () => {
         {/* Language selector */}
         <GlassCard tint="cyan" className="mb-3 p-2">
           <div className="flex items-center gap-2">
-            <span className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[#00f0ff]/10 text-[17px] font-semibold">{sourceLabel}</span>
+            <span className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-z-primary/10 text-[17px] font-semibold">{sourceLabel}</span>
             <button
               type="button"
               onClick={swap}
               aria-label={`Swap languages. Now translating ${sourceLabel} to ${targetLabel}`}
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#00f0ff]/85 to-[#8c5cff]/85 text-white shadow-lg transition-transform active:scale-90"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-z-primary/85 to-z-tertiary/85 text-z-ink shadow-lg transition-transform active:scale-90"
             >
               <ArrowLeftRight
                 className="h-5 w-5 transition-transform duration-300 motion-reduce:transition-none"
@@ -419,7 +429,7 @@ const Translate = () => {
                 aria-hidden="true"
               />
             </button>
-            <span className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-[#00f0ff]/20 text-[17px] font-semibold text-[#00f0ff]">{targetLabel}</span>
+            <span className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-z-primary/20 text-[17px] font-semibold text-z-primary">{targetLabel}</span>
           </div>
         </GlassCard>
 
@@ -428,11 +438,11 @@ const Translate = () => {
           <GlassCard tint="purple" className="flex flex-col">
             <div className="mb-2 flex items-center">
               <span className="flex-1 text-[15px] font-semibold">{sourceLabel}</span>
-              <button type="button" onClick={() => void paste()} aria-label="Paste" className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 hover:bg-white/10">
+              <button type="button" onClick={() => void paste()} aria-label="Paste" className="flex h-11 w-11 items-center justify-center rounded-full text-z-ink/80 hover:bg-z-ink/[0.05]">
                 <ClipboardPaste className="h-5 w-5" />
               </button>
               {input && (
-                <button type="button" onClick={() => setInput('')} aria-label="Clear text" className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 hover:bg-white/10">
+                <button type="button" onClick={() => setInput('')} aria-label="Clear text" className="flex h-11 w-11 items-center justify-center rounded-full text-z-ink/80 hover:bg-z-ink/[0.05]">
                   <XCircle className="h-5 w-5" />
                 </button>
               )}
@@ -453,9 +463,9 @@ const Translate = () => {
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="done"
-              className="min-h-[8rem] w-full flex-1 resize-none bg-transparent text-[20px] leading-relaxed text-white placeholder:text-white/50 focus:outline-none md:min-h-[14rem]"
+              className="min-h-[8rem] w-full flex-1 resize-none bg-transparent text-[20px] leading-relaxed text-z-ink placeholder:text-z-ink/60 focus:outline-none md:min-h-[14rem]"
             />
-            <div className="mt-2 flex justify-between text-xs tabular-nums text-white/60">
+            <div className="mt-2 flex justify-between text-xs tabular-nums text-z-ink/60">
               <span>
                 {input.length}/{maxChars}
               </span>
@@ -470,7 +480,7 @@ const Translate = () => {
             <div className="mb-2 flex items-center gap-2">
               <span className="text-[15px] font-semibold">{targetLabel}</span>
               {isVerified && output && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#1d9bf0]/20 px-2 py-0.5 text-[12px] font-semibold text-[#7cc8ff]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-z-tertiary/20 px-2 py-0.5 text-[12px] font-semibold text-z-tertiary">
                   <BadgeCheck className="h-3 w-3" aria-hidden="true" />
                   {t('Verified')}
                 </span>
@@ -482,7 +492,7 @@ const Translate = () => {
                     title={`Translation confidence: ${confidence}%. ${level.hint}`}
                     aria-label={`Confidence ${level.label}, ${confidence} percent. ${level.hint}`}
                     className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[12px] font-semibold tabular-nums"
-                    style={{ color: level.color, borderColor: `${level.color}55`, backgroundColor: `${level.color}1a` }}
+                    style={{ color: level.color, borderColor: `color-mix(in srgb, ${level.color} 33%, transparent)`, backgroundColor: `color-mix(in srgb, ${level.color} 10%, transparent)` }}
                   >
                     <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: level.color }} aria-hidden="true" />
                     {level.label} · {confidence}%
@@ -500,18 +510,18 @@ const Translate = () => {
                       )
                     }
                     aria-label={t('Share as image')}
-                    className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 hover:bg-white/10"
+                    className="flex h-11 w-11 items-center justify-center rounded-full text-z-ink/80 hover:bg-z-ink/[0.05]"
                   >
                     <ImageIcon className="h-5 w-5" />
                   </button>
-                  <button type="button" onClick={() => void shareText()} aria-label={t('Share as text')} className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 hover:bg-white/10">
+                  <button type="button" onClick={() => void shareText()} aria-label={t('Share as text')} className="flex h-11 w-11 items-center justify-center rounded-full text-z-ink/80 hover:bg-z-ink/[0.05]">
                     <Share2 className="h-5 w-5" />
                   </button>
-                  <span aria-live="polite" className="min-w-[3.5rem] text-right text-xs font-semibold text-[#5dffb0]">
+                  <span aria-live="polite" className="min-w-[3.5rem] text-right text-xs font-semibold text-z-green">
                     {copied ? t('Copied') : ''}
                   </span>
-                  <button type="button" onClick={() => void copy()} aria-label={t('Copy')} className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 transition-transform hover:bg-white/10 active:scale-90">
-                    {copied ? <Check className="h-5 w-5 text-[#5dffb0]" /> : <Copy className="h-5 w-5" />}
+                  <button type="button" onClick={() => void copy()} aria-label={t('Copy')} className="flex h-11 w-11 items-center justify-center rounded-full text-z-ink/80 transition-transform hover:bg-z-ink/[0.05] active:scale-90">
+                    {copied ? <Check className="h-5 w-5 text-z-green" /> : <Copy className="h-5 w-5" />}
                   </button>
                 </>
               )}
@@ -519,17 +529,17 @@ const Translate = () => {
             <div className="min-h-[5rem] flex-1 md:min-h-[14rem]" aria-live="polite">
               {error ? (
                 <div className="flex flex-col items-center gap-3 py-2 text-center">
-                  {isLimit ? <Sparkles className="h-5 w-5 text-[#00f0ff]" /> : null}
-                  <p className="text-[15px] leading-relaxed text-white/85">{error}</p>
+                  {isLimit ? <Sparkles className="h-5 w-5 text-z-primary" /> : null}
+                  <p className="text-[15px] leading-relaxed text-z-ink/85">{error}</p>
                   {isLimit ? (
-                    <Link to="/settings" className="inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-[15px] font-semibold text-[#0b1020]">
+                    <Link to="/settings" className="inline-flex min-h-11 items-center rounded-full bg-z-primary px-5 text-[15px] font-semibold text-z-on-primary">
                       {t('Sign in')}
                     </Link>
                   ) : !consent ? (
                     <button
                       type="button"
                       onClick={acceptConsent}
-                      className="inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-[15px] font-semibold text-[#0b1020] transition-transform active:scale-95"
+                      className="inline-flex min-h-11 items-center rounded-full bg-z-primary px-5 text-[15px] font-semibold text-z-on-primary transition-transform active:scale-95"
                     >
                       Agree &amp; continue
                     </button>
@@ -537,26 +547,26 @@ const Translate = () => {
                     <button
                       type="button"
                       onClick={() => void runTranslation(input.trim(), source, true)}
-                      className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-5 text-[15px] font-semibold"
+                      className="inline-flex min-h-11 items-center rounded-full bg-z-ink/[0.05] px-5 text-[15px] font-semibold"
                     >
                       {t('Try again')}
                     </button>
                   )}
                 </div>
               ) : output ? (
-                <p className="whitespace-pre-wrap text-[20px] leading-relaxed text-white">{output}</p>
+                <p className="whitespace-pre-wrap text-[20px] leading-relaxed text-z-ink">{output}</p>
               ) : isTranslating ? (
-                <div className="flex items-center gap-2 text-white/75">
+                <div className="flex items-center gap-2 text-z-ink/75">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   {isConnecting ? 'Connecting…' : 'Translating…'}
                 </div>
               ) : (
-                <p className="text-[20px] text-white/50">{t('Translation appears here')}</p>
+                <p className="text-[20px] text-z-ink/60">{t('Translation appears here')}</p>
               )}
             </div>
             {alternatives.length > 0 && hasResult && (
               <div className="mt-3">
-                <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-white/60">Also</p>
+                <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-z-ink/60">Also</p>
                 <div className="flex flex-wrap gap-2">
                   {alternatives.map((alt, i) => (
                     <button
@@ -567,7 +577,7 @@ const Translate = () => {
                         setOutput(alt);
                         setAlternatives(alternatives.map((a, j) => (j === i ? previous : a)));
                       }}
-                      className="min-h-9 rounded-full border border-white/25 bg-white/10 px-3.5 text-[15px] transition-colors hover:border-[#00f0ff]/50"
+                      className="min-h-9 rounded-full border border-z-border bg-z-ink/[0.05] px-3.5 text-[15px] transition-colors hover:border-z-primary/50"
                     >
                       {alt}
                     </button>
@@ -579,7 +589,7 @@ const Translate = () => {
         </div>
 
         {freeLeft !== null && freeLeft > 0 && !user && (
-          <p className="mt-3 text-center text-[15px] text-white/65">{t('Free today')}: {freeLeft.toLocaleString()} {t('words left')}</p>
+          <p className="mt-3 text-center text-[15px] text-z-ink/65">{t('Free today')}: {freeLeft.toLocaleString()} {t('words left')}</p>
         )}
       </div>
     </SiteLayout>

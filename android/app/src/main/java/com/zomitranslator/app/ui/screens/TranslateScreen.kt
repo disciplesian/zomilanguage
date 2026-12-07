@@ -225,7 +225,7 @@ fun TranslateScreen(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .size(48.dp)
-                            .background(Brush.linearGradient(listOf(PortalColors.Cyan, PortalColors.Purple)), CircleShape)
+                            .background(PortalColors.Cyan, CircleShape)
                             .clickable {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 focusManager.clearFocus()
@@ -234,7 +234,7 @@ fun TranslateScreen(
                             }
                             .semantics { contentDescription = tr("Swap languages") },
                     ) {
-                        Icon(Icons.Filled.SwapHoriz, contentDescription = null, tint = Color.White, modifier = Modifier.rotate(rotation))
+                        Icon(Icons.Filled.SwapHoriz, contentDescription = null, tint = PortalColors.OnPrimary, modifier = Modifier.rotate(rotation))
                     }
                     LanguagePill(state.targetLabel, highlighted = true, modifier = Modifier.weight(1f))
                 }
@@ -492,17 +492,36 @@ private fun LanguagePill(label: String, highlighted: Boolean, modifier: Modifier
 }
 
 @Composable
-internal fun PillButton(label: String, filled: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun PillButton(
+    label: String,
+    filled: Boolean,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    immersive: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val fill = when {
+        immersive && filled -> PortalColors.ImmersiveAccent
+        immersive -> Color.White.copy(alpha = 0.12f)
+        filled -> PortalColors.Cyan
+        else -> PortalColors.Wash
+    }
+    val ink = when {
+        immersive && filled -> PortalColors.ImmersiveOnAccent
+        immersive -> Color.White
+        filled -> PortalColors.OnPrimary
+        else -> PortalColors.TextPrimary
+    }
     TextButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
             .heightIn(min = 44.dp)
-            .background(if (filled) PortalColors.Cyan else Color.White.copy(alpha = 0.1f), RoundedCornerShape(50)),
+            .background(fill, RoundedCornerShape(50)),
     ) {
         Text(
             tr(label),
-            color = if (filled) PortalColors.Canvas else PortalColors.TextPrimary,
+            color = ink,
             fontWeight = FontWeight.SemiBold,
             fontSize = 16.sp,
             modifier = Modifier.padding(horizontal = 10.dp),

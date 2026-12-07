@@ -58,12 +58,12 @@ const ReviewQueue = ({ token, canApprove }: { token: TokenGetter; canApprove: bo
     <GlassCard className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Inbox className="h-5 w-5 text-[#7dffbe]" />
+          <Inbox className="h-5 w-5 text-z-green" />
           <h2 className="text-[17px] font-semibold">Review queue</h2>
         </div>
         <Count n={rows.length} label="waiting" />
       </div>
-      <p className="mt-2 text-xs text-white/45">
+      <p className="mt-2 text-xs text-z-ink/60">
         Words people suggested in the apps. An approved word becomes a verified Zomi → English answer that wins over
         the AI.
         {canApprove ? '' : ' Only editors can approve; you can reject spam.'}
@@ -82,14 +82,14 @@ const ReviewQueue = ({ token, canApprove }: { token: TokenGetter; canApprove: bo
             const rejecting = mode?.id === row.id && mode.kind === 'reject';
             const busy = busyId === row.id;
             return (
-              <div key={row.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+              <div key={row.id} className="rounded-xl border border-z-border bg-z-card p-4">
                 {editing ? (
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <label className="text-xs text-white/55">
+                    <label className="text-xs text-z-ink/65">
                       Zomi
                       <input value={zomi} onChange={(e) => setZomi(e.target.value)} className={`${inputClass} mt-1`} />
                     </label>
-                    <label className="text-xs text-white/55">
+                    <label className="text-xs text-z-ink/65">
                       English
                       <input
                         value={english}
@@ -100,13 +100,13 @@ const ReviewQueue = ({ token, canApprove }: { token: TokenGetter; canApprove: bo
                   </div>
                 ) : (
                   <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <p className="text-base font-semibold text-white">{row.zomi}</p>
-                    <p className="text-base text-[#7df6ff]">{row.english}</p>
-                    {row.partOfSpeech ? <span className="text-xs text-white/45">{row.partOfSpeech}</span> : null}
+                    <p className="text-base font-semibold text-z-ink">{row.zomi}</p>
+                    <p className="text-base text-z-primary">{row.english}</p>
+                    {row.partOfSpeech ? <span className="text-xs text-z-ink/60">{row.partOfSpeech}</span> : null}
                   </div>
                 )}
-                {row.example ? <p className="mt-2 text-[15px] italic text-white/65">“{row.example}”</p> : null}
-                <p className="mt-2 text-xs text-white/40">
+                {row.example ? <p className="mt-2 text-[15px] italic text-z-ink/65">“{row.example}”</p> : null}
+                <p className="mt-2 text-xs text-z-ink/55">
                   {row.by} · {formatWhen(row.createdAt)}
                 </p>
 

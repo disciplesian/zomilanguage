@@ -415,7 +415,7 @@ private fun QuickAction(icon: androidx.compose.ui.graphics.vector.ImageVector, l
         onClick = onClick,
         modifier = Modifier
             .heightIn(min = 44.dp)
-            .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(50)),
+            .background(PortalColors.Wash, RoundedCornerShape(50)),
     ) {
         Icon(icon, contentDescription = null, tint = PortalColors.TextPrimary, modifier = Modifier.size(18.dp))
         Spacer(Modifier.size(6.dp))

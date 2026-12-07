@@ -1,6 +1,29 @@
 package com.zomitranslator.app.ui.navigation
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.zomitranslator.app.R
+import com.zomitranslator.app.ui.components.HolidayGarland
+import com.zomitranslator.app.ui.components.HolidayTree
+import com.zomitranslator.app.ui.components.SnowfallOverlay
+import com.zomitranslator.app.ui.theme.ThemeStore
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -42,6 +65,7 @@ import com.zomitranslator.app.data.tr
 import com.zomitranslator.app.ui.components.PortalBackground
 import com.zomitranslator.app.ui.screens.AboutScreen
 import com.zomitranslator.app.ui.screens.AdminScreen
+import com.zomitranslator.app.ui.screens.AppearanceScreen
 import com.zomitranslator.app.ui.screens.CameraTranslateScreen
 import com.zomitranslator.app.ui.screens.ConversationScreen
 import com.zomitranslator.app.ui.screens.DocumentDetailScreen
@@ -102,7 +126,7 @@ fun AppNavigation(initialRoute: String? = null) {
     }
 
     val tabRoute = when (currentRoute) {
-        "about", "privacy", "terms", "help", "admin" -> "settings"
+        "about", "privacy", "terms", "help", "admin", "contact", "appearance" -> "settings"
         else -> if (currentRoute?.startsWith("learn") == true) LearnRoutes.HOME else currentRoute
     }
 
@@ -170,6 +194,19 @@ fun AppNavigation(initialRoute: String? = null) {
                         )
                     }
                     composable("contact") { ContactScreen(onBack = { navController.popBackStack() }) }
+                    composable("appearance") { AppearanceScreen(onBack = { navController.popBackStack() }) }
+                }
+            }
+
+            val decorations = ThemeStore.decorations
+            val shell: @Composable (Modifier) -> Unit = { m ->
+                Column(m) {
+                    AppTopBar(
+                        showTree = decorations.showsTreeAndSnow,
+                        onLogo = { navController.openTab("translate") },
+                    )
+                    if (decorations.showsLights) HolidayGarland()
+                    host(Modifier.weight(1f))
                 }
             }
 
@@ -186,7 +223,7 @@ fun AppNavigation(initialRoute: String? = null) {
                                     icon = { Icon(destination.icon, contentDescription = null) },
                                     label = { Text(tr(destination.label)) },
                                     colors = NavigationRailItemDefaults.colors(
-                                        selectedIconColor = PortalColors.Canvas,
+                                        selectedIconColor = PortalColors.OnPrimary,
                                         selectedTextColor = PortalColors.Cyan,
                                         indicatorColor = PortalColors.Cyan,
                                         unselectedIconColor = PortalColors.TextMuted,
@@ -195,7 +232,7 @@ fun AppNavigation(initialRoute: String? = null) {
                                 )
                             }
                         }
-                        host(Modifier.weight(1f))
+                        shell(Modifier.weight(1f))
                     }
                 }
             } else {
@@ -210,7 +247,7 @@ fun AppNavigation(initialRoute: String? = null) {
                                     icon = { Icon(destination.icon, contentDescription = null) },
                                     label = { Text(tr(destination.label)) },
                                     colors = NavigationBarItemDefaults.colors(
-                                        selectedIconColor = PortalColors.Canvas,
+                                        selectedIconColor = PortalColors.OnPrimary,
                                         selectedTextColor = PortalColors.Cyan,
                                         indicatorColor = PortalColors.Cyan,
                                         unselectedIconColor = PortalColors.TextMuted,
@@ -221,8 +258,52 @@ fun AppNavigation(initialRoute: String? = null) {
                         }
                     },
                 ) { padding ->
-                    host(Modifier.padding(padding))
+                    shell(Modifier.padding(padding))
                 }
+            }
+
+            if (!immersive && decorations.showsTreeAndSnow) SnowfallOverlay()
+        }
+    }
+}
+
+/** Slim bar with the hornbill mark and the app name; tapping it returns to Translate. */
+@Composable
+private fun AppTopBar(showTree: Boolean, onLogo: () -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .heightIn(min = 44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button) {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onLogo()
+                }
+                .semantics { contentDescription = tr("Zomi Translator, go to Translate") }
+                .padding(horizontal = 4.dp, vertical = 4.dp),
+        ) {
+            Image(
+                painter = painterResource(R.drawable.zomi_mark),
+                contentDescription = null,
+                modifier = Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                "Zomi Translator",
+                color = PortalColors.TextPrimary,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (showTree) {
+                Spacer(Modifier.width(6.dp))
+                HolidayTree(size = 20.dp)
             }
         }
     }

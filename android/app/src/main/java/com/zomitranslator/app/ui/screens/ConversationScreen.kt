@@ -270,7 +270,7 @@ private fun ConversationContent(onClose: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0D1020)),
+            .background(PortalColors.ImmersiveCanvas),
     ) {
         Column(Modifier.fillMaxSize().systemBarsPadding()) {
             HalfPane(
@@ -290,7 +290,7 @@ private fun ConversationContent(onClose: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFF0D1020))
+                    .background(PortalColors.ImmersiveCanvas)
                     .padding(vertical = 10.dp),
             ) {
                 RoundAction(Icons.Filled.Close, tr("Close"), filled = false) {
@@ -329,11 +329,11 @@ private fun ConversationContent(onClose: () -> Unit) {
         ) {
             Text(
                 tr("Saved to history"),
-                color = Color(0xFF0B1020),
+                color = PortalColors.ImmersiveOnAccent,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier
-                    .background(PortalColors.Green, CircleShape)
+                    .background(PortalColors.ImmersiveGreen, CircleShape)
                     .padding(horizontal = 18.dp, vertical = 10.dp),
             )
         }
@@ -356,7 +356,7 @@ private fun HalfPane(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(Brush.verticalGradient(listOf(Color(0xFF1A1F38), Color(0xFF232A47)))),
+            .background(Brush.verticalGradient(listOf(Color(0xFF1A1E2B), Color(0xFF232838)))),
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -365,7 +365,7 @@ private fun HalfPane(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     if (isZomi) "ZOMI" else "ENGLISH",
-                    color = if (isZomi) PortalColors.Cyan else Color(0xFF70FFB8),
+                    color = if (isZomi) PortalColors.ImmersiveAccent else PortalColors.ImmersiveGreen,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.5.sp,
@@ -374,11 +374,11 @@ private fun HalfPane(
                     Spacer(Modifier.size(8.dp))
                     Text(
                         "Beta",
-                        color = Color(0xFF0B1020),
+                        color = PortalColors.ImmersiveOnAccent,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
-                            .background(PortalColors.Yellow, CircleShape)
+                            .background(PortalColors.ImmersiveYellow, CircleShape)
                             .padding(horizontal = 7.dp, vertical = 2.dp),
                     )
                 }
@@ -411,8 +411,8 @@ private fun ColumnScope.PaneText(state: SideState, live: String, listening: Bool
             lineHeight = 24.sp,
             textAlign = TextAlign.Center,
         )
-        state.busy -> CircularProgressIndicator(color = PortalColors.Cyan, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
-        error != null -> Text(error, color = PortalColors.Yellow, fontSize = 15.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
+        state.busy -> CircularProgressIndicator(color = PortalColors.ImmersiveAccent, strokeWidth = 3.dp, modifier = Modifier.size(28.dp))
+        error != null -> Text(error, color = PortalColors.ImmersiveYellow, fontSize = 15.sp, fontWeight = FontWeight.Medium, textAlign = TextAlign.Center)
         state.incoming.isNotEmpty() -> {
             Text(
                 state.incoming,
@@ -465,24 +465,24 @@ private fun MicButton(listening: Boolean, busy: Boolean, level: Float, reduceMot
             Box(
                 Modifier
                     .size(72.dp + (26 * ring).dp)
-                    .border(2.dp, PortalColors.Red.copy(alpha = 0.5f), CircleShape),
+                    .border(2.dp, PortalColors.ImmersiveRed.copy(alpha = 0.5f), CircleShape),
             )
         }
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .size(72.dp)
-                .background(if (listening) PortalColors.Red else PortalColors.Cyan, CircleShape)
+                .background(if (listening) PortalColors.ImmersiveRed else PortalColors.ImmersiveAccent, CircleShape)
                 .clickable(enabled = !busy, onClick = onClick)
                 .semantics { contentDescription = if (listening) tr("Stop") else tr("Speak") },
         ) {
             if (busy) {
-                CircularProgressIndicator(color = Color(0xFF0B1020), strokeWidth = 3.dp, modifier = Modifier.size(26.dp))
+                CircularProgressIndicator(color = PortalColors.ImmersiveOnAccent, strokeWidth = 3.dp, modifier = Modifier.size(26.dp))
             } else {
                 Icon(
                     if (listening) Icons.Filled.Stop else Icons.Filled.Mic,
                     contentDescription = null,
-                    tint = Color(0xFF0B1020),
+                    tint = PortalColors.ImmersiveOnAccent,
                     modifier = Modifier.size(30.dp),
                 )
             }
@@ -501,10 +501,10 @@ private fun RoundAction(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .size(48.dp)
-            .background(if (filled) PortalColors.Cyan else Color.White.copy(alpha = 0.15f), CircleShape)
+            .background(if (filled) PortalColors.ImmersiveAccent else Color.White.copy(alpha = 0.15f), CircleShape)
             .clickable(onClick = onClick)
             .semantics { contentDescription = label },
     ) {
-        Icon(icon, contentDescription = null, tint = if (filled) Color(0xFF0B1020) else Color.White, modifier = Modifier.size(22.dp))
+        Icon(icon, contentDescription = null, tint = if (filled) PortalColors.ImmersiveOnAccent else Color.White, modifier = Modifier.size(22.dp))
     }
 }

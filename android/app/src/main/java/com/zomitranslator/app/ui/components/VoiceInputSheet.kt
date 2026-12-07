@@ -151,7 +151,7 @@ fun VoiceInputSheet(
                         Spacer(Modifier.size(6.dp))
                         Text(
                             "Beta",
-                            color = Color(0xFF0B1020),
+                            color = PortalColors.OnPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
@@ -192,7 +192,7 @@ fun VoiceInputSheet(
                             Spacer(Modifier.height(12.dp))
                             Text(
                                 tr("Open Settings"),
-                                color = Color(0xFF0B1020),
+                                color = PortalColors.OnPrimary,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier
@@ -244,7 +244,7 @@ fun VoiceInputSheet(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(72.dp)
-                        .background(Brush.linearGradient(listOf(PortalColors.Cyan, PortalColors.Purple)), CircleShape)
+                        .background(PortalColors.Cyan, CircleShape)
                         .clickable(enabled = !busy) {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             if (listening) recorder.stop() else begin()
@@ -254,7 +254,7 @@ fun VoiceInputSheet(
                     Icon(
                         if (listening) Icons.Filled.Stop else Icons.Filled.Mic,
                         contentDescription = null,
-                        tint = Color(0xFF0B1020),
+                        tint = PortalColors.OnPrimary,
                         modifier = Modifier.size(30.dp),
                     )
                 }

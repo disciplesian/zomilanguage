@@ -168,7 +168,7 @@ fun ProgressTrack(fraction: Float, color: Color, modifier: Modifier = Modifier) 
         modifier = modifier
             .fillMaxWidth()
             .height(8.dp)
-            .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(50)),
+            .background(PortalColors.Wash, RoundedCornerShape(50)),
     ) {
         Box(
             modifier = Modifier

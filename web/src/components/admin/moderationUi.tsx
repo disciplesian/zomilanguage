@@ -4,7 +4,7 @@ import { Loader2 } from 'lucide-react';
 export type TokenGetter = () => Promise<string>;
 
 export const inputClass =
-  'w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-[#00f0ff]/60';
+  'w-full rounded-lg border border-z-border bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-z-primary/60';
 
 export const errorText = (e: unknown, fallback: string): string => (e instanceof Error && e.message ? e.message : fallback);
 
@@ -21,10 +21,10 @@ export const langName = (code: string): string =>
 type Tone = 'primary' | 'quiet' | 'danger' | 'success';
 
 const TONES: Record<Tone, string> = {
-  primary: 'bg-[#00f0ff] text-[#10131f] hover:bg-[#5cf6ff]',
-  success: 'bg-[#00e08a] text-[#10131f] hover:bg-[#3ff0a8]',
-  quiet: 'border border-white/15 text-white/75 hover:bg-white/[0.06] hover:text-white',
-  danger: 'border border-[#ff5e5e]/40 text-[#ffb3b3] hover:bg-[#ff5e5e]/10',
+  primary: 'bg-z-primary text-z-on-primary hover:bg-z-primary',
+  success: 'bg-z-green text-z-on-color hover:bg-z-green',
+  quiet: 'border border-z-border text-z-ink/75 hover:bg-z-ink/[0.04] hover:text-z-ink',
+  danger: 'border border-z-danger/40 text-z-danger hover:bg-z-danger/10',
 };
 
 export function Btn({
@@ -62,7 +62,7 @@ export function Count({ n, label }: { n: number; label: string }) {
   return (
     <span
       className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-        n > 0 ? 'border border-[#ffd000]/40 bg-[#ffd000]/15 text-[#ffe066]' : 'border border-white/10 text-white/45'
+        n > 0 ? 'border border-z-gold/40 bg-z-gold/15 text-z-gold' : 'border border-z-border text-z-ink/60'
       }`}
     >
       {n.toLocaleString()} {label}
@@ -73,7 +73,7 @@ export function Count({ n, label }: { n: number; label: string }) {
 export function Loading() {
   return (
     <div className="flex justify-center py-8">
-      <Loader2 className="h-6 w-6 animate-spin text-[#00f0ff]" />
+      <Loader2 className="h-6 w-6 animate-spin text-z-primary" />
     </div>
   );
 }
@@ -81,12 +81,12 @@ export function Loading() {
 export function ErrorBox({ message }: { message: string | null | undefined }) {
   if (!message) return null;
   return (
-    <p role="alert" className="mt-3 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-3 text-[15px] text-[#ffb3b3]">
+    <p role="alert" className="mt-3 rounded-xl border border-z-danger/30 bg-z-danger/10 p-3 text-[15px] text-z-danger">
       {message}
     </p>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <p className="mt-4 text-[15px] text-white/45">{children}</p>;
+  return <p className="mt-4 text-[15px] text-z-ink/60">{children}</p>;
 }

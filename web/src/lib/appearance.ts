@@ -1,0 +1,114 @@
+import { useSyncExternalStore } from 'react';
+
+/** Themes, the same set as the iPhone and Android apps. Colours are in src/theme.css. */
+export type ThemeId = 'ivory' | 'midnight' | 'indigo' | 'highland' | 'christmas' | 'system';
+export type Decorations = 'full' | 'lights' | 'off';
+
+export const THEMES: { id: ThemeId; label: string; subtitle: string; swatches: string[] }[] = [
+  { id: 'ivory', label: 'Ivory and hibiscus', subtitle: 'Light, warm ivory with ink and red', swatches: ['#F6F1E8', '#1D2848', '#C7303E', '#D99A2B'] },
+  { id: 'midnight', label: 'Midnight hornbill', subtitle: 'Dark night with gold and red', swatches: ['#12151F', '#1C2030', '#E0A73A', '#E2525E'] },
+  { id: 'indigo', label: 'Royal indigo', subtitle: 'Rich indigo with gold', swatches: ['#1B1F4A', '#2C3268', '#E8B04A', '#EF5B66'] },
+  { id: 'highland', label: 'Highland green', subtitle: 'Forest green with cream', swatches: ['#15281F', '#243E31', '#F1EAD8', '#D9534F'] },
+  { id: 'christmas', label: 'Christmas evergreen', subtitle: 'Pine green, berry red and star gold', swatches: ['#0E2419', '#183A29', '#D23B45', '#E6B34A'] },
+  { id: 'system', label: 'Match system', subtitle: 'Ivory by day, Midnight by night', swatches: ['#F6F1E8', '#12151F', '#C7303E', '#E0A73A'] },
+];
+
+export const DECORATION_OPTIONS: { id: Decorations; label: string }[] = [
+  { id: 'full', label: 'Lights, tree and snow' },
+  { id: 'lights', label: 'Lights only' },
+  { id: 'off', label: 'Off' },
+];
+
+const THEME_KEY = 'zomi.theme';
+const DECOR_KEY = 'zomi.decorations';
+const THEME_IDS = THEMES.map((t) => t.id);
+
+/** December 1 to January 6. */
+export function isChristmasSeason(now: Date = new Date()): boolean {
+  const m = now.getMonth();
+  return m === 11 || (m === 0 && now.getDate() <= 6);
+}
+
+export interface Appearance {
+  theme: ThemeId;
+  decorations: Decorations;
+  inSeason: boolean;
+}
+
+const SERVER: Appearance = { theme: 'ivory', decorations: 'off', inSeason: false };
+let cached: Appearance | null = null;
+const listeners = new Set<() => void>();
+
+function read(): Appearance {
+  const inSeason = isChristmasSeason();
+  let storedTheme: string | null = null;
+  let storedDecor: string | null = null;
+  try {
+    storedTheme = localStorage.getItem(THEME_KEY);
+    storedDecor = localStorage.getItem(DECOR_KEY);
+  } catch {
+    // Private mode: use the defaults.
+  }
+  const theme = (THEME_IDS as string[]).includes(storedTheme ?? '')
+    ? (storedTheme as ThemeId)
+    : inSeason
+      ? 'christmas'
+      : 'ivory';
+  const decorations: Decorations = !inSeason
+    ? 'off'
+    : storedDecor === 'lights' || storedDecor === 'off' || storedDecor === 'full'
+      ? storedDecor
+      : 'full';
+  return { theme, decorations, inSeason };
+}
+
+function snapshot(): Appearance {
+  if (!cached) cached = read();
+  return cached;
+}
+
+function emit(): void {
+  cached = read();
+  document.documentElement.dataset.theme = cached.theme;
+  listeners.forEach((l) => l());
+}
+
+export function setTheme(theme: ThemeId): void {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // ignore
+  }
+  emit();
+}
+
+export function setDecorations(decorations: Decorations): void {
+  try {
+    localStorage.setItem(DECOR_KEY, decorations);
+  } catch {
+    // ignore
+  }
+  emit();
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === THEME_KEY || e.key === DECOR_KEY) emit();
+  };
+  window.addEventListener('storage', onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function useAppearance(): Appearance {
+  return useSyncExternalStore(subscribe, snapshot, () => SERVER);
+}
+
+/**
+ * Runs in <head> before the page paints so the chosen theme shows with no flash.
+ * Mirrors read() above; keep the two in step.
+ */
+export const THEME_BOOT_SCRIPT = `(function(){try{var d=new Date(),m=d.getMonth(),s=m===11||(m===0&&d.getDate()<=6);var t=localStorage.getItem('${THEME_KEY}');var ok=${JSON.stringify(THEME_IDS)};document.documentElement.dataset.theme=ok.indexOf(t)>=0?t:(s?'christmas':'ivory');}catch(e){}})();`;

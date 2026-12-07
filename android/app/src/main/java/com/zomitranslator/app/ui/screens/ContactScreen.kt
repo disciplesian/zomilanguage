@@ -295,11 +295,11 @@ private fun PrimaryButton(label: String, enabled: Boolean, busy: Boolean, onClic
             .padding(horizontal = 16.dp),
     ) {
         if (busy) {
-            CircularProgressIndicator(color = PortalColors.Canvas, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
+            CircularProgressIndicator(color = PortalColors.OnPrimary, strokeWidth = 2.dp, modifier = Modifier.size(20.dp))
         } else {
-            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, tint = PortalColors.Canvas, modifier = Modifier.size(18.dp))
+            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, tint = PortalColors.OnPrimary, modifier = Modifier.size(18.dp))
         }
         Spacer(Modifier.size(10.dp))
-        Text(label, color = if (enabled) PortalColors.Canvas else Color.White.copy(alpha = 0.7f), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, color = if (enabled) PortalColors.Canvas else PortalColors.TextMuted, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
     }
 }

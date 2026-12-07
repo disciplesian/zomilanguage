@@ -176,9 +176,9 @@ fun HelpScreen(onBack: () -> Unit, onContact: () -> Unit = {}) {
                 .clickable(onClick = onContact)
                 .padding(horizontal = 16.dp),
         ) {
-            Icon(Icons.Filled.Email, contentDescription = null, tint = PortalColors.Canvas)
+            Icon(Icons.Filled.Email, contentDescription = null, tint = PortalColors.OnPrimary)
             Spacer(Modifier.size(10.dp))
-            Text("Contact us", color = PortalColors.Canvas, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("Contact us", color = PortalColors.OnPrimary, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(6.dp))
         Text(

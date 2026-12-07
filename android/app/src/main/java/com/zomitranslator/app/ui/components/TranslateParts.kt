@@ -44,9 +44,9 @@ import com.zomitranslator.app.ui.theme.PortalColors
 
 /** Badge colours shared with iPhone, the Watch and the website. */
 object SourceColors {
-    val Verified = Color(0xFF4DE8C2)
-    val Ai = Color(0xFFFFC657)
-    val Offline = Color(0xFFB7BED6)
+    val Verified get() = PortalColors.Green
+    val Ai get() = PortalColors.Yellow
+    val Offline get() = PortalColors.TextMuted
 }
 
 /** "Verified", "AI" or "Offline" next to every result. */
@@ -107,7 +107,7 @@ fun TranslateButton(
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = PortalColors.Cyan,
-            contentColor = PortalColors.Canvas,
+            contentColor = PortalColors.OnPrimary,
             disabledContainerColor = PortalColors.Cyan.copy(alpha = 0.18f),
             disabledContentColor = PortalColors.TextMuted,
         ),

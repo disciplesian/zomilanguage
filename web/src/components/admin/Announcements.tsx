@@ -101,7 +101,7 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
     <GlassCard className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Megaphone className="h-5 w-5 text-[#ffd000]" />
+          <Megaphone className="h-5 w-5 text-z-gold" />
           <h2 className="text-[17px] font-semibold">Announcements</h2>
         </div>
         {canEdit && !draft ? (
@@ -110,20 +110,20 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
           </Btn>
         ) : null}
       </div>
-      <p className="mt-2 text-xs text-white/45">
+      <p className="mt-2 text-xs text-z-ink/60">
         Shown as a banner at the top of the apps and the website. People can close it.
         {canEdit ? '' : ' Only admins can create or change announcements.'}
       </p>
 
       {draft ? (
         <form
-          className="mt-4 rounded-xl border border-[#ffd000]/25 bg-black/20 p-4"
+          className="mt-4 rounded-xl border border-z-gold/25 bg-black/20 p-4"
           onSubmit={(e) => {
             e.preventDefault();
             save.mutate(draft);
           }}
         >
-          <label className="block text-xs text-white/55">
+          <label className="block text-xs text-z-ink/65">
             Title
             <input
               autoFocus
@@ -133,7 +133,7 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
               className={`${inputClass} mt-1`}
             />
           </label>
-          <label className="mt-3 block text-xs text-white/55">
+          <label className="mt-3 block text-xs text-z-ink/65">
             Message
             <textarea
               rows={3}
@@ -144,7 +144,7 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
             />
           </label>
           <fieldset className="mt-3">
-            <legend className="text-xs text-white/55">Who sees it</legend>
+            <legend className="text-xs text-z-ink/65">Who sees it</legend>
             <div className="mt-1 flex flex-wrap gap-2">
               {PLATFORMS.map((p) => (
                 <button
@@ -154,8 +154,8 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
                   onClick={() => setDraft({ ...draft, platform: p.id })}
                   className={`rounded-full border px-3 py-1 text-xs font-medium ${
                     draft.platform === p.id
-                      ? 'border-[#ffd000] bg-[#ffd000] text-[#10131f]'
-                      : 'border-white/15 text-white/65 hover:text-white'
+                      ? 'border-z-gold bg-z-gold text-z-on-gold'
+                      : 'border-z-border text-z-ink/65 hover:text-z-ink'
                   }`}
                 >
                   {p.label}
@@ -165,7 +165,7 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
           </fieldset>
           <AnnouncementPreview title={draft.title} body={draft.body} platform={draft.platform} />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="text-xs text-white/55">
+            <label className="text-xs text-z-ink/65">
               Starts (empty = now)
               <input
                 type="date"
@@ -174,7 +174,7 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
                 className={`${inputClass} mt-1 [color-scheme:dark]`}
               />
             </label>
-            <label className="text-xs text-white/55">
+            <label className="text-xs text-z-ink/65">
               Ends (empty = no end)
               <input
                 type="date"
@@ -206,22 +206,22 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
           {rows.map((a) => {
             const s = status(a);
             return (
-              <div key={a.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+              <div key={a.id} className="rounded-xl border border-z-border bg-z-card p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span
                     className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                      s.live ? 'bg-[#00e08a]/15 text-[#7dffbe]' : 'bg-white/10 text-white/55'
+                      s.live ? 'bg-z-green/15 text-z-green' : 'bg-z-ink/[0.05] text-z-ink/65'
                     }`}
                   >
                     {s.label}
                   </span>
-                  <span className="text-xs text-white/45">
+                  <span className="text-xs text-z-ink/60">
                     {PLATFORMS.find((p) => p.id === a.platform)?.label ?? a.platform}
                     {a.endsAt ? ` · until ${formatWhen(a.endsAt)}` : ''}
                   </span>
                 </div>
                 <p className="mt-2 text-[15px] font-semibold">{a.title}</p>
-                <p className="mt-1 whitespace-pre-wrap text-[15px] text-white/75">{a.body}</p>
+                <p className="mt-1 whitespace-pre-wrap text-[15px] text-z-ink/75">{a.body}</p>
                 {canEdit ? (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Btn

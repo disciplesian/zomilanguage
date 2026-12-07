@@ -264,7 +264,7 @@ fun DocumentDetailScreen(
                                 LinearProgressIndicator(
                                     progress = { document.sectionsDone.toFloat() / maxOf(document.sectionCount, 1).toFloat() },
                                     color = SourceColors.Verified,
-                                    trackColor = Color.White.copy(alpha = 0.1f),
+                                    trackColor = PortalColors.Wash,
                                     modifier = Modifier.weight(1f).height(4.dp),
                                 )
                                 Spacer(Modifier.size(10.dp))

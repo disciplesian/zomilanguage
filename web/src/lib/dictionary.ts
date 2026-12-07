@@ -275,18 +275,18 @@ export function cacheDictionary(): void {
 
 /** Chip color per category, tuned for the dark portal theme. */
 export const CATEGORY_COLORS: Record<DictionaryCategory, string> = {
-  noun: '#63C0FF',
-  verb: '#00F0FF',
-  adjective: '#B98CFF',
-  adverb: '#FFB84D',
-  preposition: '#FF8FA3',
-  pronoun: '#7EE8A2',
-  conjunction: '#FFD166',
-  interjection: '#FF7B72',
-  prefix: '#9CD1FF',
-  particle: '#C9B8FF',
-  article: '#A0D2DB',
-  other: '#9BA3AF',
+  noun: 'rgb(var(--z-tertiary))',
+  verb: 'rgb(var(--z-hibiscus))',
+  adjective: 'rgb(var(--z-green))',
+  adverb: 'rgb(var(--z-gold))',
+  preposition: 'rgb(var(--z-hibiscus))',
+  pronoun: 'rgb(var(--z-green))',
+  conjunction: 'rgb(var(--z-gold))',
+  interjection: 'rgb(var(--z-danger))',
+  prefix: 'rgb(var(--z-tertiary))',
+  particle: 'rgb(var(--z-tertiary))',
+  article: 'rgb(var(--z-tertiary))',
+  other: 'rgb(var(--z-ink) / 0.6)',
 };
 
 /** Label for the POS chip (falls back to the category name). */
@@ -435,17 +435,17 @@ export function entriesForLetter(letter: string): DictionaryEntry[] {
 
 /** Short plain-language description of each grammatical category. */
 export const CATEGORY_DESCRIPTIONS: Record<DictionaryCategory, string> = {
-  noun: 'Names a person, place, thing, or idea.',
-  verb: 'Describes an action or a state of being.',
-  adjective: 'Describes or modifies a noun.',
-  adverb: 'Modifies a verb, adjective, or another adverb.',
-  preposition: 'Shows the relationship between a noun and another word.',
-  pronoun: 'Stands in place of a noun.',
-  conjunction: 'Joins words, phrases, or clauses together.',
-  interjection: 'Expresses a sudden emotion or reaction.',
-  prefix: 'Attaches to the start of a word to change its meaning.',
-  particle: 'A small function word that carries grammatical meaning.',
-  article: 'Introduces a noun (a, an, the).',
+  noun: 'rgb(var(--z-tertiary))',
+  verb: 'rgb(var(--z-hibiscus))',
+  adjective: 'rgb(var(--z-green))',
+  adverb: 'rgb(var(--z-gold))',
+  preposition: 'rgb(var(--z-hibiscus))',
+  pronoun: 'rgb(var(--z-green))',
+  conjunction: 'rgb(var(--z-gold))',
+  interjection: 'rgb(var(--z-danger))',
+  prefix: 'rgb(var(--z-tertiary))',
+  particle: 'rgb(var(--z-tertiary))',
+  article: 'rgb(var(--z-tertiary))',
   other: 'A word that does not fit the standard grammatical categories.',
 };
 

@@ -31,19 +31,19 @@ export function AnnouncementCard({
   return (
     <div
       role="status"
-      className={`flex items-start gap-3 rounded-2xl border border-[#ffd000]/30 bg-[#ffd000]/10 px-4 py-3 ${className}`}
+      className={`flex items-start gap-3 rounded-2xl border border-z-gold/30 bg-z-gold/10 px-4 py-3 ${className}`}
     >
-      <img src="/icon.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg ring-1 ring-white/20" />
+      <img src="/icon.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg ring-1 ring-z-border" />
       <div className="min-w-0 flex-1">
-        <p className="text-[15px] font-semibold text-white">{title}</p>
-        <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] text-white/75">{body}</p>
+        <p className="text-[15px] font-semibold text-z-ink">{title}</p>
+        <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] text-z-ink/75">{body}</p>
       </div>
       <button
         type="button"
         onClick={onClose}
         disabled={!onClose}
         aria-label="Close announcement"
-        className="-m-1 rounded-lg p-2 text-white/55 hover:bg-white/10 hover:text-white disabled:pointer-events-none"
+        className="-m-1 rounded-lg p-2 text-z-ink/65 hover:bg-z-ink/[0.05] hover:text-z-ink disabled:pointer-events-none"
       >
         <X className="h-4 w-4" />
       </button>

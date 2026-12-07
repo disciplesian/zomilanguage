@@ -274,9 +274,9 @@ export default function Dictionary() {
 
   const copyIcon = (text: string) =>
     copied === text ? (
-      <Check className="h-4 w-4 text-[#00ff88]" />
+      <Check className="h-4 w-4 text-z-green" />
     ) : (
-      <Copy className="h-4 w-4 text-white/40" />
+      <Copy className="h-4 w-4 text-z-ink/55" />
     );
 
   // Related terms for the open entry (local, offline-safe).
@@ -329,16 +329,16 @@ export default function Dictionary() {
     <SiteLayout>
       <div className="mx-auto w-full max-w-3xl px-4 pt-5 sm:px-6 md:pt-10">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#00f0ff]/10 border border-[#00f0ff]/30 shadow-[0_0_24px_rgba(0,240,255,0.15)]">
-            <BookOpen className="h-5 w-5 text-[#00f0ff]" />
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-z-primary/10 border border-z-primary/30">
+            <BookOpen className="h-5 w-5 text-z-primary" />
           </span>
           <div>
-            <h1 className="text-[22px] font-semibold tracking-tight text-white">{t('Zomi Dictionary')}</h1>
-            <p className="text-[15px] text-white/75">
+            <h1 className="text-[22px] font-semibold tracking-tight text-z-ink">{t('Zomi Dictionary')}</h1>
+            <p className="text-[15px] text-z-ink/75">
               {activeDictionaryCount().toLocaleString()} verified entries · English ⇄ Zomi
             </p>
           </div>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#ffb84d]/35 bg-[#ffb84d]/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-[#ffb84d]">
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-z-gold/35 bg-z-gold/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-z-gold">
             <WifiOff className="h-3 w-3" /> {t('Offline ready')}
           </span>
           <button
@@ -346,7 +346,7 @@ export default function Dictionary() {
             disabled={refreshing}
             onClick={() => void refreshDictionary()}
             aria-label="Check for dictionary updates"
-            className="ml-2 inline-flex items-center rounded-full border border-white/15 bg-white/5 p-2 text-white/70 transition-colors hover:border-white/30 hover:text-white disabled:opacity-50"
+            className="ml-2 inline-flex items-center rounded-full border border-z-border bg-z-ink/[0.03] p-2 text-z-ink/70 transition-colors hover:border-z-ink/20 hover:text-z-ink disabled:opacity-50"
           >
             {refreshing ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -358,14 +358,14 @@ export default function Dictionary() {
 
         {/* Search */}
         <div className="relative mt-6">
-          <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-4 py-3 backdrop-blur-md focus-within:border-[#00f0ff]/40">
-            <Search className="h-5 w-5 shrink-0 text-white/40" />
+          <div className="flex items-center gap-3 rounded-2xl border border-z-border bg-z-ink/[0.03] px-4 py-3 backdrop-blur-md focus-within:border-z-primary/40">
+            <Search className="h-5 w-5 shrink-0 text-z-ink/55" />
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('Search English or Zomi…')}
               aria-label="Search English or Zomi"
-              className="min-h-7 w-full bg-transparent text-base text-white placeholder:text-white/50 focus:outline-none"
+              className="min-h-7 w-full bg-transparent text-base text-z-ink placeholder:text-z-ink/60 focus:outline-none"
               autoComplete="off"
               autoCapitalize="off"
               autoCorrect="off"
@@ -382,7 +382,7 @@ export default function Dictionary() {
               <button
                 onClick={() => setQuery('')}
                 aria-label={t('Clear')}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/60 transition hover:bg-white/10 hover:text-white/70"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-z-ink/60 transition hover:bg-z-ink/[0.05] hover:text-z-ink/70"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -391,18 +391,18 @@ export default function Dictionary() {
 
           {/* Real-time suggestions */}
           {suggestions.length > 0 && (
-            <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#1b2036]/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
+            <div className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-z-border bg-z-card/95 shadow-2xl shadow-black/50 backdrop-blur-xl">
               {suggestions.map((s) => (
                 <button
                   key={`${s.lang}-${s.text}`}
                   type="button"
                   onClick={() => setQuery(s.text)}
                   aria-label={`Search for ${s.text}`}
-                  className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left transition hover:bg-white/[0.06]"
+                  className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left transition hover:bg-z-ink/[0.04]"
                 >
-                  <Search className="h-3.5 w-3.5 shrink-0 text-white/30" />
-                  <span className="truncate text-[15px] font-semibold text-white">{s.text}</span>
-                  <span className="ml-auto max-w-[45%] truncate text-xs text-[#80f7ff]">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-z-ink/55" />
+                  <span className="truncate text-[15px] font-semibold text-z-ink">{s.text}</span>
+                  <span className="ml-auto max-w-[45%] truncate text-xs text-z-primary">
                     {s.hint}
                   </span>
                 </button>
@@ -424,8 +424,8 @@ export default function Dictionary() {
               onClick={() => setDirection(dir)}
               className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
                 direction === dir
-                  ? 'border-[#00f0ff]/40 bg-[#00f0ff]/10 text-[#00f0ff]'
-                  : 'border-white/10 bg-white/5 text-white/60 hover:text-white/85'
+                  ? 'border-z-primary/40 bg-z-primary/10 text-z-primary'
+                  : 'border-z-border bg-z-ink/[0.03] text-z-ink/60 hover:text-z-ink/85'
               }`}
             >
               {label}
@@ -437,14 +437,14 @@ export default function Dictionary() {
         {isBrowsing && recents.length > 0 && (
           <div className="mt-5">
             <div className="flex items-center gap-2">
-              <Clock className="h-3.5 w-3.5 text-white/45" />
-              <p className="text-[12px] font-semibold uppercase tracking-widest text-white/45">
+              <Clock className="h-3.5 w-3.5 text-z-ink/60" />
+              <p className="text-[12px] font-semibold uppercase tracking-widest text-z-ink/60">
                 Recent searches
               </p>
               <button
                 type="button"
                 onClick={() => setConfirmClearRecents(true)}
-                className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#ff8a8a] transition hover:bg-[#ff5c5c]/10"
+                className="ml-auto inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-z-danger transition hover:bg-z-danger/10"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Clear history
               </button>
@@ -453,13 +453,13 @@ export default function Dictionary() {
               {recents.map((term) => (
                 <span
                   key={term}
-                  className="inline-flex items-center rounded-full border border-white/10 bg-white/5 text-[15px] text-white/85"
+                  className="inline-flex items-center rounded-full border border-z-border bg-z-ink/[0.03] text-[15px] text-z-ink/85"
                 >
                   <button
                     type="button"
                     onClick={() => setQuery(term)}
                     aria-label={`Search for ${term} again`}
-                    className="py-1.5 pl-3.5 pr-1.5 transition hover:text-white"
+                    className="py-1.5 pl-3.5 pr-1.5 transition hover:text-z-ink"
                   >
                     {term}
                   </button>
@@ -467,7 +467,7 @@ export default function Dictionary() {
                     type="button"
                     onClick={() => recentSearches.remove(term)}
                     aria-label={`Remove ${term} from recent searches`}
-                    className="mr-1 rounded-full p-1 text-white/40 transition hover:bg-white/10 hover:text-white"
+                    className="mr-1 rounded-full p-1 text-z-ink/55 transition hover:bg-z-ink/[0.05] hover:text-z-ink"
                   >
                     <X className="h-3 w-3" />
                   </button>
@@ -481,8 +481,8 @@ export default function Dictionary() {
         {isBrowsing && favoriteList.length > 0 && (
           <div className="mt-6">
             <div className="flex items-center gap-2">
-              <Star className="h-3.5 w-3.5 fill-[#ffd000] text-[#ffd000]" />
-              <p className="text-[12px] font-semibold uppercase tracking-widest text-white/45">
+              <Star className="h-3.5 w-3.5 fill-z-gold text-z-gold" />
+              <p className="text-[12px] font-semibold uppercase tracking-widest text-z-ink/60">
                 Favorites · {favoriteList.length}
               </p>
             </div>
@@ -504,7 +504,7 @@ export default function Dictionary() {
               <button
                 type="button"
                 onClick={() => setFavoritesExpanded((v) => !v)}
-                className="mx-auto mt-3 block rounded-full border border-white/10 bg-white/5 px-5 py-2 text-[13px] font-semibold text-[#ffd000] transition hover:border-[#ffd000]/30 hover:text-white"
+                className="mx-auto mt-3 block rounded-full border border-z-border bg-z-ink/[0.03] px-5 py-2 text-[13px] font-semibold text-z-gold transition hover:border-z-gold/30 hover:text-z-ink"
               >
                 {favoritesExpanded ? 'Show fewer favorites' : `Show all ${favoriteList.length} favorites`}
               </button>
@@ -513,16 +513,16 @@ export default function Dictionary() {
         )}
 
         <AlertDialog open={confirmClearRecents} onOpenChange={setConfirmClearRecents}>
-          <AlertDialogContent className="border-white/15 bg-[#131722] text-white">
+          <AlertDialogContent className="border-z-border bg-z-card text-z-ink">
             <AlertDialogHeader>
               <AlertDialogTitle>Clear recent searches?</AlertDialogTitle>
-              <AlertDialogDescription className="text-white/65">
+              <AlertDialogDescription className="text-z-ink/65">
                 This removes all {recents.length} recent {recents.length === 1 ? 'search' : 'searches'} from this
                 device. Your favorite words stay saved.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel className="border-white/15 bg-white/5 text-white hover:bg-white/10 hover:text-white">
+              <AlertDialogCancel className="border-z-border bg-z-ink/[0.03] text-z-ink hover:bg-z-ink/[0.05] hover:text-z-ink">
                 Cancel
               </AlertDialogCancel>
               <AlertDialogAction
@@ -530,7 +530,7 @@ export default function Dictionary() {
                   recentSearches.clear();
                   toast.success('Recent searches cleared');
                 }}
-                className="bg-[#ff5c5c] text-white hover:bg-[#ff5c5c]/90"
+                className="bg-z-danger text-z-on-color hover:bg-z-danger/90"
               >
                 Clear history
               </AlertDialogAction>
@@ -552,15 +552,15 @@ export default function Dictionary() {
                   aria-label={`Browse entries under ${letter}`}
                   className={`h-9 w-9 shrink-0 rounded-xl border text-[15px] font-semibold transition ${
                     selectedLetter === letter
-                      ? 'border-[#00f0ff]/40 bg-[#00f0ff]/10 text-[#00f0ff]'
-                      : 'border-white/10 bg-white/5 text-white/60 hover:text-white/85'
+                      ? 'border-z-primary/40 bg-z-primary/10 text-z-primary'
+                      : 'border-z-border bg-z-ink/[0.03] text-z-ink/60 hover:text-z-ink/85'
                   }`}
                 >
                   {letter}
                 </button>
               ))}
             </div>
-            <p className="mt-3 text-xs text-white/40">
+            <p className="mt-3 text-xs text-z-ink/55">
               {fullBrowseData.length.toLocaleString()}{' '}
               {fullBrowseData.length === 1 ? 'entry' : 'entries'} under
               &ldquo;{selectedLetter}&rdquo;
@@ -570,7 +570,7 @@ export default function Dictionary() {
 
         {/* Match count */}
         {trimmed && results.length > 0 && (
-          <p className="mt-5 text-xs text-white/40">
+          <p className="mt-5 text-xs text-z-ink/55">
             {results.length === 60 ? '60+' : results.length} verified{' '}
             {results.length === 1 ? 'match' : 'matches'} for &ldquo;{trimmed}&rdquo;
           </p>
@@ -599,7 +599,7 @@ export default function Dictionary() {
           <button
             type="button"
             onClick={() => setBrowseExpanded((v) => !v)}
-            className="mx-auto mt-4 block rounded-full border border-white/10 bg-white/5 px-5 py-2 text-[13px] font-semibold text-[#80f7ff] transition hover:border-[#00f0ff]/30 hover:text-white"
+            className="mx-auto mt-4 block rounded-full border border-z-border bg-z-ink/[0.03] px-5 py-2 text-[13px] font-semibold text-z-primary transition hover:border-z-primary/30 hover:text-z-ink"
           >
             {browseExpanded
               ? 'Show fewer entries'
@@ -609,36 +609,36 @@ export default function Dictionary() {
 
         {/* AI fallback */}
         {(needsAI || isAskingAI || aiResult || aiError) && (
-          <GlassCard className="mt-4 !border-[#ffd000]/25 !bg-[#ffd000]/[0.04]">
+          <GlassCard className="mt-4 !border-z-gold/25 !bg-z-gold/[0.04]">
             <div className="flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#ffd000]" />
-              <p className="text-[15px] font-semibold text-white/70">
+              <Sparkles className="h-4 w-4 text-z-gold" />
+              <p className="text-[15px] font-semibold text-z-ink/70">
                 No verified entry for &ldquo;{trimmed}&rdquo;
               </p>
             </div>
             {isAskingAI ? (
               <div className="mt-4 flex items-center gap-3">
-                <Loader2 className="h-4 w-4 animate-spin text-[#ffd000]" />
-                <span className="text-[15px] text-white/60">Asking Zomi AI...</span>
+                <Loader2 className="h-4 w-4 animate-spin text-z-gold" />
+                <span className="text-[15px] text-z-ink/60">Asking Zomi AI...</span>
               </div>
             ) : aiResult ? (
               <div className="mt-4">
-                <p className="text-[17px] font-semibold leading-relaxed text-white">{aiResult}</p>
+                <p className="text-[17px] font-semibold leading-relaxed text-z-ink">{aiResult}</p>
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd000]/35 bg-[#ffd000]/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-[#ffd000]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-z-gold/35 bg-z-gold/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-z-gold">
                     <Sparkles className="h-3 w-3" /> Zomi AI
                   </span>
                   <button
                     onClick={() => copy(aiResult)}
                     aria-label="Copy AI result"
-                    className="rounded-full bg-white/5 p-2 transition hover:bg-white/10"
+                    className="rounded-full bg-z-ink/[0.03] p-2 transition hover:bg-z-ink/[0.05]"
                   >
                     {copyIcon(aiResult)}
                   </button>
                 </div>
               </div>
             ) : aiError ? (
-              <p className="mt-4 text-[15px] text-white/60">{aiError}</p>
+              <p className="mt-4 text-[15px] text-z-ink/60">{aiError}</p>
             ) : null}
           </GlassCard>
         )}
@@ -653,11 +653,11 @@ export default function Dictionary() {
             <div
               role="dialog"
               aria-label={`Details for ${detail.english}`}
-              className="max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-white/15 bg-[#131722] p-6 shadow-2xl sm:rounded-3xl"
+              className="max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-z-border bg-z-card p-6 shadow-2xl sm:rounded-3xl"
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-[22px] font-semibold tracking-tight text-white">{detail.english}</h2>
+                <h2 className="text-[22px] font-semibold tracking-tight text-z-ink">{detail.english}</h2>
                 <FavoriteButton
                   className="ml-auto"
                   entry={detail}
@@ -667,7 +667,7 @@ export default function Dictionary() {
                 <button
                   onClick={() => setDetail(null)}
                   aria-label="Close details"
-                  className="shrink-0 rounded-full p-1 text-white/45 transition hover:bg-white/10 hover:text-white"
+                  className="shrink-0 rounded-full p-1 text-z-ink/60 transition hover:bg-z-ink/[0.05] hover:text-z-ink"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -677,53 +677,53 @@ export default function Dictionary() {
                 <span
                   className="rounded-full border px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide"
                   style={{
-                    color: CATEGORY_COLORS[detail.category] ?? '#9BA3AF',
-                    borderColor: `${CATEGORY_COLORS[detail.category] ?? '#9BA3AF'}55`,
-                    backgroundColor: `${CATEGORY_COLORS[detail.category] ?? '#9BA3AF'}22`,
+                    color: CATEGORY_COLORS[detail.category] ?? 'rgb(var(--z-ink) / 0.6)',
+                    borderColor: `color-mix(in srgb, ${CATEGORY_COLORS[detail.category] ?? 'rgb(var(--z-ink) / 0.6)'} 33%, transparent)`,
+                    backgroundColor: `color-mix(in srgb, ${CATEGORY_COLORS[detail.category] ?? 'rgb(var(--z-ink) / 0.6)'} 13%, transparent)`,
                   }}
                 >
                   {posLabel(detail)}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#00ff88]/35 bg-[#00ff88]/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-[#00ff88]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-z-green/35 bg-z-green/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-z-green">
                   <BadgeCheck className="h-3 w-3" /> Verified
                 </span>
               </div>
 
-              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-white/35">
+              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-z-ink/55">
                 Definition
               </p>
               <div className="flex items-center gap-3">
-                <p className="flex-1 text-xl font-semibold leading-relaxed text-[#80f7ff]">
+                <p className="flex-1 text-xl font-semibold leading-relaxed text-z-primary">
                   {detail.zomi}
                 </p>
                 <button
                   onClick={() => copy(detail.zomi)}
                   aria-label="Copy definition"
-                  className="shrink-0 rounded-full bg-white/5 p-2 transition hover:bg-white/10"
+                  className="shrink-0 rounded-full bg-z-ink/[0.03] p-2 transition hover:bg-z-ink/[0.05]"
                 >
                   {copyIcon(detail.zomi)}
                 </button>
               </div>
 
-              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-white/35">
+              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-z-ink/55">
                 Grammatical category
               </p>
-              <p className="text-[15px] font-semibold capitalize text-white">{detail.category}</p>
-              <p className="mt-1 text-[15px] leading-relaxed text-white/60">
+              <p className="text-[15px] font-semibold capitalize text-z-ink">{detail.category}</p>
+              <p className="mt-1 text-[15px] leading-relaxed text-z-ink/60">
                 {CATEGORY_DESCRIPTIONS[detail.category] ??
                   'A word that does not fit the standard grammatical categories.'}
               </p>
 
-              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-white/35">
+              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-z-ink/55">
                 Example sentences
               </p>
               {examplesPhase === 'loading' ? (
                 <div className="flex items-center gap-3">
-                  <Loader2 className="h-4 w-4 animate-spin text-[#ffd000]" />
-                  <span className="text-[15px] text-white/60">Asking Zomi AI...</span>
+                  <Loader2 className="h-4 w-4 animate-spin text-z-gold" />
+                  <span className="text-[15px] text-z-ink/60">Asking Zomi AI...</span>
                 </div>
               ) : examplesPhase === 'error' ? (
-                <p className="text-[15px] leading-relaxed text-white/60">
+                <p className="text-[15px] leading-relaxed text-z-ink/60">
                   Examples need an internet connection — the dictionary itself works offline.
                 </p>
               ) : (
@@ -733,13 +733,13 @@ export default function Dictionary() {
                       key={`${example.english}-${i}`}
                       onClick={() => copy(example.zomi)}
                       aria-label={`Copy Zomi example: ${example.zomi}`}
-                      className="mb-2.5 block w-full rounded-xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:bg-white/[0.07]"
+                      className="mb-2.5 block w-full rounded-xl border border-z-border bg-z-card p-3 text-left transition hover:bg-z-ink/[0.04]"
                     >
-                      <p className="text-[15px] text-white">{example.english}</p>
-                      <p className="mt-1 text-[15px] text-[#80f7ff]">{example.zomi}</p>
+                      <p className="text-[15px] text-z-ink">{example.english}</p>
+                      <p className="mt-1 text-[15px] text-z-primary">{example.zomi}</p>
                     </button>
                   ))}
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd000]/35 bg-[#ffd000]/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-[#ffd000]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-z-gold/35 bg-z-gold/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-z-gold">
                     <Sparkles className="h-3 w-3" /> Zomi AI
                   </span>
                 </div>
@@ -747,7 +747,7 @@ export default function Dictionary() {
 
               {detailRelated.length > 0 && (
                 <>
-                  <p className="mt-5 mb-1 text-[12px] font-semibold uppercase tracking-widest text-white/35">
+                  <p className="mt-5 mb-1 text-[12px] font-semibold uppercase tracking-widest text-z-ink/55">
                     Related terms
                   </p>
                   <div className="flex flex-col">
@@ -756,13 +756,13 @@ export default function Dictionary() {
                         key={`${related.english}-${related.pos}`}
                         onClick={() => setDetail(related)}
                         aria-label={`Open details for ${related.english}`}
-                        className="flex items-center gap-2.5 rounded-lg px-1 py-1.5 text-left transition hover:bg-white/5"
+                        className="flex items-center gap-2.5 rounded-lg px-1 py-1.5 text-left transition hover:bg-z-ink/[0.03]"
                       >
-                        <span className="shrink-0 text-[15px] font-semibold text-white">
+                        <span className="shrink-0 text-[15px] font-semibold text-z-ink">
                           {related.english}
                         </span>
-                        <span className="text-white/30">→</span>
-                        <span className="truncate text-[15px] text-[#80f7ff]">{related.zomi}</span>
+                        <span className="text-z-ink/55">→</span>
+                        <span className="truncate text-[15px] text-z-primary">{related.zomi}</span>
                       </button>
                     ))}
                   </div>
@@ -806,7 +806,7 @@ function ResultRow({
         <span key={i}>{part.text}</span>
       )
     );
-  const color = CATEGORY_COLORS[entry.category] ?? '#9BA3AF';
+  const color = CATEGORY_COLORS[entry.category] ?? 'rgb(var(--z-ink) / 0.6)';
   return (
     <div
       role="button"
@@ -818,23 +818,23 @@ function ResultRow({
           onOpen(entry);
         }
       }}
-      className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-left backdrop-blur-md transition hover:border-white/20 hover:bg-white/[0.08]"
+      className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl border border-z-border bg-z-ink/[0.03] p-4 text-left backdrop-blur-md transition hover:border-z-border hover:bg-z-ink/[0.04]"
       aria-label={`${entry.english}, ${entry.pos}, ${entry.zomi}. Verified. Open details.`}
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-base font-semibold text-white">{highlight(entry.english, 'text-[#00f0ff]')}</span>
+          <span className="text-base font-semibold text-z-ink">{highlight(entry.english, 'text-z-primary')}</span>
           <span
             className="rounded-full border px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide"
-            style={{ color, borderColor: `${color}55`, backgroundColor: `${color}22` }}
+            style={{ color, borderColor: `color-mix(in srgb, ${color} 33%, transparent)`, backgroundColor: `color-mix(in srgb, ${color} 13%, transparent)` }}
           >
             {posLabel(entry)}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#00ff88]/35 bg-[#00ff88]/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-[#00ff88]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-z-green/35 bg-z-green/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-z-green">
             <BadgeCheck className="h-3 w-3" /> Verified
           </span>
         </div>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-[#80f7ff]">{highlight(entry.zomi, 'text-white')}</p>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-z-primary">{highlight(entry.zomi, 'text-z-ink')}</p>
       </div>
       <FavoriteButton entry={entry} active={isFavorite} onToggle={onToggleFavorite} />
       <button
@@ -844,7 +844,7 @@ function ResultRow({
           onCopy(entry.zomi);
         }}
         aria-label={`Copy ${entry.zomi}`}
-        className="shrink-0 rounded-full p-2 transition hover:bg-white/10"
+        className="shrink-0 rounded-full p-2 transition hover:bg-z-ink/[0.05]"
       >
         {copyIcon}
       </button>
@@ -874,10 +874,10 @@ function FavoriteButton({
       onKeyDown={(e) => e.stopPropagation()}
       aria-pressed={active}
       aria-label={active ? `Remove ${entry.english} from Favorites` : `Save ${entry.english} to Favorites`}
-      className={`shrink-0 rounded-full p-2 transition hover:bg-white/10 active:scale-90 ${className}`}
+      className={`shrink-0 rounded-full p-2 transition hover:bg-z-ink/[0.05] active:scale-90 ${className}`}
     >
       <Star
-        className={`h-4 w-4 transition-colors ${active ? 'fill-[#ffd000] text-[#ffd000]' : 'text-white/40'}`}
+        className={`h-4 w-4 transition-colors ${active ? 'fill-z-gold text-z-gold' : 'text-z-ink/55'}`}
       />
     </button>
   );

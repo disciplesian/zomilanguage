@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth';
 import { CONTACT_TOPICS, sendContact, type ContactTopic } from '@/lib/portalApi';
 
 const field =
-  'w-full rounded-xl border border-white/20 bg-white/[0.06] px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/40 focus:border-[#00f0ff] focus:outline-none focus:ring-2 focus:ring-[#00f0ff]/30';
+  'w-full rounded-xl border border-z-border bg-z-card px-3.5 py-2.5 text-[15px] text-z-ink placeholder:text-z-ink/55 focus:border-z-primary focus:outline-none focus:ring-2 focus:ring-z-primary/30';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -59,9 +59,9 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
     return (
       <GlassCard tint="green">
         <div className="flex flex-col items-center py-2 text-center" role="status">
-          <CheckCircle2 className="h-10 w-10 text-[#00ff88]" aria-hidden="true" />
+          <CheckCircle2 className="h-10 w-10 text-z-green" aria-hidden="true" />
           <h2 className="mt-3 text-[17px] font-semibold">Message sent</h2>
-          <p className="mt-1.5 max-w-md text-[15px] text-white/80">
+          <p className="mt-1.5 max-w-md text-[15px] text-z-ink/80">
             Thank you. We will reply to {replyTo}. If you use the app, you can also see our reply there.
           </p>
           <button
@@ -72,7 +72,7 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
               setSourceText('');
               setTranslatedText('');
             }}
-            className="mt-4 min-h-[44px] rounded-xl border border-white/20 px-4 text-[15px] font-semibold text-white/85 hover:bg-white/[0.06]"
+            className="mt-4 min-h-[44px] rounded-xl border border-z-border px-4 text-[15px] font-semibold text-z-ink/85 hover:bg-z-ink/[0.04]"
           >
             Send another message
           </button>
@@ -88,13 +88,13 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
           <h2 id="contact" className="scroll-mt-24 text-[17px] font-semibold">
             Contact us
           </h2>
-          <p className="mt-1 text-[15px] text-white/75">
+          <p className="mt-1 text-[15px] text-z-ink/75">
             Send a question, a translation fix or an idea. We read every message.
           </p>
         </div>
 
         <fieldset>
-          <legend className="mb-2 text-[13px] font-medium text-white/70">Topic</legend>
+          <legend className="mb-2 text-[13px] font-medium text-z-ink/70">Topic</legend>
           <div className="flex flex-wrap gap-2">
             {CONTACT_TOPICS.map((t) => (
               <button
@@ -104,8 +104,8 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
                 onClick={() => setTopic(t.id)}
                 className={`min-h-[40px] rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${
                   topic === t.id
-                    ? 'border-[#00f0ff] bg-[#00f0ff] text-[#0b1020]'
-                    : 'border-white/20 bg-white/[0.05] text-white/80 hover:text-white'
+                    ? 'border-z-primary bg-z-primary text-z-on-primary'
+                    : 'border-z-border bg-z-card text-z-ink/80 hover:text-z-ink'
                 }`}
               >
                 {t.label}
@@ -117,18 +117,18 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
         {topic === 'translation_fix' ? (
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium text-white/70">English (or the original text)</span>
+              <span className="mb-1.5 block text-[13px] font-medium text-z-ink/70">English (or the original text)</span>
               <input value={sourceText} onChange={(e) => setSourceText(e.target.value)} maxLength={1000} className={field} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium text-white/70">Zomi shown on the site</span>
+              <span className="mb-1.5 block text-[13px] font-medium text-z-ink/70">Zomi shown on the site</span>
               <input value={translatedText} onChange={(e) => setTranslatedText(e.target.value)} maxLength={1000} className={field} />
             </label>
           </div>
         ) : null}
 
         <label className="block">
-          <span className="mb-1.5 block text-[13px] font-medium text-white/70">
+          <span className="mb-1.5 block text-[13px] font-medium text-z-ink/70">
             {topic === 'translation_fix' ? 'The better wording, and why' : 'Your message'}
           </span>
           <textarea
@@ -143,14 +143,14 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
 
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1.5 block text-[13px] font-medium text-white/70">Your name (optional)</span>
+            <span className="mb-1.5 block text-[13px] font-medium text-z-ink/70">Your name (optional)</span>
             <input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} autoComplete="name" className={field} />
           </label>
           {user ? (
-            <p className="self-end pb-2.5 text-[13px] text-white/60">We will reply to {user.email}</p>
+            <p className="self-end pb-2.5 text-[13px] text-z-ink/60">We will reply to {user.email}</p>
           ) : (
             <label className="block">
-              <span className="mb-1.5 block text-[13px] font-medium text-white/70">Your email, so we can reply</span>
+              <span className="mb-1.5 block text-[13px] font-medium text-z-ink/70">Your email, so we can reply</span>
               <input
                 type="email"
                 value={email}
@@ -174,7 +174,7 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
         </div>
 
         {error ? (
-          <p role="alert" className="text-[14px] text-[#ffb3b3]">
+          <p role="alert" className="text-[14px] text-z-danger">
             {error}
           </p>
         ) : null}
@@ -182,12 +182,12 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
         <button
           type="submit"
           disabled={!canSend}
-          className="flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 rounded-2xl bg-[#00f0ff] text-[16px] font-semibold text-[#0b1020] transition-transform active:scale-[0.98] disabled:opacity-40"
+          className="flex min-h-[3.25rem] w-full items-center justify-center gap-2.5 rounded-2xl bg-z-primary text-[16px] font-semibold text-z-on-primary transition-transform active:scale-[0.98] disabled:opacity-40"
         >
           {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" /> : <Send className="h-5 w-5" aria-hidden="true" />}
           Send message
         </button>
-        <p className="text-center text-[13px] text-white/55">Or email {supportEmail}</p>
+        <p className="text-center text-[13px] text-z-ink/65">Or email {supportEmail}</p>
       </form>
     </GlassCard>
   );

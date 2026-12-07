@@ -97,6 +97,34 @@ data class AdminOverview(
     val recentTranslations: List<TranslationLog> = emptyList(),
 )
 
+/** A message from the contact form or in-app feedback, as the admin inbox lists it. */
+@Serializable
+data class FeedbackItem(
+    val id: String,
+    val type: String = "general",
+    val title: String = "",
+    val content: String = "",
+    val status: String = "new",
+    val staffNote: String = "",
+    val appVersion: String? = null,
+    val deviceInfo: String? = null,
+    val email: String = "",
+    val name: String? = null,
+    val createdAt: String = "",
+    val reply: String? = null,
+    val repliedAt: String? = null,
+    val emailed: Boolean? = null,
+)
+
+@Serializable
+private data class ModerationResponse(val feedback: List<FeedbackItem> = emptyList())
+
+@Serializable
+private data class FeedbackReplyBody(val id: String, val reply: String)
+
+@Serializable
+private data class FeedbackUpdateBody(val id: String, val status: String)
+
 @Serializable
 private data class UsersResponse(val users: List<PortalUserRecord> = emptyList())
 
@@ -221,6 +249,32 @@ object PortalApi {
             header(HttpHeaders.Authorization, "Bearer $token")
             contentType(ContentType.Application.Json)
             setBody(RoleBody(userId, role))
+        }
+    }
+
+    /** Staff: the contact and feedback inbox. */
+    suspend fun adminFeedback(token: String): List<FeedbackItem> {
+        val response: ModerationResponse =
+            PortalHttp.client.get("${AppConfig.API_BASE_URL}/api/admin/moderation") {
+                header(HttpHeaders.Authorization, "Bearer $token")
+            }.body()
+        return response.feedback
+    }
+
+    /** Staff: a reply the sender sees under My messages. Marks the message resolved. */
+    suspend fun replyFeedback(token: String, id: String, reply: String) {
+        PortalHttp.client.post("${AppConfig.API_BASE_URL}/api/admin/feedback/reply") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(FeedbackReplyBody(id, reply))
+        }
+    }
+
+    suspend fun updateFeedback(token: String, id: String, status: String) {
+        PortalHttp.client.post("${AppConfig.API_BASE_URL}/api/admin/feedback/update") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(FeedbackUpdateBody(id, status))
         }
     }
 

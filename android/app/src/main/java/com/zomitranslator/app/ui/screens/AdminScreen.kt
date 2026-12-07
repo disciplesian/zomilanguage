@@ -84,7 +84,7 @@ fun AdminScreen(
                             .background(PortalColors.Red.copy(alpha = 0.12f), RoundedCornerShape(16.dp)),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Icon(Icons.Filled.Lock, contentDescription = null, tint = Color(0xFFFF8A8A))
+                        Icon(Icons.Filled.Lock, contentDescription = null, tint = PortalColors.Danger)
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(
@@ -135,7 +135,7 @@ fun AdminScreen(
         state.error?.let { message ->
             Text(
                 message,
-                color = Color(0xFFFFB3B3),
+                color = PortalColors.Danger,
                 fontSize = 14.sp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -181,7 +181,7 @@ fun AdminScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 10.dp)
-                                .background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(14.dp))
+                                .background(PortalColors.Wash, RoundedCornerShape(14.dp))
                                 .border(1.dp, PortalColors.GlassBorder, RoundedCornerShape(14.dp))
                                 .padding(14.dp)
                         ) {
@@ -202,7 +202,7 @@ fun AdminScreen(
                                     lineHeight = 19.sp,
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .background(Color.Black.copy(alpha = 0.2f), RoundedCornerShape(10.dp))
+                                        .background(PortalColors.Wash, RoundedCornerShape(10.dp))
                                         .padding(10.dp),
                                 )
                             }
@@ -215,7 +215,7 @@ fun AdminScreen(
                                     shape = RoundedCornerShape(10.dp),
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = PortalColors.Green,
-                                        contentColor = PortalColors.Canvas,
+                                        contentColor = PortalColors.OnPrimary,
                                     ),
                                 ) {
                                     Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -242,6 +242,17 @@ fun AdminScreen(
                 }
             }
         }
+
+        Spacer(Modifier.height(12.dp))
+
+        ContactInboxSection(
+            items = state.feedback,
+            isWorking = state.isWorking,
+            notice = state.notice,
+            onDismissNotice = viewModel::dismissNotice,
+            onReply = viewModel::replyFeedback,
+            onStatus = viewModel::setFeedbackStatus,
+        )
 
         Spacer(Modifier.height(12.dp))
 
@@ -298,7 +309,7 @@ fun AdminScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 8.dp)
-                                .background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(12.dp))
+                                .background(PortalColors.Wash, RoundedCornerShape(12.dp))
                                 .padding(horizontal = 14.dp, vertical = 10.dp),
                         ) {
                             Text(
@@ -354,7 +365,7 @@ fun AdminScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 10.dp)
-                                .background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(12.dp))
+                                .background(PortalColors.Wash, RoundedCornerShape(12.dp))
                                 .padding(12.dp)
                         ) {
                             Text(
@@ -404,7 +415,7 @@ private fun MemberRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp)
-            .background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(14.dp))
+            .background(PortalColors.Wash, RoundedCornerShape(14.dp))
             .border(1.dp, PortalColors.GlassBorder, RoundedCornerShape(14.dp))
             .padding(14.dp)
     ) {
@@ -429,7 +440,7 @@ private fun MemberRow(
         Spacer(Modifier.height(10.dp))
         Row(
             modifier = Modifier
-                .background(Color.Black.copy(alpha = 0.2f), RoundedCornerShape(10.dp))
+                .background(PortalColors.Wash, RoundedCornerShape(10.dp))
                 .padding(3.dp)
         ) {
             ROLES.forEach { role ->
@@ -441,7 +452,7 @@ private fun MemberRow(
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
                         .background(
-                            if (selected) Color.White.copy(alpha = 0.15f) else Color.Transparent,
+                            if (selected) PortalColors.TextPrimary.copy(alpha = 0.12f) else Color.Transparent,
                             RoundedCornerShape(8.dp),
                         )
                         .clickable(enabled = !isWorking && !selected) { onRole(role) }
@@ -459,7 +470,7 @@ private fun MemberRow(
             Icon(
                 Icons.Filled.Verified,
                 contentDescription = null,
-                tint = if (record.verified) Color(0xFFFF8A8A) else Color(0xFF63C0FF),
+                tint = if (record.verified) PortalColors.Danger else PortalColors.Blue,
                 modifier = Modifier.size(15.dp),
             )
             Spacer(Modifier.size(6.dp))

@@ -12,8 +12,10 @@ import { installProblemReporting } from "@/lib/problems";
 import { canonicalUrl, seo } from "@/lib/seo";
 import { getSiteOrigin } from "@/lib/site.functions";
 import NotFound from "@/pages/NotFound";
+import { THEME_BOOT_SCRIPT } from "@/lib/appearance";
 
 import appCss from "../index.css?url";
+import themeCss from "../theme.css?url";
 
 const SITE_TITLE = "Zomi Translator · Free Zomi ⇄ English translation";
 const SITE_DESCRIPTION =
@@ -41,15 +43,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { name: "twitter:card", content: "summary" },
         ...seo(ctx, { title: SITE_TITLE, description: SITE_DESCRIPTION }).meta,
         { property: "og:site_name", content: "Zomi Translator" },
-        { name: "theme-color", content: "#2a2f45" },
-        { name: "color-scheme", content: "dark" },
+        { name: "theme-color", content: "#F6F1E8" },
+        { name: "color-scheme", content: "light dark" },
         { name: "apple-mobile-web-app-capable", content: "yes" },
         { name: "mobile-web-app-capable", content: "yes" },
-        { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+        { name: "apple-mobile-web-app-status-bar-style", content: "default" },
         { name: "apple-mobile-web-app-title", content: "Zomi Translator" },
         ...(url === undefined ? [] : [{ property: "og:url", content: url }]),
       ],
       links: [
+        { rel: "stylesheet", href: themeCss },
         { rel: "stylesheet", href: appCss },
         { rel: "manifest", href: "/manifest.webmanifest" },
         { rel: "icon", type: "image/png", href: "/favicon.png" },
@@ -92,11 +95,13 @@ function RootComponent() {
 
 function RootDocument({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Applies the saved theme before the first paint (see src/lib/appearance.ts). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <HeadContent />
       </head>
-      <body className="bg-[#2a2f45]">
+      <body className="bg-z-bg">
         {children}
         <Scripts />
       </body>

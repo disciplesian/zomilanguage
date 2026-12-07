@@ -113,7 +113,7 @@ fun HistoryScreen(onStartTranslating: () -> Unit, modifier: Modifier = Modifier)
                     )
                     if (items.isNotEmpty()) {
                         TextButton(onClick = { confirmClear = true }) {
-                            Text(tr("Clear all"), color = Color(0xFFFF8A8A), fontWeight = FontWeight.SemiBold)
+                            Text(tr("Clear all"), color = PortalColors.Danger, fontWeight = FontWeight.SemiBold)
                         }
                     }
                 }
@@ -242,7 +242,7 @@ fun HistoryScreen(onStartTranslating: () -> Unit, modifier: Modifier = Modifier)
                 TextButton(onClick = {
                     HistoryRepository.clear()
                     confirmClear = false
-                }) { Text(tr("Clear all"), color = Color(0xFFFF8A8A)) }
+                }) { Text(tr("Clear all"), color = PortalColors.Danger) }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(tr("Cancel")) } },
             containerColor = PortalColors.Surface,

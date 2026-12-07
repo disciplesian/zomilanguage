@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -115,7 +116,7 @@ fun SettingsScreen(
                                     .weight(1f)
                                     .heightIn(min = 48.dp)
                                     .background(
-                                        if (selected) PortalColors.Cyan.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.04f),
+                                        if (selected) PortalColors.Cyan.copy(alpha = 0.18f) else PortalColors.Wash,
                                         RoundedCornerShape(12.dp),
                                     )
                                     .border(1.dp, if (selected) PortalColors.Cyan.copy(alpha = 0.5f) else PortalColors.GlassBorder, RoundedCornerShape(12.dp))
@@ -161,7 +162,7 @@ fun SettingsScreen(
                             SettingsRow(Icons.Filled.AdminPanelSettings, "Admin dashboard", PortalColors.Pink) { onOpen("admin") }
                         }
                         SettingsRow(Icons.AutoMirrored.Filled.Logout, "Sign out", PortalColors.TextSecondary) { AuthManager.signOut() }
-                        SettingsRow(Icons.Filled.DeleteForever, "Delete account", Color(0xFFFF8A8A), chevron = false) { confirmDelete = true }
+                        SettingsRow(Icons.Filled.DeleteForever, "Delete account", PortalColors.Danger, chevron = false) { confirmDelete = true }
                         if (state.isDeleting) {
                             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
                                 CircularProgressIndicator(color = PortalColors.Cyan, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
@@ -170,6 +171,14 @@ fun SettingsScreen(
                             }
                         }
                     }
+                }
+            }
+
+            Spacer(Modifier.height(20.dp))
+            SectionTitle("Appearance")
+            GlassCard {
+                Column {
+                    SettingsRow(Icons.Filled.Palette, "Theme and decorations", PortalColors.Yellow) { onOpen("appearance") }
                 }
             }
 
@@ -189,7 +198,7 @@ fun SettingsScreen(
             SectionTitle("Data")
             GlassCard {
                 Column {
-                    SettingsRow(Icons.Filled.DeleteSweep, "Clear history", Color(0xFFFF8A8A), chevron = false) { confirmClear = true }
+                    SettingsRow(Icons.Filled.DeleteSweep, "Clear history", PortalColors.Danger, chevron = false) { confirmClear = true }
                     Text(
                         "Your history is saved on this device. When you're signed in, it also syncs with your account.",
                         color = PortalColors.TextMuted,
@@ -217,7 +226,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     confirmDelete = false
                     viewModel.deleteAccount()
-                }) { Text(tr("Delete account"), color = Color(0xFFFF8A8A)) }
+                }) { Text(tr("Delete account"), color = PortalColors.Danger) }
             },
             dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(tr("Cancel")) } },
             containerColor = PortalColors.Surface,
@@ -234,7 +243,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     HistoryRepository.clear()
                     confirmClear = false
-                }) { Text(tr("Clear history"), color = Color(0xFFFF8A8A)) }
+                }) { Text(tr("Clear history"), color = PortalColors.Danger) }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(tr("Cancel")) } },
             containerColor = PortalColors.Surface,
@@ -272,7 +281,7 @@ private fun SettingsRow(icon: ImageVector, label: String, tint: Color, chevron: 
             .fillMaxWidth()
             .padding(bottom = 8.dp)
             .heightIn(min = 52.dp)
-            .background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(12.dp))
+            .background(PortalColors.Wash, RoundedCornerShape(12.dp))
             .border(1.dp, PortalColors.GlassBorder, RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),

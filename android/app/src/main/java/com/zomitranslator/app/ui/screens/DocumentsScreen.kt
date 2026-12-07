@@ -323,7 +323,7 @@ private fun DocumentRow(document: DocumentSummary, onOpen: () -> Unit) {
                 if (document.sectionsDone < document.sectionCount) {
                     Text(
                         tr("Translate"),
-                        color = PortalColors.Canvas,
+                        color = PortalColors.OnPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier
@@ -352,7 +352,7 @@ private fun DocumentRow(document: DocumentSummary, onOpen: () -> Unit) {
                     LinearProgressIndicator(
                         progress = { document.sectionsDone.toFloat() / document.sectionCount.toFloat() },
                         color = SourceColors.Verified,
-                        trackColor = Color.White.copy(alpha = 0.1f),
+                        trackColor = PortalColors.Wash,
                         modifier = Modifier.weight(1f).height(4.dp),
                     )
                     Spacer(Modifier.size(10.dp))

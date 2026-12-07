@@ -993,3 +993,33 @@ export async function sendContact(
     throw new Error(CONTACT_ERRORS[String(body.error)] ?? 'Could not send your message. Please try again.');
   }
 }
+
+/** Reads the text in a photo: { mimeType, data (base64) } → its lines, in order. */
+export async function readPhotoText(input: {
+  mimeType: string;
+  data: string;
+  token?: string | null;
+  anonymousId?: string | null;
+}): Promise<string[]> {
+  let res: Response;
+  try {
+    res = await fetchWithRetry(`${API_BASE_URL}/api/media/read-photo`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(input.token ? { Authorization: `Bearer ${input.token}` } : {}),
+        ...(input.anonymousId ? { 'X-Anonymous-Id': input.anonymousId } : {}),
+      },
+      body: JSON.stringify({ mimeType: input.mimeType, data: input.data, anonymousId: input.anonymousId ?? undefined }),
+    }, 1);
+  } catch {
+    throw new Error("You're offline. Reconnect to read a photo.");
+  }
+  const body = (await res.json().catch(() => ({}))) as { lines?: string[]; error?: string };
+  if (res.ok && Array.isArray(body.lines)) return body.lines;
+  if (body.error === 'no_text') throw new Error('No text found. Try a closer, sharper photo.');
+  if (body.error === 'photo_too_large') throw new Error('That photo is too large. Try a smaller one.');
+  if (body.error === 'unsupported_photo') throw new Error('Use a JPEG, PNG or WebP photo.');
+  if (res.status === 429) throw new Error('Too many photos at once. Wait a minute and try again.');
+  throw new Error("Couldn't read the photo right now. Please try again.");
+}

@@ -105,6 +105,11 @@ fun CameraTranslateScreen(
     var errorText by remember { mutableStateOf<String?>(null) }
     val imageCapture = remember { ImageCapture.Builder().setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY).build() }
     var translateJob by remember { mutableStateOf<Job?>(null) }
+    var mode by remember { mutableStateOf(ScanMode.load(context)) }
+    var selectedWord by remember { mutableStateOf<String?>(null) }
+    var locked by remember { mutableStateOf(false) }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     var previewView by remember { mutableStateOf<PreviewView?>(null) }
 
@@ -147,6 +152,9 @@ fun CameraTranslateScreen(
         translateJob?.cancel()
         errorText = null
         isReading = true
+        locked = false
+        selectedWord = null
+        copied = false
         translatingLineId = 0
         translateJob = scope.launch {
             try {
@@ -155,12 +163,28 @@ fun CameraTranslateScreen(
                 val read = result.lines.mapIndexed { index, line -> CameraLine(index, line) }
                 lines = read
                 isReading = false
+                locked = true
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                // Dictionary mode never calls the AI: words are looked up when tapped.
+                if (mode == ScanMode.DICTIONARY) return@launch
 
                 val from = if (isZomiToEnglish) "zomi" else "english"
                 val to = if (isZomiToEnglish) "english" else "zomi"
                 for (line in read) {
                     translatingLineId = line.id
                     var finished: Pair<String, com.zomitranslator.app.data.ResultSource>? = null
+                    // Smart mode: words and short labels come straight from the verified dictionary.
+                    val hit = if (mode == ScanMode.SMART) {
+                        com.zomitranslator.app.data.DictionaryRepository.instantTranslation(line.source, isZomiToEnglish)
+                    } else {
+                        null
+                    }
+                    if (hit != null) {
+                        line.translation = hit.first
+                        line.sourceKind = com.zomitranslator.app.data.ResultSource.VERIFIED
+                        lines = read.toList()
+                        continue
+                    }
                     try {
                         val translation = com.zomitranslator.app.data.PortalApi.streamTranslation(
                             token = AuthManager.accessToken(),
@@ -229,6 +253,9 @@ fun CameraTranslateScreen(
         errorText = null
         capturedBitmap = null
         translatingLineId = 0
+        locked = false
+        selectedWord = null
+        copied = false
     }
 
     fun done() {
@@ -247,7 +274,7 @@ fun CameraTranslateScreen(
                     photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 })
                 if (permissionDenied || !hasCamera) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth().weight(1f)) {
                         Text(
                             tr(if (permissionDenied) {
                                 "Camera access is off. Turn it on in Settings, or choose a photo from your library."
@@ -263,22 +290,38 @@ fun CameraTranslateScreen(
                         )
                     }
                 } else {
-                    AndroidView(
-                        factory = { ctx ->
-                            PreviewView(ctx).apply {
-                                scaleType = PreviewView.ScaleType.FILL_CENTER
-                                implementationMode = PreviewView.ImplementationMode.COMPATIBLE
-                            }
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                        update = { previewView = it },
-                    )
+                    Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+                        AndroidView(
+                            factory = { ctx ->
+                                PreviewView(ctx).apply {
+                                    scaleType = PreviewView.ScaleType.FILL_CENTER
+                                    implementationMode = PreviewView.ImplementationMode.COMPATIBLE
+                                }
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                            update = { previewView = it },
+                        )
+                        ScanFrame(scanning = true, locked = false, modifier = Modifier.fillMaxSize().padding(12.dp))
+                    }
                 }
                 // Shutter bar
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.55f)).padding(vertical = 20.dp),
                 ) {
+                    ScanModePicker(mode) {
+                        mode = it
+                        ScanMode.save(context, it)
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        tr(mode.hint),
+                        color = Color.White.copy(alpha = 0.6f),
+                        fontSize = 12.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 24.dp),
+                    )
+                    Spacer(Modifier.height(10.dp))
                     if (!permissionDenied && hasCamera) {
                         Text(
                             tr("Hold the page flat and fill the frame."),
@@ -345,26 +388,42 @@ fun CameraTranslateScreen(
                         .verticalScroll(rememberScrollState())
                         .padding(16.dp),
                 ) {
-                    androidx.compose.foundation.Image(
-                        bitmap = capturedBitmap!!.asImageBitmap(),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 10.dp)
-                            .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(14.dp)),
-                        contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
-                    )
+                    Box(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+                        androidx.compose.foundation.Image(
+                            bitmap = capturedBitmap!!.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(14.dp)),
+                            contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
+                        )
+                        if (isReading || locked) {
+                            ScanFrame(
+                                scanning = isReading,
+                                locked = locked && !isReading,
+                                modifier = Modifier.matchParentSize(),
+                            )
+                        }
+                    }
+                    if (lines.isNotEmpty()) {
+                        Text(
+                            tr(mode.label) + " · " + lines.size + " " + tr(if (lines.size == 1) "line" else "lines"),
+                            color = Color.White.copy(alpha = 0.6f),
+                            fontSize = 12.sp,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                    }
 
                     if (isReading && lines.isEmpty()) {
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(vertical = 28.dp)) {
-                            CircularProgressIndicator(color = PortalColors.Cyan, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
+                            CircularProgressIndicator(color = PortalColors.ImmersiveAccent, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.size(10.dp))
                             Text(tr("Reading the photo…"), color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp)
                         }
                     } else if (errorText != null) {
                         Text(
                             errorText ?: "",
-                            color = PortalColors.Yellow,
+                            color = PortalColors.ImmersiveYellow,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium,
                             textAlign = TextAlign.Center,
@@ -377,10 +436,23 @@ fun CameraTranslateScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(bottom = 10.dp)
-                                .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(14.dp))
-                                .border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(14.dp))
+                                .background(Color.White.copy(alpha = 0.06f), RoundedCornerShape(14.dp))
+                                .border(
+                                    1.dp,
+                                    if (line.translation != null) PortalColors.ImmersiveMint.copy(alpha = 0.55f) else Color.White.copy(alpha = 0.18f),
+                                    RoundedCornerShape(14.dp),
+                                )
                                 .padding(12.dp),
                         ) {
+                            if (mode == ScanMode.DICTIONARY) {
+                                DictionaryWordChips(
+                                    line = line.source,
+                                    zomiToEnglish = isZomiToEnglish,
+                                    selectedWord = selectedWord,
+                                    onSelect = { selectedWord = it },
+                                )
+                                return@Column
+                            }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     line.source,
@@ -390,7 +462,7 @@ fun CameraTranslateScreen(
                                     modifier = Modifier.weight(1f),
                                 )
                                 if (translatingLineId == line.id) {
-                                    CircularProgressIndicator(color = PortalColors.Cyan, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
+                                    CircularProgressIndicator(color = PortalColors.ImmersiveAccent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
                                 }
                             }
                             if (line.translation != null) {
@@ -419,15 +491,25 @@ fun CameraTranslateScreen(
                         )
                     }
 
+                    val translated = lines.filter { it.translation != null }
+                    if (mode != ScanMode.DICTIONARY && translated.isNotEmpty() && translatingLineId == 0) {
+                        Spacer(Modifier.height(10.dp))
+                        PillButton(tr(if (copied) "Copied" else "Copy all"), filled = false, immersive = true, modifier = Modifier.fillMaxWidth()) {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            clipboard.setText(androidx.compose.ui.text.AnnotatedString(translated.joinToString("\n") { it.translation.orEmpty() }))
+                            copied = true
+                        }
+                    }
+
                     if (lines.isNotEmpty() || errorText != null) {
                         Spacer(Modifier.height(12.dp))
                         Row {
-                            PillButton(tr("Retake"), filled = false, modifier = Modifier.weight(1f)) {
+                            PillButton(tr("Retake"), filled = false, immersive = true, modifier = Modifier.weight(1f)) {
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 retake()
                             }
                             Spacer(Modifier.size(12.dp))
-                            PillButton(tr("Done"), filled = true, modifier = Modifier.weight(1f)) {
+                            PillButton(tr("Done"), filled = true, immersive = true, modifier = Modifier.weight(1f)) {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                                 done()
                             }
@@ -478,14 +560,14 @@ private fun CameraPill(title: String, selected: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .padding(horizontal = 2.dp, vertical = 6.dp)
-            .background(if (selected) PortalColors.Cyan else Color.Transparent, RoundedCornerShape(50))
+            .background(if (selected) PortalColors.ImmersiveAccent else Color.Transparent, RoundedCornerShape(50))
             .clickable(onClick = onClick)
             .padding(horizontal = 12.dp)
             .height(30.dp),
     ) {
         Text(
             title,
-            color = if (selected) Color(0xFF0B1020) else Color.White,
+            color = if (selected) PortalColors.ImmersiveOnAccent else Color.White,
             fontSize = 13.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         )

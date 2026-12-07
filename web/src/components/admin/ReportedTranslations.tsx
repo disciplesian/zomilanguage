@@ -72,7 +72,7 @@ const ReportedTranslations = ({
     <GlassCard className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Flag className="h-5 w-5 text-[#ff9ecb]" />
+          <Flag className="h-5 w-5 text-z-hibiscus" />
           <h2 className="text-[17px] font-semibold">Reported translations</h2>
         </div>
         <Count n={rows.length} label="open" />
@@ -90,24 +90,24 @@ const ReportedTranslations = ({
             const fixing = openId === row.id;
             const busy = busyId === row.id;
             return (
-              <div key={row.id} className="rounded-xl border border-white/10 bg-white/[0.04] p-4">
+              <div key={row.id} className="rounded-xl border border-z-border bg-z-card p-4">
                 <div className="grid gap-3 md:grid-cols-2">
                   <div>
-                    <p className="text-xs font-medium text-white/45">{langName(row.sourceLang)}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-[15px] text-white">{row.sourceText}</p>
+                    <p className="text-xs font-medium text-z-ink/60">{langName(row.sourceLang)}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-[15px] text-z-ink">{row.sourceText}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-white/45">{langName(row.targetLang)} · what the app said</p>
-                    <p className="mt-1 whitespace-pre-wrap text-[15px] text-[#ffb3b3]">{row.translatedText}</p>
+                    <p className="text-xs font-medium text-z-ink/60">{langName(row.targetLang)} · what the app said</p>
+                    <p className="mt-1 whitespace-pre-wrap text-[15px] text-z-danger">{row.translatedText}</p>
                   </div>
                 </div>
                 {row.reason ? (
-                  <p className="mt-3 text-[15px] text-white/75">
-                    <span className="text-xs text-white/45">Reason: </span>
+                  <p className="mt-3 text-[15px] text-z-ink/75">
+                    <span className="text-xs text-z-ink/60">Reason: </span>
                     {row.reason}
                   </p>
                 ) : null}
-                <p className="mt-2 text-xs text-white/40">
+                <p className="mt-2 text-xs text-z-ink/55">
                   {row.signedIn ? 'Signed-in member' : 'Guest'} · {formatWhen(row.createdAt)}
                 </p>
 
@@ -119,7 +119,7 @@ const ReportedTranslations = ({
                       resolve.mutate({ row, status: 'fixed' });
                     }}
                   >
-                    <label className="text-xs text-white/55">
+                    <label className="text-xs text-z-ink/65">
                       Right translation in {langName(row.targetLang)}
                       <textarea
                         autoFocus

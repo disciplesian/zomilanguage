@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Person
@@ -36,19 +37,15 @@ import androidx.compose.ui.unit.sp
 import com.zomitranslator.app.data.AuthProvider
 import com.zomitranslator.app.ui.theme.PortalColors
 
-/** Diagonal gradient canvas used behind every screen. */
+/** Calm canvas behind every screen: the theme's ground with a faint warm fall-off. */
 @Composable
 fun PortalBackground(content: @Composable () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(
-                Brush.linearGradient(
-                    colors = listOf(
-                        PortalColors.Canvas,
-                        PortalColors.CanvasMid,
-                        PortalColors.CanvasHigh,
-                    )
+                Brush.verticalGradient(
+                    colors = listOf(PortalColors.Canvas, PortalColors.Canvas, PortalColors.CanvasMid)
                 )
             )
     ) {
@@ -56,7 +53,7 @@ fun PortalBackground(content: @Composable () -> Unit) {
     }
 }
 
-/** Translucent card surface matching the iOS and web glass styling. */
+/** Card surface: solid fill, hairline border and a soft shadow on light themes. */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
@@ -65,6 +62,12 @@ fun GlassCard(
     Box(
         modifier = modifier
             .fillMaxWidth()
+            .shadow(
+                elevation = if (PortalColors.IsDark) 0.dp else 2.dp,
+                shape = RoundedCornerShape(20.dp),
+                ambientColor = PortalColors.TextPrimary.copy(alpha = 0.08f),
+                spotColor = PortalColors.TextPrimary.copy(alpha = 0.08f),
+            )
             .background(PortalColors.GlassFill, RoundedCornerShape(20.dp))
             .border(1.dp, PortalColors.GlassBorder, RoundedCornerShape(20.dp))
             .padding(20.dp)
@@ -77,9 +80,9 @@ fun GlassCard(
 @Composable
 fun RoleBadge(role: String, verified: Boolean, modifier: Modifier = Modifier) {
     val (bg, fg, label) = when (role) {
-        "admin" -> Triple(PortalColors.Pink.copy(alpha = 0.16f), Color(0xFFFF9ECB), "ADMIN")
-        "moderator" -> Triple(PortalColors.Purple.copy(alpha = 0.16f), Color(0xFFC0A6FF), "MODERATOR")
-        else -> Triple(Color.White.copy(alpha = 0.08f), PortalColors.TextSecondary, "SIGNED IN")
+        "admin" -> Triple(PortalColors.Pink.copy(alpha = 0.16f), PortalColors.Pink, "ADMIN")
+        "moderator" -> Triple(PortalColors.Purple.copy(alpha = 0.16f), PortalColors.Purple, "MODERATOR")
+        else -> Triple(PortalColors.Wash, PortalColors.TextSecondary, "SIGNED IN")
     }
 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
@@ -97,7 +100,7 @@ fun RoleBadge(role: String, verified: Boolean, modifier: Modifier = Modifier) {
             Icon(
                 Icons.Filled.Verified,
                 contentDescription = "Verified contributor",
-                tint = Color(0xFF63C0FF),
+                tint = PortalColors.Blue,
                 modifier = Modifier
                     .size(18.dp)
                     .background(PortalColors.Blue.copy(alpha = 0.16f), RoundedCornerShape(9.dp))
@@ -167,7 +170,7 @@ fun SignInPanel(
                     Spacer(Modifier.height(16.dp))
                     Text(
                         error,
-                        color = Color(0xFFFFB3B3),
+                        color = PortalColors.Danger,
                         fontSize = 13.sp,
                         textAlign = TextAlign.Center,
                         modifier = Modifier
@@ -194,7 +197,7 @@ fun SignInPanel(
                         lineHeight = 18.sp,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color.White.copy(alpha = 0.05f), RoundedCornerShape(12.dp))
+                            .background(PortalColors.Wash, RoundedCornerShape(12.dp))
                             .padding(12.dp),
                     )
                 } else {

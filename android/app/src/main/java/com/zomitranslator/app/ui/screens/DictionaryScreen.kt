@@ -87,20 +87,15 @@ private fun highlighted(text: String, query: String, matchColor: Color): Annotat
     }
 }
 
-/** Chip color per part-of-speech category, tuned for the dark portal theme. */
+/** Chip color per part-of-speech category, from the theme in use. */
 private fun categoryColor(category: String): Color = when (category) {
-    "noun" -> Color(0xFF63C0FF)
-    "verb" -> Color(0xFF00F0FF)
-    "adjective" -> Color(0xFFB98CFF)
-    "adverb" -> Color(0xFFFFB84D)
-    "preposition" -> Color(0xFFFF8FA3)
-    "pronoun" -> Color(0xFF7EE8A2)
-    "conjunction" -> Color(0xFFFFD166)
-    "interjection" -> Color(0xFFFF7B72)
-    "prefix" -> Color(0xFF9CD1FF)
-    "particle" -> Color(0xFFC9B8FF)
-    "article" -> Color(0xFFA0D2DB)
-    else -> Color(0xFF9BA3AF)
+    "noun", "prefix", "article" -> PortalColors.Blue
+    "verb" -> PortalColors.Cyan
+    "adjective", "preposition" -> PortalColors.Pink
+    "adverb", "conjunction" -> PortalColors.Yellow
+    "pronoun" -> PortalColors.Green
+    "interjection" -> PortalColors.Red
+    else -> PortalColors.TextMuted
 }
 
 /** Dictionary tab — instant search over the 33,444 English ⇄ Zomi
@@ -375,7 +370,7 @@ private fun SuggestionPanel(suggestions: List<Suggestion>, onPick: (String) -> U
                 Text(
                     s.hint,
                     fontSize = 12.sp,
-                    color = Color(0xFF80F7FF),
+                    color = PortalColors.Cyan,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
@@ -495,7 +490,7 @@ private fun EntryRow(entry: DictionaryEntry, query: String, onOpen: (DictionaryE
             Text(
                 highlighted(entry.zomi, query, PortalColors.TextPrimary),
                 fontSize = 15.sp,
-                color = Color(0xFF80F7FF),
+                color = PortalColors.Cyan,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
@@ -530,7 +525,7 @@ private fun EntryDetailDialog(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFF161B2C), RoundedCornerShape(20.dp))
+                .background(PortalColors.Surface, RoundedCornerShape(20.dp))
                 .border(1.dp, PortalColors.GlassBorder, RoundedCornerShape(20.dp))
                 .verticalScroll(rememberScrollState())
                 .padding(18.dp),
@@ -593,7 +588,7 @@ private fun EntryDetailDialog(
                     entry.zomi,
                     fontSize = 19.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF80F7FF),
+                    color = PortalColors.Cyan,
                     modifier = Modifier.weight(1f),
                 )
                 Text(
@@ -657,7 +652,7 @@ private fun EntryDetailDialog(
                         Text(
                             example.zomi,
                             fontSize = 14.sp,
-                            color = Color(0xFF80F7FF),
+                            color = PortalColors.Cyan,
                             modifier = Modifier.padding(top = 3.dp),
                         )
                     }
@@ -695,7 +690,7 @@ private fun EntryDetailDialog(
                         Text(
                             related.zomi,
                             fontSize = 14.sp,
-                            color = Color(0xFF80F7FF),
+                            color = PortalColors.Cyan,
                             modifier = Modifier.weight(1f),
                         )
                     }

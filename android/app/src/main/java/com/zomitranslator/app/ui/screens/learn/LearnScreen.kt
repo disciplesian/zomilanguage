@@ -110,7 +110,7 @@ fun LearnScreen(onOpen: (String) -> Unit) {
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(
-                        Brush.linearGradient(listOf(PortalColors.Cyan.copy(alpha = 0.16f), PortalColors.Purple.copy(alpha = 0.10f))),
+                        Brush.linearGradient(listOf(PortalColors.Yellow.copy(alpha = 0.12f), PortalColors.Surface)),
                         RoundedCornerShape(20.dp),
                     )
                     .border(1.dp, PortalColors.Cyan.copy(alpha = 0.3f), RoundedCornerShape(20.dp))
@@ -174,14 +174,14 @@ fun LearnScreen(onOpen: (String) -> Unit) {
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
                                     .size(32.dp)
-                                    .background(if (done) PortalColors.Yellow else Color.White.copy(alpha = 0.06f), CircleShape)
+                                    .background(if (done) PortalColors.Yellow else PortalColors.Wash, CircleShape)
                                     .border(
                                         1.dp,
-                                        if (isToday) PortalColors.Yellow.copy(alpha = 0.8f) else Color.White.copy(alpha = 0.1f),
+                                        if (isToday) PortalColors.Yellow.copy(alpha = 0.8f) else PortalColors.Wash,
                                         CircleShape,
                                     ),
                             ) {
-                                if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = PortalColors.Canvas, modifier = Modifier.size(16.dp))
+                                if (done) Icon(Icons.Filled.Check, contentDescription = null, tint = PortalColors.OnPrimary, modifier = Modifier.size(16.dp))
                             }
                             Spacer(Modifier.height(4.dp))
                             Text(letter, color = if (isToday) PortalColors.TextPrimary else PortalColors.TextFaint, fontSize = 12.sp)

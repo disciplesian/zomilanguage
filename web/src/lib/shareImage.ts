@@ -42,24 +42,23 @@ export async function shareTranslationImage(input: {
   canvas.height = height * scale;
   ctx.scale(scale, scale);
 
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#2a2f45');
-  bg.addColorStop(0.5, '#363d5a');
-  bg.addColorStop(1, '#1e2236');
-  ctx.fillStyle = bg;
+  // Ivory and hibiscus, the default theme (src/theme.css).
+  ctx.fillStyle = '#F6F1E8';
   ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#C7303E';
+  ctx.fillRect(0, 0, width, 10);
 
   let y = pad + 30;
-  ctx.fillStyle = '#00d9ff';
+  ctx.fillStyle = '#C7303E';
   ctx.font = font(30, 800);
   ctx.fillText('ZOMI TRANSLATOR', pad, y);
 
   y += 70;
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.fillStyle = 'rgba(29,40,72,0.6)';
   ctx.font = font(24, 700);
   ctx.fillText(input.sourceLabel.toUpperCase(), pad, y);
   y += 50;
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillStyle = 'rgba(29,40,72,0.85)';
   ctx.font = font(40, 400);
   for (const line of srcLines) {
     ctx.fillText(line, pad, y);
@@ -67,22 +66,22 @@ export async function shareTranslationImage(input: {
   }
 
   y += 10;
-  ctx.fillStyle = 'rgba(255,255,255,0.15)';
+  ctx.fillStyle = '#E6DED0';
   ctx.fillRect(pad, y, width - pad * 2, 2);
   y += 56;
 
-  ctx.fillStyle = '#00ff88';
+  ctx.fillStyle = '#2F6B4F';
   ctx.font = font(24, 700);
   ctx.fillText(input.targetLabel.toUpperCase(), pad, y);
   y += 64;
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = '#1D2848';
   ctx.font = font(54, 600);
   for (const line of outLines) {
     ctx.fillText(line, pad, y);
     y += 70;
   }
 
-  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.fillStyle = 'rgba(29,40,72,0.55)';
   ctx.font = font(24, 500);
   ctx.fillText('zomitranslator.com', pad, height - pad + 20);
 
