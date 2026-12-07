@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   sectionText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
     flex: 1,

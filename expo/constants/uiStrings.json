@@ -90,5 +90,14 @@
   "Reported translation": "Pulak letkhiatna",
   "Word suggestion": "Kammal deihsakna",
   "Copied:": "Teikhiat zo:",
-  "Long-press a word to copy it": "Kammal khat teikhiat nadingin sawtpi nuai in"
+  "Long-press a word to copy it": "Kammal khat teikhiat nadingin sawtpi nuai in",
+  "Guided step 1 title": "Lai khet in, ahih keileh na cih in",
+  "Guided step 1 sub": "Ket in, ahih keileh cih in.",
+  "Guided step 2 title": "Lim la in",
+  "Guided step 2 sub": "Sign ahih keileh laigelh lim la in.",
+  "Guided step 3 title": "Kammal deihsak in",
+  "Guided step 3 sub": "Star dang in kammal na kom thei ding.",
+  "Skip": "Khop in",
+  "Connecting...": "Kituong lai hi",
+  "Translating with Zomi AI...": "Zomi AI in letkhiat lai hi"
 }

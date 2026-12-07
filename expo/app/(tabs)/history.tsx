@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     marginTop: 4,
   },
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.accent,
   },
   filterChipText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: Colors.textSecondary,
   },

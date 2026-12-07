@@ -71,7 +71,7 @@ const FeedbackInbox = ({ token }: { token: TokenGetter }) => {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <MessageSquare className="h-5 w-5 text-[#00f0ff]" />
-          <h2 className="text-lg font-semibold">Feedback inbox</h2>
+          <h2 className="text-[17px] font-semibold">Feedback inbox</h2>
         </div>
         <div className="flex items-center gap-2">
           <Count n={openCount} label="open" />
@@ -109,10 +109,10 @@ const FeedbackInbox = ({ token }: { token: TokenGetter }) => {
                   <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${TYPE_TONE[row.type]}`}>
                     {TYPE_LABEL[row.type]}
                   </span>
-                  <p className="min-w-0 flex-1 truncate text-sm font-semibold">{row.title || 'No title'}</p>
+                  <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{row.title || 'No title'}</p>
                   <span className="text-xs text-white/40">{formatWhen(row.createdAt)}</span>
                 </div>
-                <p className="mt-2 whitespace-pre-wrap text-sm text-white/80">{row.content}</p>
+                <p className="mt-2 whitespace-pre-wrap text-[15px] text-white/80">{row.content}</p>
                 <p className="mt-2 text-xs text-white/40">
                   {row.name ? `${row.name} · ` : ''}
                   {row.email || 'No email (cannot reply)'}
@@ -169,7 +169,7 @@ const FeedbackInbox = ({ token }: { token: TokenGetter }) => {
                       <a
                         href={replyHref(row)}
                         onClick={() => row.status === 'new' && save.mutate({ id: row.id, status: 'in_progress' })}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-sm font-semibold text-white/75 hover:bg-white/[0.06] hover:text-white"
+                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-[15px] font-semibold text-white/75 hover:bg-white/[0.06] hover:text-white"
                       >
                         <Mail className="h-4 w-4" /> Reply
                       </a>

@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
   },
   successCard: {
@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   successSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
   },
   quickContactCard: {
@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   inputLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600' as const,
     color: Colors.text,
     marginBottom: 8,
@@ -447,7 +447,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.glassBorder,
   },
   faqQuestion: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600' as const,
     color: Colors.text,
     marginBottom: 8,
@@ -482,7 +482,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   officeValue: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.text,
     lineHeight: 22,
   },
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   footerText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     fontWeight: '500' as const,
   },

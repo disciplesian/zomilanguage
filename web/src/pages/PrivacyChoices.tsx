@@ -52,8 +52,8 @@ const PrivacyChoices = () => (
               </span>
               <div>
                 <h2 className="font-semibold">{choice.title}</h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-white/80">{choice.body}</p>
-                <p className="mt-3 rounded-lg border border-white/10 bg-black/20 p-3 text-sm leading-relaxed text-white/70">
+                <p className="mt-1.5 text-[15px] leading-relaxed text-white/80">{choice.body}</p>
+                <p className="mt-3 rounded-lg border border-white/10 bg-black/20 p-3 text-[15px] leading-relaxed text-white/70">
                   {choice.action}
                 </p>
               </div>
@@ -67,7 +67,7 @@ const PrivacyChoices = () => (
           <Mail className="mt-0.5 h-5 w-5 shrink-0 text-[#00ff88]" />
           <div>
             <h2 className="font-semibold">No selling, no advertising tracking</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-white/80">
+            <p className="mt-1.5 text-[15px] leading-relaxed text-white/80">
               We do not sell or share your personal information for advertising, and Zomi Translator does
               not run third-party ad tracking. There is nothing to opt out of, but if you have any
               question about how your data is used, email{' '}

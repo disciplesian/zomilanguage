@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
   },
   introCard: {
@@ -609,7 +609,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   sectionText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
   },
@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.glassBorder,
   },
   factorName: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: Colors.text,
   },
@@ -732,12 +732,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   mistakeBullet: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.warning,
     fontWeight: '600',
   },
   mistakeText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     flex: 1,
     lineHeight: 20,
@@ -806,7 +806,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   specialText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
     marginBottom: 8,
@@ -821,17 +821,17 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   termEnglish: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.text,
     fontWeight: '500',
     flex: 1,
   },
   termArrow: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textMuted,
   },
   termZomi: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.tertiary,
     fontWeight: '600',
     flex: 1,
@@ -855,7 +855,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   checklistItem: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
   },
@@ -990,7 +990,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   technicalHighlight: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.text,
     lineHeight: 22,
     fontWeight: '600',

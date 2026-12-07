@@ -63,7 +63,7 @@ DialogFooter.displayName = "DialogFooter";
 const DialogTitle = ({ ref, className, ...props }: React.ComponentPropsWithRef<typeof DialogPrimitive.Title>) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg font-semibold leading-none tracking-tight", className)}
+    className={cn("text-[17px] font-semibold leading-none tracking-tight", className)}
     {...props}
   />
 );
@@ -74,7 +74,7 @@ const DialogDescription = ({
   className,
   ...props
 }: React.ComponentPropsWithRef<typeof DialogPrimitive.Description>) => (
-  <DialogPrimitive.Description ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
+  <DialogPrimitive.Description ref={ref} className={cn("text-[15px] text-muted-foreground", className)} {...props} />
 );
 DialogDescription.displayName = DialogPrimitive.Description.displayName;
 

@@ -102,7 +102,7 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Megaphone className="h-5 w-5 text-[#ffd000]" />
-          <h2 className="text-lg font-semibold">Announcements</h2>
+          <h2 className="text-[17px] font-semibold">Announcements</h2>
         </div>
         {canEdit && !draft ? (
           <Btn onClick={() => setDraft({ ...EMPTY })}>
@@ -220,8 +220,8 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
                     {a.endsAt ? ` · until ${formatWhen(a.endsAt)}` : ''}
                   </span>
                 </div>
-                <p className="mt-2 text-sm font-semibold">{a.title}</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-white/75">{a.body}</p>
+                <p className="mt-2 text-[15px] font-semibold">{a.title}</p>
+                <p className="mt-1 whitespace-pre-wrap text-[15px] text-white/75">{a.body}</p>
                 {canEdit ? (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Btn

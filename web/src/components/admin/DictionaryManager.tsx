@@ -87,8 +87,8 @@ interface EditorState {
 function StatCell({ label, value, tone = 'text-white' }: { label: string; value: string; tone?: string }) {
   return (
     <div className="rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
-      <p className={`text-lg font-bold ${tone}`}>{value}</p>
-      <p className="mt-0.5 text-[11px] font-medium uppercase tracking-wider text-white/40">{label}</p>
+      <p className={`text-[17px] font-semibold ${tone}`}>{value}</p>
+      <p className="mt-0.5 text-[12px] font-medium uppercase tracking-wider text-white/40">{label}</p>
     </div>
   );
 }
@@ -327,7 +327,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <BookOpen className="h-5 w-5 text-[#00f0ff]" />
-          <h2 className="text-lg font-semibold">Dictionary dataset</h2>
+          <h2 className="text-[17px] font-semibold">Dictionary dataset</h2>
         </div>
         <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-semibold text-white/55">
           Bundled: {DICTIONARY_COUNT.toLocaleString()} entries
@@ -346,7 +346,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+            className={`rounded-xl px-4 py-2 text-[15px] font-semibold transition-colors ${
               tab === t.id
                 ? 'bg-[#00f0ff]/15 text-[#00f0ff]'
                 : 'text-white/50 hover:bg-white/5 hover:text-white'
@@ -362,16 +362,16 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
           {/* Server status */}
           <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] p-4">
             {statusQuery.isLoading ? (
-              <div className="flex items-center gap-2 text-sm text-white/50">
+              <div className="flex items-center gap-2 text-[15px] text-white/50">
                 <Loader2 className="h-4 w-4 animate-spin" /> Loading published dataset…
               </div>
             ) : statusQuery.isError ? (
-              <div className="flex items-start gap-2 text-sm text-[#ffb3b3]">
+              <div className="flex items-start gap-2 text-[15px] text-[#ffb3b3]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 {statusQuery.error instanceof Error ? statusQuery.error.message : 'Could not load dataset status.'}
               </div>
             ) : status?.available ? (
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-white/70">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-[15px] text-white/70">
                 <span>
                   Published <span className="font-semibold text-white">version {status.version}</span>
                 </span>
@@ -385,7 +385,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
               </div>
             ) : (
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-white/50">
+                <p className="text-[15px] text-white/50">
                   No dataset published yet — publish one to enable individual entry editing and
                   over-the-air updates for the apps.
                 </p>
@@ -409,7 +409,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
           {/* Entry browser with search */}
           <div className="mt-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-semibold text-white/80">
+              <p className="text-[15px] font-semibold text-white/80">
                 {report
                   ? 'Previewing imported entries'
                   : publishedAvailable
@@ -445,7 +445,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search English or Zomi…"
-                  className="w-full rounded-xl border border-white/15 bg-black/20 py-2 pl-9 pr-3 text-sm text-white placeholder:text-white/35 focus:border-[#00f0ff]/40 focus:outline-none"
+                  className="w-full rounded-xl border border-white/15 bg-black/20 py-2 pl-9 pr-3 text-[15px] text-white placeholder:text-white/35 focus:border-[#00f0ff]/40 focus:outline-none"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -469,8 +469,8 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
             </div>
 
             <div className="mt-3 max-h-72 overflow-y-auto rounded-xl border border-white/10">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-[#131722] text-left text-[11px] font-semibold uppercase tracking-wider text-white/40">
+              <table className="w-full text-[15px]">
+                <thead className="sticky top-0 bg-[#131722] text-left text-[12px] font-semibold uppercase tracking-wider text-white/40">
                   <tr>
                     <th className="px-3.5 py-2.5">English</th>
                     <th className="px-3.5 py-2.5">POS</th>
@@ -511,7 +511,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                           <td className="px-3.5 py-2 text-white/85">{row.zomi}</td>
                           <td className="px-3.5 py-2">
                             <span
-                              className="rounded-full border px-2 py-0.5 text-[11px] font-semibold"
+                              className="rounded-full border px-2 py-0.5 text-[12px] font-semibold"
                               style={{ color, borderColor: `${color}55`, backgroundColor: `${color}18` }}
                             >
                               {row.category}
@@ -522,7 +522,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                               {row.status !== 'same' && (
                                 <span
                                   title={meta.title}
-                                  className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide"
+                                  className="rounded-full px-2 py-0.5 text-[12px] font-semibold tracking-wide"
                                   style={{ color: meta.color, backgroundColor: `${meta.color}1f` }}
                                 >
                                   {meta.label}
@@ -535,7 +535,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                               <button
                                 type="button"
                                 onClick={() => openEditor(row)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-[11px] font-semibold text-white/60 transition-colors hover:border-[#00f0ff]/50 hover:text-[#00f0ff]"
+                                className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-[12px] font-semibold text-white/60 transition-colors hover:border-[#00f0ff]/50 hover:text-[#00f0ff]"
                               >
                                 <Pencil className="h-3 w-3" /> Edit
                               </button>
@@ -558,7 +558,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
 
           {/* Import */}
           <div className="mt-5">
-            <p className="text-sm font-semibold text-white/80">Import a new dataset</p>
+            <p className="text-[15px] font-semibold text-white/80">Import a new dataset</p>
             <p className="mt-1 text-xs leading-relaxed text-white/45">
               Upload a CSV or Excel file with the columns English, Part of Speech, Zomi (a header row is
               detected automatically), or a previously exported dictionary.json. Part-of-speech values are
@@ -578,7 +578,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                 type="button"
                 disabled={isParsing}
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#00f0ff] px-4 py-2.5 text-sm font-semibold text-[#10131f] transition-transform hover:scale-[1.03] disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#00f0ff] px-4 py-2.5 text-[15px] font-semibold text-[#10131f] transition-transform hover:scale-[1.03] disabled:opacity-50"
               >
                 {isParsing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                 {isParsing ? 'Reading file…' : 'Choose file (.csv, .xlsx, .json)'}
@@ -602,14 +602,14 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
             {parseError && (
               <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-4">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a8a]" />
-                <p className="text-sm text-[#ffb3b3]">{parseError}</p>
+                <p className="text-[15px] text-[#ffb3b3]">{parseError}</p>
               </div>
             )}
 
             {/* Import preview */}
             {report && (
               <div className="mt-4 rounded-xl border border-[#00f0ff]/25 bg-[#00f0ff]/[0.05] p-4">
-                <p className="text-sm font-semibold text-white">
+                <p className="text-[15px] font-semibold text-white">
                   <FileSpreadsheet className="mr-1.5 inline h-4 w-4 text-[#00f0ff]" />
                   {report.fileName}
                 </p>
@@ -650,7 +650,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                       return (
                         <span
                           key={category}
-                          className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold"
+                          className="rounded-full border px-2.5 py-0.5 text-[12px] font-semibold"
                           style={{ color, borderColor: `${color}55`, backgroundColor: `${color}18` }}
                         >
                           {category} · {count.toLocaleString()}
@@ -672,13 +672,13 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
                     placeholder="Version note (e.g. added 200 words)"
-                    className="min-w-48 flex-1 rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#00f0ff]/40 focus:outline-none"
+                    className="min-w-48 flex-1 rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-[15px] text-white placeholder:text-white/35 focus:border-[#00f0ff]/40 focus:outline-none"
                   />
                   <button
                     type="button"
                     disabled={publishMutation.isPending}
                     onClick={() => publishMutation.mutate()}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#00ff88] px-4 py-2.5 text-sm font-semibold text-[#10131f] transition-transform hover:scale-[1.03] disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#00ff88] px-4 py-2.5 text-[15px] font-semibold text-[#10131f] transition-transform hover:scale-[1.03] disabled:opacity-50"
                   >
                     {publishMutation.isPending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -692,12 +692,12 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                 </div>
 
                 {publishMutation.isError && (
-                  <p className="mt-3 text-sm text-[#ffb3b3]">
+                  <p className="mt-3 text-[15px] text-[#ffb3b3]">
                     {publishMutation.error instanceof Error ? publishMutation.error.message : 'Publish failed.'}
                   </p>
                 )}
                 {publishMutation.isSuccess && (
-                  <p className="mt-3 text-sm text-[#7ee8a2]">
+                  <p className="mt-3 text-[15px] text-[#7ee8a2]">
                     Published version {publishMutation.data.version} with{' '}
                     {publishMutation.data.count.toLocaleString()} entries.
                   </p>
@@ -710,20 +710,20 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
         /* Version history tab */
         <div className="mt-4">
           {historyQuery.isLoading ? (
-            <div className="flex items-center gap-2 text-sm text-white/50">
+            <div className="flex items-center gap-2 text-[15px] text-white/50">
               <Loader2 className="h-4 w-4 animate-spin" /> Loading version history…
             </div>
           ) : historyQuery.isError ? (
-            <p className="text-sm text-[#ffb3b3]">Could not load the version history.</p>
+            <p className="text-[15px] text-[#ffb3b3]">Could not load the version history.</p>
           ) : (historyQuery.data?.length ?? 0) === 0 ? (
-            <p className="rounded-xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/50">
+            <p className="rounded-xl border border-white/10 bg-white/[0.04] p-4 text-[15px] text-white/50">
               No versions yet. Publishing a dataset — or editing, adding or deleting a single entry —
               records a new version here.
             </p>
           ) : (
             <div className="max-h-96 overflow-y-auto rounded-xl border border-white/10">
-              <table className="w-full text-sm">
-                <thead className="sticky top-0 bg-[#131722] text-left text-[11px] font-semibold uppercase tracking-wider text-white/40">
+              <table className="w-full text-[15px]">
+                <thead className="sticky top-0 bg-[#131722] text-left text-[12px] font-semibold uppercase tracking-wider text-white/40">
                   <tr>
                     <th className="px-3.5 py-2.5">Version</th>
                     <th className="px-3.5 py-2.5">Type</th>
@@ -741,7 +741,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                         <td className="px-3.5 py-2.5 font-semibold text-white">v{v.version}</td>
                         <td className="px-3.5 py-2.5">
                           <span
-                            className="rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide"
+                            className="rounded-full px-2 py-0.5 text-[12px] font-semibold tracking-wide"
                             style={{ color: meta.color, backgroundColor: `${meta.color}1f` }}
                           >
                             {meta.label.toUpperCase()}
@@ -774,7 +774,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <History className="h-4 w-4 text-[#b98cff]" />
-            <p className="text-sm font-semibold text-white/80">Audit trail</p>
+            <p className="text-[15px] font-semibold text-white/80">Audit trail</p>
             <span className="text-xs text-white/40">every import, export and publication</span>
           </div>
           <button
@@ -788,13 +788,13 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
         </div>
 
         {auditQuery.isLoading ? (
-          <div className="mt-3 flex items-center gap-2 text-sm text-white/50">
+          <div className="mt-3 flex items-center gap-2 text-[15px] text-white/50">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading audit trail…
           </div>
         ) : auditQuery.isError ? (
-          <p className="mt-3 text-sm text-[#ffb3b3]">Could not load the audit trail.</p>
+          <p className="mt-3 text-[15px] text-[#ffb3b3]">Could not load the audit trail.</p>
         ) : (auditQuery.data?.length ?? 0) === 0 ? (
-          <p className="mt-3 text-sm text-white/45">
+          <p className="mt-3 text-[15px] text-white/45">
             No admin actions recorded yet. Imports, exports and publications will appear here with the
             acting admin's identity.
           </p>
@@ -803,7 +803,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
             {auditQuery.data?.map((event) => (
               <li
                 key={event.id}
-                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-white/5 pb-2 text-sm last:border-0"
+                className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 border-b border-white/5 pb-2 text-[15px] last:border-0"
               >
                 <span className="font-semibold text-white/85">{describeAuditEvent(event)}</span>
                 <span className="text-xs text-white/45">
@@ -848,7 +848,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                 <input
                   value={editor.english}
                   onChange={(e) => setEditor({ ...editor, english: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-sm text-white focus:border-[#00f0ff]/40 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-[15px] text-white focus:border-[#00f0ff]/40 focus:outline-none"
                 />
               </div>
               <div>
@@ -857,7 +857,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                   value={editor.pos}
                   onChange={(e) => setEditor({ ...editor, pos: e.target.value })}
                   placeholder="e.g. noun, v.t., adv."
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-sm text-white placeholder:text-white/35 focus:border-[#00f0ff]/40 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-[15px] text-white placeholder:text-white/35 focus:border-[#00f0ff]/40 focus:outline-none"
                 />
               </div>
               <div>
@@ -865,7 +865,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                 <input
                   value={editor.zomi}
                   onChange={(e) => setEditor({ ...editor, zomi: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-sm text-white focus:border-[#00f0ff]/40 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-[15px] text-white focus:border-[#00f0ff]/40 focus:outline-none"
                 />
               </div>
               <div>
@@ -873,7 +873,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                 <select
                   value={editor.category}
                   onChange={(e) => setEditor({ ...editor, category: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-sm text-white focus:border-[#00f0ff]/40 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-white/15 bg-black/20 px-3.5 py-2 text-[15px] text-white focus:border-[#00f0ff]/40 focus:outline-none"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat} className="bg-[#131722]">
@@ -913,7 +913,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                 <button
                   type="button"
                   onClick={() => setEditor(null)}
-                  className="rounded-xl border border-white/15 px-3.5 py-2 text-sm font-semibold text-white/65 transition-colors hover:border-white/35 hover:text-white"
+                  className="rounded-xl border border-white/15 px-3.5 py-2 text-[15px] font-semibold text-white/65 transition-colors hover:border-white/35 hover:text-white"
                 >
                   Cancel
                 </button>
@@ -921,7 +921,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                   type="button"
                   disabled={saveEntryMutation.isPending || !editor.english.trim() || !editor.zomi.trim()}
                   onClick={() => saveEntryMutation.mutate()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#00f0ff] px-4 py-2 text-sm font-semibold text-[#10131f] transition-transform hover:scale-[1.03] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#00f0ff] px-4 py-2 text-[15px] font-semibold text-[#10131f] transition-transform hover:scale-[1.03] disabled:opacity-50"
                 >
                   {saveEntryMutation.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -939,8 +939,8 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
       {confirmDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#1c2035] p-6 shadow-2xl">
-            <h3 className="text-lg font-semibold text-white">Delete dictionary entry?</h3>
-            <p className="mt-2 text-sm text-white/70">
+            <h3 className="text-[17px] font-semibold text-white">Delete dictionary entry?</h3>
+            <p className="mt-2 text-[15px] text-white/70">
               This will permanently remove the entry for{' '}
               <span className="font-semibold text-white">“{confirmDelete.english}”</span>{' '}
               ({confirmDelete.zomi}). This cannot be undone.
@@ -950,7 +950,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                 type="button"
                 disabled={deleteEntryMutation.isPending}
                 onClick={() => setConfirmDelete(null)}
-                className="rounded-xl border border-white/15 px-4 py-2 text-sm font-semibold text-white/70 transition-colors hover:border-white/35 hover:text-white disabled:opacity-50"
+                className="rounded-xl border border-white/15 px-4 py-2 text-[15px] font-semibold text-white/70 transition-colors hover:border-white/35 hover:text-white disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -958,7 +958,7 @@ export default function DictionaryManager({ token }: { token: () => Promise<stri
                 type="button"
                 disabled={deleteEntryMutation.isPending}
                 onClick={() => deleteEntryMutation.mutate(confirmDelete.original)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff5e5e] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#ff7b7b] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#ff5e5e] px-4 py-2 text-[15px] font-semibold text-white transition-colors hover:bg-[#ff7b7b] disabled:opacity-50"
               >
                 {deleteEntryMutation.isPending ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

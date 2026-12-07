@@ -265,7 +265,7 @@ const fallbackStyles = StyleSheet.create({
   },
   loadingText: {
     color: Colors.textMuted,
-    fontSize: 14,
+    fontSize: 15,
     marginTop: 12,
   },
   flex: {

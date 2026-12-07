@@ -34,7 +34,7 @@ const AlertTitle = ({ ref, className, ...props }: React.ComponentPropsWithRef<"h
 AlertTitle.displayName = "AlertTitle";
 
 const AlertDescription = ({ ref, className, ...props }: React.ComponentPropsWithRef<"div">) => (
-  <div ref={ref} className={cn("text-sm [&_p]:leading-relaxed", className)} {...props} />
+  <div ref={ref} className={cn("text-[15px] [&_p]:leading-relaxed", className)} {...props} />
 );
 AlertDescription.displayName = "AlertDescription";
 

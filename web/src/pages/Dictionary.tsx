@@ -333,12 +333,12 @@ export default function Dictionary() {
             <BookOpen className="h-5 w-5 text-[#00f0ff]" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">{t('Zomi Dictionary')}</h1>
-            <p className="text-sm text-white/75">
+            <h1 className="text-[22px] font-semibold tracking-tight text-white">{t('Zomi Dictionary')}</h1>
+            <p className="text-[15px] text-white/75">
               {activeDictionaryCount().toLocaleString()} verified entries · English ⇄ Zomi
             </p>
           </div>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#ffb84d]/35 bg-[#ffb84d]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#ffb84d]">
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full border border-[#ffb84d]/35 bg-[#ffb84d]/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-[#ffb84d]">
             <WifiOff className="h-3 w-3" /> {t('Offline ready')}
           </span>
           <button
@@ -401,7 +401,7 @@ export default function Dictionary() {
                   className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left transition hover:bg-white/[0.06]"
                 >
                   <Search className="h-3.5 w-3.5 shrink-0 text-white/30" />
-                  <span className="truncate text-sm font-semibold text-white">{s.text}</span>
+                  <span className="truncate text-[15px] font-semibold text-white">{s.text}</span>
                   <span className="ml-auto max-w-[45%] truncate text-xs text-[#80f7ff]">
                     {s.hint}
                   </span>
@@ -438,7 +438,7 @@ export default function Dictionary() {
           <div className="mt-5">
             <div className="flex items-center gap-2">
               <Clock className="h-3.5 w-3.5 text-white/45" />
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/45">
+              <p className="text-[12px] font-semibold uppercase tracking-widest text-white/45">
                 Recent searches
               </p>
               <button
@@ -453,7 +453,7 @@ export default function Dictionary() {
               {recents.map((term) => (
                 <span
                   key={term}
-                  className="inline-flex items-center rounded-full border border-white/10 bg-white/5 text-sm text-white/85"
+                  className="inline-flex items-center rounded-full border border-white/10 bg-white/5 text-[15px] text-white/85"
                 >
                   <button
                     type="button"
@@ -482,7 +482,7 @@ export default function Dictionary() {
           <div className="mt-6">
             <div className="flex items-center gap-2">
               <Star className="h-3.5 w-3.5 fill-[#ffd000] text-[#ffd000]" />
-              <p className="text-[11px] font-bold uppercase tracking-widest text-white/45">
+              <p className="text-[12px] font-semibold uppercase tracking-widest text-white/45">
                 Favorites · {favoriteList.length}
               </p>
             </div>
@@ -550,7 +550,7 @@ export default function Dictionary() {
                     setBrowseExpanded(false);
                   }}
                   aria-label={`Browse entries under ${letter}`}
-                  className={`h-9 w-9 shrink-0 rounded-xl border text-sm font-bold transition ${
+                  className={`h-9 w-9 shrink-0 rounded-xl border text-[15px] font-semibold transition ${
                     selectedLetter === letter
                       ? 'border-[#00f0ff]/40 bg-[#00f0ff]/10 text-[#00f0ff]'
                       : 'border-white/10 bg-white/5 text-white/60 hover:text-white/85'
@@ -612,20 +612,20 @@ export default function Dictionary() {
           <GlassCard className="mt-4 !border-[#ffd000]/25 !bg-[#ffd000]/[0.04]">
             <div className="flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[#ffd000]" />
-              <p className="text-sm font-semibold text-white/70">
+              <p className="text-[15px] font-semibold text-white/70">
                 No verified entry for &ldquo;{trimmed}&rdquo;
               </p>
             </div>
             {isAskingAI ? (
               <div className="mt-4 flex items-center gap-3">
                 <Loader2 className="h-4 w-4 animate-spin text-[#ffd000]" />
-                <span className="text-sm text-white/60">Asking Zomi AI...</span>
+                <span className="text-[15px] text-white/60">Asking Zomi AI...</span>
               </div>
             ) : aiResult ? (
               <div className="mt-4">
-                <p className="text-lg font-semibold leading-relaxed text-white">{aiResult}</p>
+                <p className="text-[17px] font-semibold leading-relaxed text-white">{aiResult}</p>
                 <div className="mt-3 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd000]/35 bg-[#ffd000]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#ffd000]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd000]/35 bg-[#ffd000]/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-[#ffd000]">
                     <Sparkles className="h-3 w-3" /> Zomi AI
                   </span>
                   <button
@@ -638,7 +638,7 @@ export default function Dictionary() {
                 </div>
               </div>
             ) : aiError ? (
-              <p className="mt-4 text-sm text-white/60">{aiError}</p>
+              <p className="mt-4 text-[15px] text-white/60">{aiError}</p>
             ) : null}
           </GlassCard>
         )}
@@ -657,7 +657,7 @@ export default function Dictionary() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-start justify-between gap-3">
-                <h2 className="text-2xl font-bold tracking-tight text-white">{detail.english}</h2>
+                <h2 className="text-[22px] font-semibold tracking-tight text-white">{detail.english}</h2>
                 <FavoriteButton
                   className="ml-auto"
                   entry={detail}
@@ -675,7 +675,7 @@ export default function Dictionary() {
 
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <span
-                  className="rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+                  className="rounded-full border px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide"
                   style={{
                     color: CATEGORY_COLORS[detail.category] ?? '#9BA3AF',
                     borderColor: `${CATEGORY_COLORS[detail.category] ?? '#9BA3AF'}55`,
@@ -684,12 +684,12 @@ export default function Dictionary() {
                 >
                   {posLabel(detail)}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#00ff88]/35 bg-[#00ff88]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#00ff88]">
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#00ff88]/35 bg-[#00ff88]/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-[#00ff88]">
                   <BadgeCheck className="h-3 w-3" /> Verified
                 </span>
               </div>
 
-              <p className="mt-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-white/35">
+              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-white/35">
                 Definition
               </p>
               <div className="flex items-center gap-3">
@@ -705,25 +705,25 @@ export default function Dictionary() {
                 </button>
               </div>
 
-              <p className="mt-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-white/35">
+              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-white/35">
                 Grammatical category
               </p>
               <p className="text-[15px] font-semibold capitalize text-white">{detail.category}</p>
-              <p className="mt-1 text-sm leading-relaxed text-white/60">
+              <p className="mt-1 text-[15px] leading-relaxed text-white/60">
                 {CATEGORY_DESCRIPTIONS[detail.category] ??
                   'A word that does not fit the standard grammatical categories.'}
               </p>
 
-              <p className="mt-5 mb-2 text-[11px] font-bold uppercase tracking-widest text-white/35">
+              <p className="mt-5 mb-2 text-[12px] font-semibold uppercase tracking-widest text-white/35">
                 Example sentences
               </p>
               {examplesPhase === 'loading' ? (
                 <div className="flex items-center gap-3">
                   <Loader2 className="h-4 w-4 animate-spin text-[#ffd000]" />
-                  <span className="text-sm text-white/60">Asking Zomi AI...</span>
+                  <span className="text-[15px] text-white/60">Asking Zomi AI...</span>
                 </div>
               ) : examplesPhase === 'error' ? (
-                <p className="text-sm leading-relaxed text-white/60">
+                <p className="text-[15px] leading-relaxed text-white/60">
                   Examples need an internet connection — the dictionary itself works offline.
                 </p>
               ) : (
@@ -735,11 +735,11 @@ export default function Dictionary() {
                       aria-label={`Copy Zomi example: ${example.zomi}`}
                       className="mb-2.5 block w-full rounded-xl border border-white/10 bg-white/[0.04] p-3 text-left transition hover:bg-white/[0.07]"
                     >
-                      <p className="text-sm text-white">{example.english}</p>
-                      <p className="mt-1 text-sm text-[#80f7ff]">{example.zomi}</p>
+                      <p className="text-[15px] text-white">{example.english}</p>
+                      <p className="mt-1 text-[15px] text-[#80f7ff]">{example.zomi}</p>
                     </button>
                   ))}
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd000]/35 bg-[#ffd000]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#ffd000]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#ffd000]/35 bg-[#ffd000]/10 px-2.5 py-1 text-[12px] font-semibold uppercase tracking-wide text-[#ffd000]">
                     <Sparkles className="h-3 w-3" /> Zomi AI
                   </span>
                 </div>
@@ -747,7 +747,7 @@ export default function Dictionary() {
 
               {detailRelated.length > 0 && (
                 <>
-                  <p className="mt-5 mb-1 text-[11px] font-bold uppercase tracking-widest text-white/35">
+                  <p className="mt-5 mb-1 text-[12px] font-semibold uppercase tracking-widest text-white/35">
                     Related terms
                   </p>
                   <div className="flex flex-col">
@@ -758,11 +758,11 @@ export default function Dictionary() {
                         aria-label={`Open details for ${related.english}`}
                         className="flex items-center gap-2.5 rounded-lg px-1 py-1.5 text-left transition hover:bg-white/5"
                       >
-                        <span className="shrink-0 text-sm font-semibold text-white">
+                        <span className="shrink-0 text-[15px] font-semibold text-white">
                           {related.english}
                         </span>
                         <span className="text-white/30">→</span>
-                        <span className="truncate text-sm text-[#80f7ff]">{related.zomi}</span>
+                        <span className="truncate text-[15px] text-[#80f7ff]">{related.zomi}</span>
                       </button>
                     ))}
                   </div>
@@ -799,7 +799,7 @@ function ResultRow({
   const highlight = (text: string, matchClass: string) =>
     highlightParts(text, query).map((part, i) =>
       part.match ? (
-        <mark key={i} className={`bg-transparent font-extrabold ${matchClass}`}>
+        <mark key={i} className={`bg-transparent font-semibold ${matchClass}`}>
           {part.text}
         </mark>
       ) : (
@@ -823,14 +823,14 @@ function ResultRow({
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-base font-bold text-white">{highlight(entry.english, 'text-[#00f0ff]')}</span>
+          <span className="text-base font-semibold text-white">{highlight(entry.english, 'text-[#00f0ff]')}</span>
           <span
-            className="rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
+            className="rounded-full border px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide"
             style={{ color, borderColor: `${color}55`, backgroundColor: `${color}22` }}
           >
             {posLabel(entry)}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-full border border-[#00ff88]/35 bg-[#00ff88]/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#00ff88]">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[#00ff88]/35 bg-[#00ff88]/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wide text-[#00ff88]">
             <BadgeCheck className="h-3 w-3" /> Verified
           </span>
         </div>

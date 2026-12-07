@@ -31,9 +31,9 @@ const sideLabel = (s: string): string => (s === 'zomi' ? 'Zomi' : s === 'english
 function Tile({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone: string }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
-      <p className={cn('text-2xl font-bold', tone)}>{value}</p>
+      <p className={cn('text-[22px] font-semibold', tone)}>{value}</p>
       <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-white/40">{label}</p>
-      {hint && <p className="mt-1 text-[11px] text-white/40">{hint}</p>}
+      {hint && <p className="mt-1 text-[12px] text-white/40">{hint}</p>}
     </div>
   );
 }
@@ -78,7 +78,7 @@ function AddWordRow({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-semibold">{row.word}</span>
-          <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/45">
+          <span className="rounded-full border border-white/10 px-2 py-0.5 text-[12px] font-semibold uppercase tracking-wider text-white/45">
             {sideLabel(row.source)}
           </span>
           <span className="text-xs text-white/40">{row.hits.toLocaleString()}×</span>
@@ -122,7 +122,7 @@ function AddWordRow({
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder={`${sideLabel(otherSide(row.source))} meaning`}
-            className="min-w-[180px] flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-1.5 text-sm outline-none focus:border-[#00ff88]/60"
+            className="min-w-[180px] flex-1 rounded-lg border border-white/15 bg-black/30 px-3 py-1.5 text-[15px] outline-none focus:border-[#00ff88]/60"
           />
           <button
             type="submit"
@@ -167,7 +167,7 @@ function NewCorrection({ busy, onSave }: { busy: boolean; onSave: (v: { text: st
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={`${sideLabel(source)} word or phrase`}
-        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm outline-none focus:border-[#00f0ff]/60"
+        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-[#00f0ff]/60"
       />
       <button
         type="button"
@@ -181,18 +181,18 @@ function NewCorrection({ busy, onSave }: { busy: boolean; onSave: (v: { text: st
         value={translation}
         onChange={(e) => setTranslation(e.target.value)}
         placeholder={`${sideLabel(otherSide(source))} answer`}
-        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm outline-none focus:border-[#00f0ff]/60"
+        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-[#00f0ff]/60"
       />
       <input
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder="Note (optional)"
-        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm outline-none focus:border-[#00f0ff]/60 sm:col-span-2"
+        className="rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-[#00f0ff]/60 sm:col-span-2"
       />
       <button
         type="submit"
         disabled={busy || !text.trim() || !translation.trim()}
-        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#00f0ff] px-3 py-2 text-sm font-semibold text-[#10131f] disabled:opacity-40"
+        className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#00f0ff] px-3 py-2 text-[15px] font-semibold text-[#10131f] disabled:opacity-40"
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
         Save correction
@@ -255,7 +255,7 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <BookCheck className="h-5 w-5 text-[#00ff88]" />
-          <h2 className="text-lg font-semibold">Verified coverage</h2>
+          <h2 className="text-[17px] font-semibold">Verified coverage</h2>
         </div>
         <div className="flex items-center gap-2">
           {[7, 30, 90].map((d) => (
@@ -275,7 +275,7 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
           ))}
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-white/40">
+      <p className="mt-2 text-[12px] text-white/40">
         Answers come from corrections first, then the dictionary, then remembered sentences, then AI guided by the
         dictionary. Missing words store the word only, never the sentence or who asked.
       </p>
@@ -285,7 +285,7 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
           <Loader2 className="h-6 w-6 animate-spin text-[#00ff88]" />
         </div>
       ) : query.isError || !data || !stats ? (
-        <p className="mt-4 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-4 text-sm text-[#ffb3b3]">
+        <p className="mt-4 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-4 text-[15px] text-[#ffb3b3]">
           {query.error instanceof Error ? query.error.message : 'Could not load coverage.'}
         </p>
       ) : (
@@ -329,7 +329,7 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
               </div>
               <div className="mt-2 flex flex-wrap gap-3">
                 {KINDS.map((k) => (
-                  <span key={k.kind} className="inline-flex items-center gap-1.5 text-[11px] text-white/55">
+                  <span key={k.kind} className="inline-flex items-center gap-1.5 text-[12px] text-white/55">
                     <span className="h-2 w-2 rounded-full" style={{ background: k.color }} />
                     {k.label} {stats.byKind[k.kind].toLocaleString()}
                   </span>
@@ -343,11 +343,11 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
             <div>
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-[#b79bff]" />
-                <h3 className="text-sm font-semibold">Missing words</h3>
+                <h3 className="text-[15px] font-semibold">Missing words</h3>
                 <span className="text-xs text-white/40">most asked, AI only</span>
               </div>
               {data.missing.length === 0 ? (
-                <p className="mt-3 text-sm text-white/45">No missing words waiting. Nice.</p>
+                <p className="mt-3 text-[15px] text-white/45">No missing words waiting. Nice.</p>
               ) : (
                 <div className="mt-3 max-h-[420px] space-y-2 overflow-y-auto pr-1">
                   {data.missing.map((row) => (
@@ -370,7 +370,7 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Check className="h-4 w-4 text-[#ffe066]" />
-                  <h3 className="text-sm font-semibold">Corrections</h3>
+                  <h3 className="text-[15px] font-semibold">Corrections</h3>
                   <span className="text-xs text-white/40">always win, every app</span>
                 </div>
                 <button
@@ -389,11 +389,11 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
                   value={filter}
                   onChange={(e) => setFilter(e.target.value)}
                   placeholder="Search corrections"
-                  className="w-full bg-transparent text-sm outline-none"
+                  className="w-full bg-transparent text-[15px] outline-none"
                 />
               </label>
               {corrections.length === 0 ? (
-                <p className="mt-3 text-sm text-white/45">
+                <p className="mt-3 text-[15px] text-white/45">
                   {filter ? 'No corrections match.' : 'No corrections yet. Add a missing word or a new correction.'}
                 </p>
               ) : (
@@ -401,12 +401,12 @@ const VerifiedCoverage = ({ token }: { token: () => Promise<string> }) => {
                   {corrections.map((c) => (
                     <div key={c.id} className="flex items-start justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-3">
                       <div className="min-w-0">
-                        <p className="text-sm">
+                        <p className="text-[15px]">
                           <span className="font-semibold">{c.text}</span>
                           <span className="mx-1.5 text-white/30">→</span>
                           <span className="text-[#7dffbe]">{c.translation}</span>
                         </p>
-                        <p className="mt-0.5 text-[11px] text-white/40">
+                        <p className="mt-0.5 text-[12px] text-white/40">
                           {sideLabel(c.source)} to {sideLabel(c.target)}
                           {c.note ? ` · ${c.note}` : ''}
                         </p>

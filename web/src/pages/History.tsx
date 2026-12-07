@@ -48,9 +48,9 @@ const HistoryPage = () => {
     <SiteLayout>
       <div className="mx-auto w-full max-w-3xl px-4 pt-5 sm:px-6 md:pt-10">
         <div className="mb-4 flex items-center">
-          <h1 className="flex-1 text-[28px] font-bold tracking-tight sm:text-3xl">{t('History')}</h1>
+          <h1 className="flex-1 text-[22px] font-semibold tracking-tight sm:text-[22px]">{t('History')}</h1>
           {items.length > 0 && (
-            <button type="button" onClick={() => setConfirmClear(true)} className="min-h-11 rounded-full px-4 text-sm font-semibold text-[#ff8a8a] hover:bg-white/5">
+            <button type="button" onClick={() => setConfirmClear(true)} className="min-h-11 rounded-full px-4 text-[15px] font-semibold text-[#ff8a8a] hover:bg-white/5">
               {t('Clear all')}
             </button>
           )}
@@ -84,7 +84,7 @@ const HistoryPage = () => {
               onClick={() => setFilter(f.id)}
               aria-pressed={filter === f.id}
               className={cn(
-                'min-h-9 shrink-0 rounded-full border px-4 text-sm font-semibold',
+                'min-h-9 shrink-0 rounded-full border px-4 text-[15px] font-semibold',
                 filter === f.id ? 'border-[#00f0ff]/50 bg-[#00f0ff]/15 text-[#00f0ff]' : 'border-white/20 bg-white/[0.06] text-white/80'
               )}
             >
@@ -96,12 +96,12 @@ const HistoryPage = () => {
         {filtered.length === 0 ? (
           <div className="flex flex-col items-center py-16 text-center">
             <HistoryIcon className="h-12 w-12 text-white/45" aria-hidden="true" />
-            <p className="mt-3 text-xl font-bold">{items.length === 0 ? t('No history yet') : t('No matches')}</p>
+            <p className="mt-3 text-xl font-semibold">{items.length === 0 ? t('No history yet') : t('No matches')}</p>
             <p className="mt-1 text-white/75">
               {items.length === 0 ? t('Your translations will appear here.') : t('Try a different word or filter.')}
             </p>
             {items.length === 0 && (
-              <Link to="/" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-sm font-semibold text-[#0b1020]">
+              <Link to="/" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-[15px] font-semibold text-[#0b1020]">
                 {t('Start translating')}
               </Link>
             )}

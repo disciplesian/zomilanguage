@@ -6,7 +6,7 @@ import { INFO, type InfoSection, type LegalPage } from '@/lib/infoPages';
 function SectionCard({ section, tint }: { section: InfoSection; tint?: 'cyan' | 'green' | 'pink' }) {
   return (
     <GlassCard tint={tint}>
-      <h2 id={section.id} className="scroll-mt-24 text-lg font-bold">{section.title}</h2>
+      <h2 id={section.id} className="scroll-mt-24 text-[17px] font-semibold">{section.title}</h2>
       <div className="mt-2 space-y-2.5 text-[15px] leading-relaxed text-white/85">
         {section.body && <p>{section.body}</p>}
         {section.paragraphs?.map((p) => <p key={p}>{p}</p>)}
@@ -28,7 +28,7 @@ export const AboutPage = () => {
     <SiteLayout>
       <div className="mx-auto w-full max-w-3xl px-4 pb-6 pt-8 text-center sm:px-6 md:pt-12">
         <img src="/zomi-logo.png" alt="" className="mx-auto h-20 w-20 rounded-2xl shadow-[0_0_30px_rgba(0,240,255,0.3)]" />
-        <h1 className="mt-4 text-3xl font-bold">Zomi Translator</h1>
+        <h1 className="mt-4 text-[22px] font-semibold">Zomi Translator</h1>
         <p className="mt-2 text-white/80">{INFO.about.tagline}</p>
       </div>
       <div className="mx-auto w-full max-w-3xl space-y-4 px-4 sm:px-6">
@@ -46,7 +46,7 @@ function Legal({ page }: { page: LegalPage }) {
       <PageHeader eyebrow="Legal" title={page.title} subtitle={`Last updated ${INFO.lastUpdated}`} />
       <div className="mx-auto w-full max-w-3xl space-y-4 px-4 sm:px-6">
         <GlassCard tint="cyan">
-          <h2 className="text-lg font-bold">In short</h2>
+          <h2 className="text-[17px] font-semibold">In short</h2>
           <ul className="mt-3 space-y-2">
             {page.summary.map((s) => (
               <li key={s} className="flex gap-2.5 text-[15px] leading-relaxed text-white/85">
@@ -74,14 +74,14 @@ export const HelpPage = () => (
     <div className="mx-auto w-full max-w-3xl space-y-4 px-4 sm:px-6">
       <a
         href={`mailto:${INFO.supportEmail}?subject=${encodeURIComponent('Zomi Translator support')}`}
-        className="flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-2xl bg-[#00f0ff] font-bold text-[#0b1020] transition-transform active:scale-[0.98]"
+        className="flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-2xl bg-[#00f0ff] font-semibold text-[#0b1020] transition-transform active:scale-[0.98]"
       >
         <Mail className="h-5 w-5" aria-hidden="true" />
         Email support
       </a>
-      <p className="text-center text-sm text-white/70">{INFO.supportEmail}</p>
+      <p className="text-center text-[15px] text-white/70">{INFO.supportEmail}</p>
 
-      <h2 className="pt-4 text-xl font-bold">Frequently asked questions</h2>
+      <h2 className="pt-4 text-xl font-semibold">Frequently asked questions</h2>
       <div className="space-y-3">
         {INFO.help.faqs.map((f) => (
           <details key={f.q} className="group rounded-2xl border border-white/20 bg-white/[0.07] p-5 backdrop-blur-xl">
@@ -94,7 +94,7 @@ export const HelpPage = () => (
         ))}
       </div>
 
-      <h2 className="pt-4 text-xl font-bold">Troubleshooting</h2>
+      <h2 className="pt-4 text-xl font-semibold">Troubleshooting</h2>
       <GlassCard tint="yellow">
         <ul className="space-y-3">
           {INFO.help.troubleshooting.map((t) => (

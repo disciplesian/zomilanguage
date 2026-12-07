@@ -61,6 +61,42 @@
     "Long-press a word to copy it": {
       "zomi": "Kammal khat teikhiat nadingin sawtpi nuai in",
       "status": "pending"
+    },
+    "Guided step 1 title": {
+      "zomi": "Lai khet in, ahih keileh na cih in",
+      "status": "pending"
+    },
+    "Guided step 1 sub": {
+      "zomi": "Ket in, ahih keileh cih in.",
+      "status": "pending"
+    },
+    "Guided step 2 title": {
+      "zomi": "Lim la in",
+      "status": "pending"
+    },
+    "Guided step 2 sub": {
+      "zomi": "Sign ahih keileh laigelh lim la in.",
+      "status": "pending"
+    },
+    "Guided step 3 title": {
+      "zomi": "Kammal deihsak in",
+      "status": "pending"
+    },
+    "Guided step 3 sub": {
+      "zomi": "Star dang in kammal na kom thei ding.",
+      "status": "pending"
+    },
+    "Skip": {
+      "zomi": "Khop in",
+      "status": "pending"
+    },
+    "Connecting...": {
+      "zomi": "Kituong lai hi",
+      "status": "pending"
+    },
+    "Translating with Zomi AI...": {
+      "zomi": "Zomi AI in letkhiat lai hi",
+      "status": "pending"
     }
   }
 }

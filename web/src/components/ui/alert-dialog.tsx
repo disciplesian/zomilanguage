@@ -60,7 +60,7 @@ const AlertDialogTitle = ({
   className,
   ...props
 }: React.ComponentPropsWithRef<typeof AlertDialogPrimitive.Title>) => (
-  <AlertDialogPrimitive.Title ref={ref} className={cn("text-lg font-semibold", className)} {...props} />
+  <AlertDialogPrimitive.Title ref={ref} className={cn("text-[17px] font-semibold", className)} {...props} />
 );
 AlertDialogTitle.displayName = AlertDialogPrimitive.Title.displayName;
 
@@ -69,7 +69,7 @@ const AlertDialogDescription = ({
   className,
   ...props
 }: React.ComponentPropsWithRef<typeof AlertDialogPrimitive.Description>) => (
-  <AlertDialogPrimitive.Description ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
+  <AlertDialogPrimitive.Description ref={ref} className={cn("text-[15px] text-muted-foreground", className)} {...props} />
 );
 AlertDialogDescription.displayName = AlertDialogPrimitive.Description.displayName;
 

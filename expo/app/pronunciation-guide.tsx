@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
   },
   infoCard: {
@@ -290,7 +290,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   infoText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
   },
@@ -326,7 +326,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   ruleSound: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.accent,
     fontWeight: '600' as const,
     marginBottom: 4,
@@ -375,7 +375,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   toneDescription: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     marginBottom: 10,
   },
@@ -469,7 +469,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   tipText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 24,
   },

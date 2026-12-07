@@ -460,7 +460,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     fontWeight: '600' as const,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
   },
   section: {
     marginBottom: 24,
@@ -506,14 +506,14 @@ const createStyles = (colors: any) => StyleSheet.create({
     gap: 10,
   },
   loveText: {
-    fontSize: 14,
+    fontSize: 15,
   },
   footer: {
     alignItems: 'center',
     paddingVertical: 12,
   },
   footerText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '500' as const,
   },
   footerSubtext: {
@@ -527,7 +527,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     marginBottom: 12,
   },
   scriptureVerse: {
-    fontSize: 14,
+    fontSize: 15,
     fontStyle: 'italic' as const,
     textAlign: 'center' as const,
     lineHeight: 22,
@@ -554,7 +554,7 @@ const createStyles = (colors: any) => StyleSheet.create({
     gap: 8,
   },
   themeChipText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600' as const,
   },
   dataHint: {

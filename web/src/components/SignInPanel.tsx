@@ -19,14 +19,14 @@ export function SignInPanel({
       <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#00f0ff]/30 bg-[#00f0ff]/10">
         <UserRound className="h-6 w-6 text-[#00f0ff]" />
       </span>
-      <h2 className="mt-5 text-xl font-bold">{title}</h2>
-      <p className="mt-2.5 text-sm leading-relaxed text-white/80">{message}</p>
+      <h2 className="mt-5 text-xl font-semibold">{title}</h2>
+      <p className="mt-2.5 text-[15px] leading-relaxed text-white/80">{message}</p>
 
       {error && (
         <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-3 text-left">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a8a]" />
           <div className="flex-1">
-            <p className="text-sm text-[#ffb3b3]">{error}</p>
+            <p className="text-[15px] text-[#ffb3b3]">{error}</p>
             <button
               type="button"
               onClick={clearError}
@@ -45,7 +45,7 @@ export function SignInPanel({
           </div>
         )}
         {noneEnabled && (
-          <p className="rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-white/70">
+          <p className="rounded-xl border border-white/10 bg-white/5 p-4 text-[15px] text-white/70">
             Sign-in is being set up and will be available soon. You can keep translating as a guest.
           </p>
         )}
@@ -108,7 +108,7 @@ export function SignInPanel({
       </div>
 
       {isSigningIn && (
-        <p className="mt-4 flex items-center justify-center gap-2 text-sm text-white/50">
+        <p className="mt-4 flex items-center justify-center gap-2 text-[15px] text-white/50">
           <LogIn className="h-4 w-4 animate-pulse" />
           Opening sign-in…
         </p>

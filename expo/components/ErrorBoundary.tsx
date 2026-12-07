@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   errorTitle: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600' as const,
     color: Colors.error,
     marginBottom: 8,

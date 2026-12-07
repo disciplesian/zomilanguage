@@ -48,7 +48,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <Link to="/" className="mb-8 flex items-center gap-3 px-2" aria-label="Zomi Translator home">
             <img src="/zomi-logo.png" alt="" className="h-10 w-10 rounded-xl object-cover shadow-[0_0_20px_rgba(0,240,255,0.25)]" />
             <span className="leading-tight">
-              <span className="block text-[13px] font-extrabold tracking-[0.08em] text-[#00d9ff]">ZOMI TRANSLATOR</span>
+              <span className="block text-[13px] font-semibold tracking-[0.08em] text-[#00d9ff]">ZOMI TRANSLATOR</span>
               <span className="block text-xs text-white/70">Zomi ⇄ English</span>
             </span>
           </Link>
@@ -85,7 +85,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-white/10 bg-[#2a2f45]/85 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl md:hidden">
             <img src="/zomi-logo.png" alt="" className="h-9 w-9 rounded-xl object-cover" />
             <span className="leading-tight">
-              <span className="block text-[13px] font-extrabold tracking-[0.08em] text-[#00d9ff]">ZOMI TRANSLATOR</span>
+              <span className="block text-[13px] font-semibold tracking-[0.08em] text-[#00d9ff]">ZOMI TRANSLATOR</span>
               <span className="block text-xs text-white/70">Zomi ⇄ English</span>
             </span>
           </header>
@@ -115,7 +115,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
                 to={item.to}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex min-h-[3.5rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors',
+                  'flex min-h-[3.5rem] flex-col items-center justify-center gap-1 text-[12px] font-semibold transition-colors',
                   active ? 'text-[#00f0ff]' : 'text-white/65'
                 )}
               >
@@ -145,7 +145,7 @@ export function PageHeader({
       {eyebrow && (
         <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#00f0ff]">{eyebrow}</p>
       )}
-      <h1 className="text-[28px] font-bold tracking-tight sm:text-4xl">{title}</h1>
+      <h1 className="text-[22px] font-semibold tracking-tight sm:text-[22px]">{title}</h1>
       {subtitle && <p className="mt-2 text-base leading-relaxed text-white/75">{subtitle}</p>}
     </div>
   );
@@ -203,7 +203,7 @@ export function RoleBadge({ role, verified }: { role: string; verified: boolean 
     <span className="inline-flex items-center gap-1.5">
       <span
         className={cn(
-          'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide',
+          'rounded-full border px-2.5 py-0.5 text-[12px] font-semibold uppercase tracking-wide',
           styles[role] ?? styles.user
         )}
       >

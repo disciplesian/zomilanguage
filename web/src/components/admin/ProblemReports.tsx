@@ -46,9 +46,9 @@ const ProblemReports = ({ token }: { token: () => Promise<string> }) => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Bug className="h-5 w-5 text-[#00f0ff]" />
-          <h2 className="text-lg font-semibold">Problem reports</h2>
+          <h2 className="text-[17px] font-semibold">Problem reports</h2>
           {crashes > 0 && (
-            <span className="rounded-full bg-[#ff5e5e]/15 px-2 py-0.5 text-[11px] font-bold text-[#ff8a8a]">
+            <span className="rounded-full bg-[#ff5e5e]/15 px-2 py-0.5 text-[12px] font-semibold text-[#ff8a8a]">
               {crashes} crash{crashes === 1 ? '' : 'es'}
             </span>
           )}
@@ -71,7 +71,7 @@ const ProblemReports = ({ token }: { token: () => Promise<string> }) => {
           ))}
         </div>
       </div>
-      <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-white/40">
+      <p className="mt-2 inline-flex items-center gap-1.5 text-[12px] text-white/40">
         <ShieldCheck className="h-3.5 w-3.5 text-[#00ff88]" />
         Counts and scrubbed error messages only. No users, devices, or translated text.
       </p>
@@ -81,13 +81,13 @@ const ProblemReports = ({ token }: { token: () => Promise<string> }) => {
           <Loader2 className="h-6 w-6 animate-spin text-[#00f0ff]" />
         </div>
       ) : query.isError ? (
-        <p className="mt-4 text-sm text-[#ffb3b3]">
+        <p className="mt-4 text-[15px] text-[#ffb3b3]">
           {query.error instanceof Error ? query.error.message : 'Could not load problem reports.'}
         </p>
       ) : rows.length === 0 ? (
         <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-[#00ff88]/25 bg-[#00ff88]/5 p-4">
           <CheckCircle2 className="h-5 w-5 text-[#00ff88]" />
-          <p className="text-sm text-white/70">No problems reported in this period.</p>
+          <p className="text-[15px] text-white/70">No problems reported in this period.</p>
         </div>
       ) : (
         <ul className="mt-4 space-y-2">
@@ -101,7 +101,7 @@ const ProblemReports = ({ token }: { token: () => Promise<string> }) => {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
                       <span className={cn('inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold', meta.tone)}>
                         <Icon className="h-3 w-3" />
                         {meta.label}
@@ -115,8 +115,8 @@ const ProblemReports = ({ token }: { token: () => Promise<string> }) => {
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-lg font-bold">{row.total}</p>
-                    <p className="text-[10px] text-white/35">{timeAgo(row.lastSeen)}</p>
+                    <p className="text-[17px] font-semibold">{row.total}</p>
+                    <p className="text-[12px] text-white/35">{timeAgo(row.lastSeen)}</p>
                   </div>
                 </div>
               </li>

@@ -34,9 +34,9 @@ function Tile({
 }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
-      <p className="text-2xl font-bold">{value}</p>
+      <p className="text-[22px] font-semibold">{value}</p>
       <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-white/40">{label}</p>
-      {hint && <p className={`mt-1 text-[11px] ${tone}`}>{hint}</p>}
+      {hint && <p className={`mt-1 text-[12px] ${tone}`}>{hint}</p>}
     </div>
   );
 }
@@ -58,7 +58,7 @@ function RateBanner({ usage }: { usage: AdminUsage }) {
         ) : (
           <AlertTriangle className={`h-5 w-5 ${style.text}`} />
         )}
-        <span className={`text-sm font-semibold capitalize ${style.text}`}>
+        <span className={`text-[15px] font-semibold capitalize ${style.text}`}>
           {rate.level === 'ok' ? 'Rate headroom is healthy' : `Rate-limit ${rate.level}`}
         </span>
         <span className="text-xs text-white/45">
@@ -75,7 +75,7 @@ function RateBanner({ usage }: { usage: AdminUsage }) {
           ))}
         </ul>
       )}
-      <p className="mt-2 text-[11px] text-white/35">
+      <p className="mt-2 text-[12px] text-white/35">
         Alert thresholds — warn at {rate.thresholds.rpmWarn} req/min, critical at{' '}
         {rate.thresholds.rpmCritical} req/min · errors warn {rate.thresholds.errorsWarn}/min,
         critical {rate.thresholds.errorsCritical}/min (env-tunable).
@@ -107,7 +107,7 @@ function HistoryChart({ history }: { history: AdminUsage['history'] }) {
           );
         })}
       </div>
-      <div className="mt-1.5 flex justify-between text-[10px] text-white/35">
+      <div className="mt-1.5 flex justify-between text-[12px] text-white/35">
         <span>{days[0]?.day}</span>
         <span>{days[days.length - 1]?.day}</span>
       </div>
@@ -117,7 +117,7 @@ function HistoryChart({ history }: { history: AdminUsage['history'] }) {
 
 function ModelTable({ rows }: { rows: AdminUsageModelRow[] }) {
   if (rows.length === 0) {
-    return <p className="mt-4 text-sm text-white/45">No model calls recorded yet today.</p>;
+    return <p className="mt-4 text-[15px] text-white/45">No model calls recorded yet today.</p>;
   }
   return (
     <div className="mt-4 space-y-2">
@@ -127,15 +127,15 @@ function ModelTable({ rows }: { rows: AdminUsageModelRow[] }) {
           className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3"
         >
           <div className="min-w-0">
-            <p className="truncate font-mono text-sm font-semibold text-[#00f0ff]/90">{row.model}</p>
+            <p className="truncate font-mono text-[15px] font-semibold text-[#00f0ff]/90">{row.model}</p>
             <p className="text-xs text-white/45">
               {fmt(row.promptTokens)} in · {fmt(row.outputTokens)} out
               {row.errors > 0 && <span className="text-[#ff8a8a]"> · {row.errors} errors</span>}
             </p>
           </div>
           <div className="text-right">
-            <p className="text-sm font-bold">{fmt(row.requests)}</p>
-            <p className="text-[11px] text-white/40">{usd(row.estimatedCostUsd)}</p>
+            <p className="text-[15px] font-semibold">{fmt(row.requests)}</p>
+            <p className="text-[12px] text-white/40">{usd(row.estimatedCostUsd)}</p>
           </div>
         </div>
       ))}
@@ -161,8 +161,8 @@ const UsageDashboard = ({ token }: { token: () => Promise<string> }) => {
   if (usageQuery.isError || !usageQuery.data) {
     return (
       <GlassCard className="mt-6">
-        <h2 className="text-lg font-semibold">AI usage & spend</h2>
-        <p className="mt-3 text-sm text-[#ffb3b3]">
+        <h2 className="text-[17px] font-semibold">AI usage & spend</h2>
+        <p className="mt-3 text-[15px] text-[#ffb3b3]">
           {usageQuery.error instanceof Error
             ? usageQuery.error.message
             : 'Could not load AI usage data.'}
@@ -179,9 +179,9 @@ const UsageDashboard = ({ token }: { token: () => Promise<string> }) => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Gauge className="h-5 w-5 text-[#00f0ff]" />
-          <h2 className="text-lg font-semibold">AI usage & spend</h2>
+          <h2 className="text-[17px] font-semibold">AI usage & spend</h2>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00ff88]/30 bg-[#00ff88]/10 px-3 py-1 text-[11px] font-semibold text-[#7dffbe]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#00ff88]/30 bg-[#00ff88]/10 px-3 py-1 text-[12px] font-semibold text-[#7dffbe]">
           <ShieldCheck className="h-3.5 w-3.5" />
           Aggregate only — no per-user data
         </span>
@@ -231,7 +231,7 @@ const UsageDashboard = ({ token }: { token: () => Promise<string> }) => {
           <Database className="mt-0.5 h-4 w-4 shrink-0 text-[#ffe066]" />
           <p className="text-xs leading-relaxed text-white/60">
             Usage history is not persisted yet — apply{' '}
-            <code className="rounded bg-black/30 px-1.5 py-0.5 font-mono text-[11px] text-[#ffe066]">
+            <code className="rounded bg-black/30 px-1.5 py-0.5 font-mono text-[12px] text-[#ffe066]">
               backend/sql/gemini-usage.sql
             </code>{' '}
             in the Supabase SQL Editor to keep 30-day history. Today&apos;s live numbers are always
@@ -241,7 +241,7 @@ const UsageDashboard = ({ token }: { token: () => Promise<string> }) => {
       )}
 
       {usage.lastFlushError && (
-        <p className="mt-2 flex items-center gap-1.5 text-[11px] text-[#ffb3b3]">
+        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#ffb3b3]">
           <Coins className="h-3.5 w-3.5" />
           Persist error: {usage.lastFlushError}
         </p>

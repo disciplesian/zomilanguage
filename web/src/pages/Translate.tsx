@@ -18,6 +18,7 @@ import {
 import { toast } from 'sonner';
 
 import { SiteLayout, GlassCard } from '@/components/SiteLayout';
+import { SiteHero } from '@/components/SiteHero';
 import { useAuth } from '@/lib/auth';
 import { getAnonymousId } from '@/lib/anonymousId';
 import { instantTranslation } from '@/lib/dictionary';
@@ -322,13 +323,15 @@ const Translate = () => {
   return (
     <SiteLayout>
       <div className="mx-auto w-full max-w-6xl px-4 pt-5 sm:px-6 md:pt-10">
+        <SiteHero />
+
         <div className="mb-5 hidden md:block">
-          <h1 className="text-3xl font-bold tracking-tight">{t('Translate')}</h1>
-          <p className="mt-1 text-sm text-white/70">{t('Free, instant Zomi ⇄ English. No sign-in needed.')}</p>
+          <h2 className="text-[22px] font-semibold tracking-tight">{t('Translate')}</h2>
+          <p className="mt-1 text-[15px] text-white/70">{t('Free, instant Zomi ⇄ English. No sign-in needed.')}</p>
         </div>
 
         {showWhatsNew && (
-          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#ffd000]/30 bg-gradient-to-r from-[#ffd000]/[0.12] to-[#00f0ff]/[0.06] px-4 py-3 text-sm">
+          <div className="mb-3 flex items-center gap-3 rounded-2xl border border-[#ffd000]/30 bg-gradient-to-r from-[#ffd000]/[0.12] to-[#00f0ff]/[0.06] px-4 py-3 text-[15px]">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#ffd000]/15">
               <Megaphone className="h-4 w-4 text-[#ffd000]" aria-hidden="true" />
             </span>
@@ -358,7 +361,7 @@ const Translate = () => {
         )}
 
         {showBanner && (
-          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-sm">
+          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-3 text-[15px]">
             <span className="flex-1 text-white/80">Get Zomi Translator on your phone.</span>
             <a href="https://apps.apple.com/app/id6843541330" target="_blank" rel="noreferrer" className="font-semibold text-[#00f0ff] hover:underline">App Store</a>
             <a href="https://play.google.com/store/apps/details?id=com.zomitranslator.app" target="_blank" rel="noreferrer" className="font-semibold text-[#00f0ff] hover:underline">Google Play</a>
@@ -377,7 +380,7 @@ const Translate = () => {
         )}
 
         {!online && (
-          <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-[#ffd000]/35 bg-[#ffd000]/10 px-4 py-3 text-sm font-medium text-[#ffd000]">
+          <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-[#ffd000]/35 bg-[#ffd000]/10 px-4 py-3 text-[15px] font-medium text-[#ffd000]">
             <WifiOff className="h-4 w-4" aria-hidden="true" />
             {t('Offline: dictionary words still work.')}
           </div>
@@ -385,7 +388,7 @@ const Translate = () => {
 
         {prefsLoaded && !consent && (
           <GlassCard tint="cyan" className="mb-4">
-            <p className="text-sm leading-relaxed text-white/85">
+            <p className="text-[15px] leading-relaxed text-white/85">
               Dictionary words are translated in your browser. Sentences are sent securely to the Zomi AI translation
               service, which uses a third-party AI provider, with a secure backup AI service. Your text is not used to identify
               you. See the <Link to="/privacy" className="text-[#00f0ff] underline">Privacy Policy</Link>.
@@ -393,7 +396,7 @@ const Translate = () => {
             <button
               type="button"
               onClick={acceptConsent}
-              className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-sm font-semibold text-[#0b1020] transition-transform active:scale-95"
+              className="mt-3 inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-[15px] font-semibold text-[#0b1020] transition-transform active:scale-95"
             >
               Agree &amp; continue
             </button>
@@ -424,7 +427,7 @@ const Translate = () => {
           {/* Input */}
           <GlassCard tint="purple" className="flex flex-col">
             <div className="mb-2 flex items-center">
-              <span className="flex-1 text-sm font-semibold">{sourceLabel}</span>
+              <span className="flex-1 text-[15px] font-semibold">{sourceLabel}</span>
               <button type="button" onClick={() => void paste()} aria-label="Paste" className="flex h-11 w-11 items-center justify-center rounded-full text-white/80 hover:bg-white/10">
                 <ClipboardPaste className="h-5 w-5" />
               </button>
@@ -465,9 +468,9 @@ const Translate = () => {
           {/* Output */}
           <GlassCard tint="green" className="flex flex-col">
             <div className="mb-2 flex items-center gap-2">
-              <span className="text-sm font-semibold">{targetLabel}</span>
+              <span className="text-[15px] font-semibold">{targetLabel}</span>
               {isVerified && output && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#1d9bf0]/20 px-2 py-0.5 text-[11px] font-bold text-[#7cc8ff]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#1d9bf0]/20 px-2 py-0.5 text-[12px] font-semibold text-[#7cc8ff]">
                   <BadgeCheck className="h-3 w-3" aria-hidden="true" />
                   {t('Verified')}
                 </span>
@@ -478,7 +481,7 @@ const Translate = () => {
                   <span
                     title={`Translation confidence: ${confidence}%. ${level.hint}`}
                     aria-label={`Confidence ${level.label}, ${confidence} percent. ${level.hint}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums"
+                    className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[12px] font-semibold tabular-nums"
                     style={{ color: level.color, borderColor: `${level.color}55`, backgroundColor: `${level.color}1a` }}
                   >
                     <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: level.color }} aria-hidden="true" />
@@ -519,14 +522,14 @@ const Translate = () => {
                   {isLimit ? <Sparkles className="h-5 w-5 text-[#00f0ff]" /> : null}
                   <p className="text-[15px] leading-relaxed text-white/85">{error}</p>
                   {isLimit ? (
-                    <Link to="/settings" className="inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-sm font-semibold text-[#0b1020]">
+                    <Link to="/settings" className="inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-[15px] font-semibold text-[#0b1020]">
                       {t('Sign in')}
                     </Link>
                   ) : !consent ? (
                     <button
                       type="button"
                       onClick={acceptConsent}
-                      className="inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-sm font-semibold text-[#0b1020] transition-transform active:scale-95"
+                      className="inline-flex min-h-11 items-center rounded-full bg-[#00f0ff] px-5 text-[15px] font-semibold text-[#0b1020] transition-transform active:scale-95"
                     >
                       Agree &amp; continue
                     </button>
@@ -534,7 +537,7 @@ const Translate = () => {
                     <button
                       type="button"
                       onClick={() => void runTranslation(input.trim(), source, true)}
-                      className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-5 text-sm font-semibold"
+                      className="inline-flex min-h-11 items-center rounded-full bg-white/10 px-5 text-[15px] font-semibold"
                     >
                       {t('Try again')}
                     </button>
@@ -553,7 +556,7 @@ const Translate = () => {
             </div>
             {alternatives.length > 0 && hasResult && (
               <div className="mt-3">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-white/60">Also</p>
+                <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-white/60">Also</p>
                 <div className="flex flex-wrap gap-2">
                   {alternatives.map((alt, i) => (
                     <button
@@ -564,7 +567,7 @@ const Translate = () => {
                         setOutput(alt);
                         setAlternatives(alternatives.map((a, j) => (j === i ? previous : a)));
                       }}
-                      className="min-h-9 rounded-full border border-white/25 bg-white/10 px-3.5 text-sm transition-colors hover:border-[#00f0ff]/50"
+                      className="min-h-9 rounded-full border border-white/25 bg-white/10 px-3.5 text-[15px] transition-colors hover:border-[#00f0ff]/50"
                     >
                       {alt}
                     </button>
@@ -576,7 +579,7 @@ const Translate = () => {
         </div>
 
         {freeLeft !== null && freeLeft > 0 && !user && (
-          <p className="mt-3 text-center text-sm text-white/65">{t('Free today')}: {freeLeft.toLocaleString()} {t('words left')}</p>
+          <p className="mt-3 text-center text-[15px] text-white/65">{t('Free today')}: {freeLeft.toLocaleString()} {t('words left')}</p>
         )}
       </div>
     </SiteLayout>

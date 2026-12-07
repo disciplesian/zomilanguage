@@ -73,7 +73,7 @@ const ReportedTranslations = ({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Flag className="h-5 w-5 text-[#ff9ecb]" />
-          <h2 className="text-lg font-semibold">Reported translations</h2>
+          <h2 className="text-[17px] font-semibold">Reported translations</h2>
         </div>
         <Count n={rows.length} label="open" />
       </div>
@@ -94,15 +94,15 @@ const ReportedTranslations = ({
                 <div className="grid gap-3 md:grid-cols-2">
                   <div>
                     <p className="text-xs font-medium text-white/45">{langName(row.sourceLang)}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-white">{row.sourceText}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-[15px] text-white">{row.sourceText}</p>
                   </div>
                   <div>
                     <p className="text-xs font-medium text-white/45">{langName(row.targetLang)} · what the app said</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm text-[#ffb3b3]">{row.translatedText}</p>
+                    <p className="mt-1 whitespace-pre-wrap text-[15px] text-[#ffb3b3]">{row.translatedText}</p>
                   </div>
                 </div>
                 {row.reason ? (
-                  <p className="mt-3 text-sm text-white/75">
+                  <p className="mt-3 text-[15px] text-white/75">
                     <span className="text-xs text-white/45">Reason: </span>
                     {row.reason}
                   </p>

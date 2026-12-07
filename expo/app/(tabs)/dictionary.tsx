@@ -683,11 +683,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   exampleEnglish: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.text,
   },
   exampleZomi: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.primaryLight,
     marginTop: 3,
   },
@@ -698,12 +698,12 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   relatedEnglish: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: Colors.text,
   },
   relatedZomi: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.primaryLight,
     flexShrink: 1,
   },
@@ -749,7 +749,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     marginTop: 4,
   },
@@ -783,7 +783,7 @@ const styles = StyleSheet.create({
   },
   suggestionText: {
     flexShrink: 1,
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: Colors.text,
   },
@@ -925,7 +925,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   aiLoadingText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
   },
   aiResult: {

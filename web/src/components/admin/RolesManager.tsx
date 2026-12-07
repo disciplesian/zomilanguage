@@ -88,7 +88,7 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
           )}
         </div>
         {pending.length === 0 ? (
-          <p className="mt-4 text-sm text-white/45">No verification requests are waiting.</p>
+          <p className="mt-4 text-[15px] text-white/45">No verification requests are waiting.</p>
         ) : (
           <div className="mt-4 space-y-3">
             {pending.map((record) => (
@@ -96,7 +96,7 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
                 <p className="font-medium">{record.name ?? record.email}</p>
                 <p className="text-xs text-white/45">{record.email}</p>
                 {record.verificationReason && (
-                  <p className="mt-2.5 rounded-lg border border-white/10 bg-black/20 p-3 text-sm leading-relaxed text-white/70">
+                  <p className="mt-2.5 rounded-lg border border-white/10 bg-black/20 p-3 text-[15px] leading-relaxed text-white/70">
                     {record.verificationReason}
                   </p>
                 )}
@@ -105,7 +105,7 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
                     type="button"
                     disabled={verificationMutation.isPending}
                     onClick={() => verificationMutation.mutate({ userId: record.userId, decision: 'approve' })}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#00ff88] px-4 text-sm font-semibold text-[#10131f] disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#00ff88] px-4 text-[15px] font-semibold text-[#10131f] disabled:opacity-50"
                   >
                     <Check className="h-4 w-4" /> Approve
                   </button>
@@ -113,7 +113,7 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
                     type="button"
                     disabled={verificationMutation.isPending}
                     onClick={() => verificationMutation.mutate({ userId: record.userId, decision: 'reject' })}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 px-4 text-sm font-semibold text-white/70 hover:text-[#ff8a8a] disabled:opacity-50"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/20 px-4 text-[15px] font-semibold text-white/70 hover:text-[#ff8a8a] disabled:opacity-50"
                   >
                     Reject
                   </button>
@@ -149,7 +149,7 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
         {roleMutation.isError && (
           <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-3.5">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#ff8a8a]" />
-            <p className="text-sm text-[#ffb3b3]">
+            <p className="text-[15px] text-[#ffb3b3]">
               {roleMutation.error instanceof Error ? roleMutation.error.message : 'Could not change the role.'}
             </p>
           </div>
@@ -160,11 +160,11 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
             <Loader2 className="h-6 w-6 animate-spin text-[#00f0ff]" />
           </div>
         ) : error ? (
-          <p className="mt-4 text-sm text-[#ffb3b3]">
+          <p className="mt-4 text-[15px] text-[#ffb3b3]">
             {error instanceof Error ? error.message : 'Could not load users.'}
           </p>
         ) : filtered.length === 0 ? (
-          <p className="mt-4 text-sm text-white/45">No users match that search.</p>
+          <p className="mt-4 text-[15px] text-white/45">No users match that search.</p>
         ) : (
           <div className="mt-4 space-y-2.5">
             {filtered.map((record) => {
@@ -203,7 +203,7 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
                             setNote('');
                             roleMutation.reset();
                           }}
-                          className="inline-flex min-h-11 items-center rounded-lg border border-white/15 px-4 text-sm font-semibold text-white/80 hover:border-[#00f0ff]/50 hover:text-white"
+                          className="inline-flex min-h-11 items-center rounded-lg border border-white/15 px-4 text-[15px] font-semibold text-white/80 hover:border-[#00f0ff]/50 hover:text-white"
                         >
                           {open ? 'Cancel' : 'Change role'}
                         </button>
@@ -217,7 +217,7 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
                             decision: record.verified ? 'reject' : 'approve',
                           })
                         }
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 px-3.5 text-sm font-semibold text-white/65 hover:text-[#63c0ff] disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-white/15 px-3.5 text-[15px] font-semibold text-white/65 hover:text-[#63c0ff] disabled:opacity-50"
                       >
                         {record.verified ? <ShieldOff className="h-4 w-4" /> : <Shield className="h-4 w-4" />}
                         {record.verified ? 'Revoke' : 'Verify'}
@@ -239,7 +239,7 @@ export default function RolesManager({ token, me, users, isLoading, error }: Pro
                                 : 'border-white/10 hover:border-white/25'
                             }`}
                           >
-                            <p className="text-sm font-semibold">{option.label}</p>
+                            <p className="text-[15px] font-semibold">{option.label}</p>
                             <p className="mt-0.5 text-xs text-white/45">{option.hint}</p>
                           </button>
                         ))}

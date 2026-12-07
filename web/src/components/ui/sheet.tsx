@@ -72,7 +72,7 @@ const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 SheetFooter.displayName = "SheetFooter";
 
 const SheetTitle = ({ ref, className, ...props }: React.ComponentPropsWithRef<typeof SheetPrimitive.Title>) => (
-  <SheetPrimitive.Title ref={ref} className={cn("text-lg font-semibold text-foreground", className)} {...props} />
+  <SheetPrimitive.Title ref={ref} className={cn("text-[17px] font-semibold text-foreground", className)} {...props} />
 );
 SheetTitle.displayName = SheetPrimitive.Title.displayName;
 
@@ -81,7 +81,7 @@ const SheetDescription = ({
   className,
   ...props
 }: React.ComponentPropsWithRef<typeof SheetPrimitive.Description>) => (
-  <SheetPrimitive.Description ref={ref} className={cn("text-sm text-muted-foreground", className)} {...props} />
+  <SheetPrimitive.Description ref={ref} className={cn("text-[15px] text-muted-foreground", className)} {...props} />
 );
 SheetDescription.displayName = SheetPrimitive.Description.displayName;
 

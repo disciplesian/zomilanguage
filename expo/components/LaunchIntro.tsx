@@ -4,13 +4,15 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 
 import AnimatedLogo, { type AnimatedLogoMode } from '@/components/AnimatedLogo';
+import GuidedFirstUse from '@/components/GuidedFirstUse';
 import LanguageChooser from '@/components/LanguageChooser';
 import { useUiLanguage, type UiLanguage } from '@/contexts/UiLanguageContext';
 
 const INTRO_KEY = '@zomi_intro_seen';
+const GUIDED_KEY = '@zomi_guided_seen';
 const native = Platform.OS !== 'web';
 
-type Phase = 'loading' | 'logo' | 'choose' | 'leaving' | 'gone';
+type Phase = 'loading' | 'logo' | 'choose' | 'guided' | 'leaving' | 'gone';
 
 /**
  * Overlay above the app on launch. The app renders underneath at the same time,
@@ -55,7 +57,16 @@ export default function LaunchIntro() {
   const onChoose = useCallback(
     (lang: UiLanguage) => {
       setLanguage(lang);
-      leave();
+      AsyncStorage.getItem(GUIDED_KEY)
+        .then((seen) => {
+          if (!seen) {
+            AsyncStorage.setItem(GUIDED_KEY, '1').catch(() => {});
+            setPhase('guided');
+          } else {
+            leave();
+          }
+        })
+        .catch(() => leave());
     },
     [setLanguage, leave]
   );
@@ -74,6 +85,8 @@ export default function LaunchIntro() {
       />
       {phase === 'choose' ? (
         <LanguageChooser onChoose={onChoose} />
+      ) : phase === 'guided' ? (
+        <GuidedFirstUse onDone={leave} />
       ) : phase === 'logo' || phase === 'leaving' ? (
         <Pressable
           style={styles.center}

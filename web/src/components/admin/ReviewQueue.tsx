@@ -59,7 +59,7 @@ const ReviewQueue = ({ token, canApprove }: { token: TokenGetter; canApprove: bo
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Inbox className="h-5 w-5 text-[#7dffbe]" />
-          <h2 className="text-lg font-semibold">Review queue</h2>
+          <h2 className="text-[17px] font-semibold">Review queue</h2>
         </div>
         <Count n={rows.length} label="waiting" />
       </div>
@@ -105,7 +105,7 @@ const ReviewQueue = ({ token, canApprove }: { token: TokenGetter; canApprove: bo
                     {row.partOfSpeech ? <span className="text-xs text-white/45">{row.partOfSpeech}</span> : null}
                   </div>
                 )}
-                {row.example ? <p className="mt-2 text-sm italic text-white/65">“{row.example}”</p> : null}
+                {row.example ? <p className="mt-2 text-[15px] italic text-white/65">“{row.example}”</p> : null}
                 <p className="mt-2 text-xs text-white/40">
                   {row.by} · {formatWhen(row.createdAt)}
                 </p>

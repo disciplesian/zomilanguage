@@ -103,3 +103,24 @@ All colors MUST be HSL.
     @apply bg-background text-foreground;
   }
 }
+
+/* Hero logo glow on the home page. Calm and slow; off under reduced motion. */
+@keyframes zomi-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.25));
+  }
+  50% {
+    filter: drop-shadow(0 0 26px rgba(0, 240, 255, 0.55));
+  }
+}
+
+.zomi-glow {
+  animation: zomi-glow 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zomi-glow {
+    animation: none;
+  }
+}

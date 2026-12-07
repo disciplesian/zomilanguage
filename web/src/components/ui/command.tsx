@@ -38,7 +38,7 @@ const CommandInput = ({ ref, className, ...props }: React.ComponentPropsWithRef<
     <CommandPrimitive.Input
       ref={ref}
       className={cn(
-        "flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-11 w-full rounded-md bg-transparent py-3 text-[15px] outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
@@ -59,7 +59,7 @@ const CommandList = ({ ref, className, ...props }: React.ComponentPropsWithRef<t
 CommandList.displayName = CommandPrimitive.List.displayName;
 
 const CommandEmpty = ({ ref, ...props }: React.ComponentPropsWithRef<typeof CommandPrimitive.Empty>) => (
-  <CommandPrimitive.Empty ref={ref} className="py-6 text-center text-sm" {...props} />
+  <CommandPrimitive.Empty ref={ref} className="py-6 text-center text-[15px]" {...props} />
 );
 
 CommandEmpty.displayName = CommandPrimitive.Empty.displayName;
@@ -90,7 +90,7 @@ const CommandItem = ({ ref, className, ...props }: React.ComponentPropsWithRef<t
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none data-[disabled=true]:pointer-events-none data-[selected='true']:bg-accent data-[selected=true]:text-accent-foreground data-[disabled=true]:opacity-50",
+      "relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-[15px] outline-none data-[disabled=true]:pointer-events-none data-[selected='true']:bg-accent data-[selected=true]:text-accent-foreground data-[disabled=true]:opacity-50",
       className,
     )}
     {...props}

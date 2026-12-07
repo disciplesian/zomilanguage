@@ -15,15 +15,15 @@ const n = (v: number | undefined): string => Number(v ?? 0).toLocaleString();
 function Tile({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone: string }) {
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
-      <p className={`text-2xl font-bold ${tone}`}>{value}</p>
+      <p className={`text-[22px] font-semibold ${tone}`}>{value}</p>
       <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-white/40">{label}</p>
-      {hint && <p className="mt-1 text-[11px] text-white/40">{hint}</p>}
+      {hint && <p className="mt-1 text-[12px] text-white/40">{hint}</p>}
     </div>
   );
 }
 
 const inputClass =
-  'w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm outline-none focus:border-[#00f0ff]/60';
+  'w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-[15px] outline-none focus:border-[#00f0ff]/60';
 
 /** Monday 00:00 UTC after the given week start, shown in the admin's time. */
 function nextReset(weekStart: string | undefined): string {
@@ -98,9 +98,9 @@ const DocumentLimits = ({ token }: { token: () => Promise<string> }) => {
     <GlassCard className="mt-6">
       <div className="flex items-center gap-2">
         <FileText className="h-5 w-5 text-[#00f0ff]" />
-        <h2 className="text-lg font-semibold">Documents</h2>
+        <h2 className="text-[17px] font-semibold">Documents</h2>
       </div>
-      <p className="mt-2 text-[11px] text-white/40">
+      <p className="mt-2 text-[12px] text-white/40">
         Signed-in users only. The weekly count resets every Monday at 00:00 UTC. Deleting a document does not give
         the allowance back.
       </p>
@@ -110,7 +110,7 @@ const DocumentLimits = ({ token }: { token: () => Promise<string> }) => {
           <Loader2 className="h-6 w-6 animate-spin text-[#00f0ff]" />
         </div>
       ) : query.isError || !data ? (
-        <p className="mt-4 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-4 text-sm text-[#ffb3b3]">
+        <p className="mt-4 rounded-xl border border-[#ff5e5e]/30 bg-[#ff5e5e]/10 p-4 text-[15px] text-[#ffb3b3]">
           {query.error instanceof Error ? query.error.message : 'Could not load documents.'}
         </p>
       ) : (
@@ -149,7 +149,7 @@ const DocumentLimits = ({ token }: { token: () => Promise<string> }) => {
                 saveSettings.mutate();
               }}
             >
-              <h3 className="text-sm font-semibold">Limits for everyone</h3>
+              <h3 className="text-[15px] font-semibold">Limits for everyone</h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <label className="text-xs text-white/55">
                   Documents a week
@@ -175,14 +175,14 @@ const DocumentLimits = ({ token }: { token: () => Promise<string> }) => {
                   />
                 </label>
               </div>
-              <p className="mt-2 text-[11px] text-white/40">
+              <p className="mt-2 text-[12px] text-white/40">
                 A longer document is offered split into parts. Only admins can change this; every change goes to the
                 audit log.
               </p>
               <button
                 type="submit"
                 disabled={!changed || saveSettings.isPending}
-                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#00f0ff] px-3 py-2 text-sm font-semibold text-[#10131f] transition-transform hover:scale-[1.02] disabled:opacity-40"
+                className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#00f0ff] px-3 py-2 text-[15px] font-semibold text-[#10131f] transition-transform hover:scale-[1.02] disabled:opacity-40"
               >
                 {saveSettings.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 Save limits
@@ -192,7 +192,7 @@ const DocumentLimits = ({ token }: { token: () => Promise<string> }) => {
             <div className="rounded-xl border border-white/10 bg-black/20 p-4">
               <div className="flex items-center gap-2">
                 <UserCog className="h-4 w-4 text-[#ffe066]" />
-                <h3 className="text-sm font-semibold">Personal weekly limits</h3>
+                <h3 className="text-[15px] font-semibold">Personal weekly limits</h3>
               </div>
               <form
                 className="mt-3 flex flex-wrap gap-2"
@@ -219,15 +219,15 @@ const DocumentLimits = ({ token }: { token: () => Promise<string> }) => {
                 <button
                   type="submit"
                   disabled={saveUser.isPending || !userId.trim() || userLimit === ''}
-                  className="inline-flex items-center gap-1 rounded-lg bg-[#ffd000] px-3 py-2 text-sm font-semibold text-[#10131f] disabled:opacity-40"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#ffd000] px-3 py-2 text-[15px] font-semibold text-[#10131f] disabled:opacity-40"
                 >
                   {saveUser.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                   Set
                 </button>
               </form>
-              <p className="mt-2 text-[11px] text-white/40">Copy the user ID from the Users list. 0 turns documents off for that person.</p>
+              <p className="mt-2 text-[12px] text-white/40">Copy the user ID from the Users list. 0 turns documents off for that person.</p>
               {data.userLimits.length === 0 ? (
-                <p className="mt-3 text-sm text-white/45">Everyone uses the shared limit.</p>
+                <p className="mt-3 text-[15px] text-white/45">Everyone uses the shared limit.</p>
               ) : (
                 <div className="mt-3 max-h-[260px] space-y-2 overflow-y-auto pr-1">
                   {data.userLimits.map((u) => (
@@ -236,8 +236,8 @@ const DocumentLimits = ({ token }: { token: () => Promise<string> }) => {
                       className="flex items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2"
                     >
                       <div className="min-w-0">
-                        <p className="truncate text-sm">{u.email ?? u.userId}</p>
-                        <p className="text-[11px] text-white/40">
+                        <p className="truncate text-[15px]">{u.email ?? u.userId}</p>
+                        <p className="text-[12px] text-white/40">
                           {u.weeklyLimit} a week{u.email ? ` · ${u.userId}` : ''}
                         </p>
                       </div>

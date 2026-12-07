@@ -48,7 +48,7 @@ function Phone({ title, body, android }: { title: string; body: string; android:
         android ? 'rounded-[20px]' : 'rounded-[30px]'
       }`}
     >
-      <div className="flex items-center justify-between px-1.5 pt-1.5 text-[10px] font-semibold text-white">
+      <div className="flex items-center justify-between px-1.5 pt-1.5 text-[12px] font-semibold text-white">
         <span>9:41</span>
         {android ? (
           <span className="h-2 w-2 rounded-full bg-black" />
@@ -57,7 +57,7 @@ function Phone({ title, body, android }: { title: string; body: string; android:
         )}
         <span className="tracking-tighter">▮▮▮</span>
       </div>
-      <p className={`my-2.5 text-sm text-white ${android ? 'ml-1 font-medium' : 'text-center font-semibold'}`}>
+      <p className={`my-2.5 text-[15px] text-white ${android ? 'ml-1 font-medium' : 'text-center font-semibold'}`}>
         Zomi Translator
       </p>
       <AppCard title={title} body={body} android={android} />
@@ -73,14 +73,14 @@ function Browser({ title, body }: { title: string; body: string }) {
         <span className="h-2 w-2 rounded-full bg-[#ff5f57]" />
         <span className="h-2 w-2 rounded-full bg-[#febc2e]" />
         <span className="h-2 w-2 rounded-full bg-[#28c840]" />
-        <span className="ml-1 flex min-w-0 flex-1 items-center gap-1 rounded-md bg-white/[0.08] px-2 py-0.5 text-[10px] text-white/60">
+        <span className="ml-1 flex min-w-0 flex-1 items-center gap-1 rounded-md bg-white/[0.08] px-2 py-0.5 text-[12px] text-white/60">
           <Lock className="h-2.5 w-2.5" aria-hidden /> zomitranslator.com
         </span>
       </div>
       <div className="p-2.5">
         <div className="mb-2.5 flex items-center gap-1.5">
           <img src="/icon.png" alt="" width={16} height={16} className="h-4 w-4 rounded" />
-          <span className="text-[11px] font-semibold text-white">Zomi Translator</span>
+          <span className="text-[12px] font-semibold text-white">Zomi Translator</span>
         </div>
         <div className="origin-top-left">
           <AnnouncementCard title={title} body={body} className="!px-3 !py-2.5 [&_p]:!text-xs" />

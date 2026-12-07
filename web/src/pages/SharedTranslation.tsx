@@ -85,7 +85,7 @@ function TranslationPanel({
             {language}
           </span>
           {confidence !== undefined && confidence > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#63C0FF]/10 px-2 py-0.5 text-[11px] font-medium text-[#63C0FF]">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#63C0FF]/10 px-2 py-0.5 text-[12px] font-medium text-[#63C0FF]">
               <BadgeCheck size={12} />
               Official · {confidence}% confidence
             </span>
@@ -131,7 +131,7 @@ const SharedTranslation = () => {
       <div className="mx-auto w-full max-w-3xl px-5 pb-20">
         {isLoading && (
           <GlassCard>
-            <div className="flex items-center gap-3 text-sm text-white/60">
+            <div className="flex items-center gap-3 text-[15px] text-white/60">
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-cyan-300/70 border-t-transparent" />
               Loading translation…
             </div>
@@ -140,14 +140,14 @@ const SharedTranslation = () => {
 
         {isError && (
           <GlassCard>
-            <p className="text-sm text-white/70">
+            <p className="text-[15px] text-white/70">
               {error instanceof Error && error.message === 'not_found'
                 ? 'This shared translation could not be found. The link may have expired or been mistyped.'
                 : 'We could not load this shared translation right now. Please check your connection and try again.'}
             </p>
             <Link
               to="/translate"
-              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-cyan-300/90 px-4 py-2 text-sm font-semibold text-[#0B1226] transition hover:bg-cyan-200"
+              className="mt-4 inline-flex items-center gap-2 rounded-lg bg-cyan-300/90 px-4 py-2 text-[15px] font-semibold text-[#0B1226] transition hover:bg-cyan-200"
             >
               Translate your own text
             </Link>
@@ -179,7 +179,7 @@ const SharedTranslation = () => {
               <button
                 type="button"
                 onClick={copyLink}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.06] px-3.5 py-2 text-sm font-medium text-white/80 transition hover:border-cyan-300/40 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.06] px-3.5 py-2 text-[15px] font-medium text-white/80 transition hover:border-cyan-300/40 hover:text-white"
               >
                 {copiedLink ? (
                   <Check size={15} className="text-emerald-400" />
@@ -190,7 +190,7 @@ const SharedTranslation = () => {
               </button>
               <Link
                 to="/translate"
-                className="ml-auto inline-flex items-center gap-2 rounded-lg bg-cyan-300/90 px-4 py-2 text-sm font-semibold text-[#0B1226] transition hover:bg-cyan-200"
+                className="ml-auto inline-flex items-center gap-2 rounded-lg bg-cyan-300/90 px-4 py-2 text-[15px] font-semibold text-[#0B1226] transition hover:bg-cyan-200"
               >
                 Translate your own text
               </Link>

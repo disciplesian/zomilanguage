@@ -317,7 +317,7 @@ const styles = StyleSheet.create({
   },
   infoText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 20,
   },
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.accent,
   },
   typeLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: Colors.textSecondary,
   },

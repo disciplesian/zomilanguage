@@ -35,8 +35,8 @@ export function AnnouncementCard({
     >
       <img src="/icon.png" alt="" width={32} height={32} className="h-8 w-8 shrink-0 rounded-lg ring-1 ring-white/20" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-white">{title}</p>
-        <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-white/75">{body}</p>
+        <p className="text-[15px] font-semibold text-white">{title}</p>
+        <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] text-white/75">{body}</p>
       </div>
       <button
         type="button"

@@ -103,6 +103,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.25)',
   },
   title: { fontSize: 15, fontWeight: '600', color: Colors.text, marginBottom: 2 },
-  body: { fontSize: 14, lineHeight: 20, color: Colors.textSecondary },
+  body: { fontSize: 15, lineHeight: 20, color: Colors.textSecondary },
   close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -10 },
 });

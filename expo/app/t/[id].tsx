@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   subtitle: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     marginTop: 4,
   },
@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   bodyText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
   },

@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   version: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
   },
   missionCard: {
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   missionText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
   },
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   scriptureLabel: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600' as const,
     color: Colors.tertiary,
     textTransform: 'uppercase' as const,
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   infoText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
     marginBottom: 12,
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
   },
   featureText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 20,
   },
@@ -300,13 +300,13 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   sourceText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
     marginBottom: 12,
   },
   sourceLink: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600' as const,
     color: Colors.success,
   },
@@ -326,13 +326,13 @@ const styles = StyleSheet.create({
     color: Colors.text,
   },
   teamText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
     marginBottom: 12,
   },
   blessingText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
     fontStyle: 'italic' as const,
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   disclaimerText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
   },
@@ -357,7 +357,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   footerText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     fontWeight: '500' as const,
   },

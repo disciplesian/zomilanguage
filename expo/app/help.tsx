@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   faqAnswer: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     lineHeight: 22,
   },

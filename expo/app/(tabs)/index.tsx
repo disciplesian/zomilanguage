@@ -56,6 +56,7 @@ import { offlineLookup, OFFLINE_ENTRY_COUNT } from '@/constants/offlineDictionar
 
 
 import GlassCard from '@/components/GlassCard';
+import HornbillLoader from '@/components/HornbillLoader';
 import TypingDots from '@/components/TypingDots';
 
 import Colors from '@/constants/colors';
@@ -1159,10 +1160,7 @@ export default function TranslatorScreen() {
             >
               {isTranslating && !outputText ? (
                 <View style={styles.loadingContainer}>
-                  <TypingDots color={Colors.accent} dotSize={9} />
-                  <Text style={styles.loadingText}>
-                    {stream.isRetrying ? 'Connecting...' : 'Translating with Zomi AI...'}
-                  </Text>
+                  <HornbillLoader size={88} caption={stream.isRetrying ? t('Connecting...') : t('Translating with Zomi AI...')} />
                 </View>
               ) : outputText.startsWith('Translation') || outputText.startsWith('Service') || outputText.startsWith('Error:') || outputText.startsWith('Invalid') || outputText.startsWith('API') || outputText.startsWith('Network') || outputText.startsWith('Authentication') || outputText.startsWith('Sign in') || outputText.startsWith('Your session') || outputText.startsWith('Request timed') ? (
                 <View style={styles.errorContainer}>
@@ -1567,7 +1565,7 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   toastText: {
-    fontSize: 14,
+    fontSize: 15,
     fontWeight: '600',
     color: Colors.text,
   },
@@ -1640,7 +1638,7 @@ const styles = StyleSheet.create({
   },
   recordingText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.error,
     fontWeight: '500',
   },
@@ -1842,7 +1840,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.textSecondary,
     fontWeight: '500',
   },
@@ -1891,7 +1889,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.error,
     lineHeight: 20,
     minWidth: 200,
@@ -1947,7 +1945,7 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   alternativeChipText: {
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.text,
     lineHeight: 20,
   },
