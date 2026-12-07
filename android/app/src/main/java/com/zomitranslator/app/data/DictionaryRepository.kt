@@ -203,6 +203,24 @@ object DictionaryRepository {
         return first to unique.drop(1).take(2)
     }
 
+    /** Best guess whether shared text is Zomi (true), English (false) or
+     *  unclear (null), from words only one language's dictionary side knows. */
+    fun guessIsZomi(text: String): Boolean? {
+        val idx = buildIndex() ?: return null
+        var zomi = 0
+        var english = 0
+        spaceRegex.split(fold(text)).take(60).forEach { raw ->
+            val word = raw.trim('"', '\'', '.', ',', '!', '?', ';', ':', '(', ')', '…')
+            if (word.length < 2) return@forEach
+            val inZomi = idx.exactZomi.containsKey(word)
+            val inEnglish = idx.exactEnglish.containsKey(word)
+            if (inZomi && !inEnglish) zomi++
+            if (inEnglish && !inZomi) english++
+        }
+        if (zomi == english) return null
+        return zomi > english
+    }
+
     private fun withinOneEdit(a: String, b: String): Boolean {
         if (kotlin.math.abs(a.length - b.length) > 1) return false
         var i = 0

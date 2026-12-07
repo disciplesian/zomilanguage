@@ -122,7 +122,40 @@ data class TranslationResult(
     val model: String?,
     val confidence: Int,
     val alternatives: List<String> = emptyList(),
+    /** Where the result came from: verified dictionary, AI or this device. */
+    val source: ResultSource = ResultSource.AI,
+    /** How many words of the text the verified dictionary covered. */
+    val coverage: Coverage? = null,
 )
+
+/** Badge for every result, the same on every platform. */
+enum class ResultSource {
+    /** Verified dictionary or phrasebook (including an admin correction). */
+    VERIFIED,
+    /** Written by the AI, guided by the verified words it contains. */
+    AI,
+    /** Saved on this device, shown while offline. */
+    OFFLINE;
+
+    companion object {
+        /** Maps the server's `source` field (and older model names) to a badge. */
+        fun from(source: String?, model: String?): ResultSource {
+            when (source) {
+                "verified", "correction" -> return VERIFIED
+                "memory", "ai" -> return AI
+            }
+            val lower = model.orEmpty().lowercase()
+            if (listOf("verified", "dictionary", "correction", "phrase").any { lower.contains(it) }) return VERIFIED
+            if (lower.contains("offline")) return OFFLINE
+            return AI
+        }
+    }
+}
+
+/** How much of a sentence the verified dictionary covered. */
+data class Coverage(val total: Int, val verified: Int) {
+    val isUseful: Boolean get() = total > 1 && verified in 0..total
+}
 
 /** Raised when the backend rejects the session; the UI prompts a fresh sign-in. */
 class SessionExpiredException : Exception("Your session expired. Please sign in again.")
@@ -291,12 +324,22 @@ object PortalApi {
                                         ?.distinct()
                                         ?.take(2)
                                         .orEmpty()
+                                    val model = payload["model"]?.jsonPrimitive?.contentOrNull
+                                    val sourceField = (payload["source"] as? JsonPrimitive)?.contentOrNull
+                                    val coverageObject = runCatching { payload["coverage"]?.jsonObject }.getOrNull()
+                                    val coverage = coverageObject?.let { c ->
+                                        val total = (c["total"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
+                                        val verified = (c["verified"] as? JsonPrimitive)?.contentOrNull?.toIntOrNull()
+                                        if (total != null && verified != null) Coverage(total, verified) else null
+                                    }
                                     finalResult = TranslationResult(
                                         text = full.ifEmpty { streamed.toString() },
-                                        model = payload["model"]?.jsonPrimitive?.content,
+                                        model = model,
                                         confidence = payload["confidence"]?.jsonPrimitive?.content
                                             ?.toIntOrNull() ?: 0,
                                         alternatives = alternatives,
+                                        source = ResultSource.from(sourceField, model),
+                                        coverage = coverage,
                                     )
                                 }
                             }

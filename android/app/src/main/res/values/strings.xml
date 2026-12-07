@@ -5,4 +5,7 @@
     <string name="shortcut_translate_long">Translate Zomi ⇄ English</string>
     <string name="shortcut_dictionary_short">Look up a word</string>
     <string name="shortcut_dictionary_long">Zomi dictionary</string>
+    <string name="tile_label">Zomi Translator</string>
+    <string name="widget_word_label">Word of the day</string>
+    <string name="widget_word_description">Today\'s Zomi word</string>
 </resources>

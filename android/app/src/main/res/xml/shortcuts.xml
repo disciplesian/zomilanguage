@@ -8,8 +8,8 @@
         android:shortcutLongLabel="@string/shortcut_translate_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.rork.zomilanguageportal"
-            android:targetClass="com.rork.zomilanguageportal.MainActivity">
+            android:targetPackage="com.zomitranslator.app"
+            android:targetClass="com.zomitranslator.app.MainActivity">
             <extra android:name="route" android:value="translate" />
         </intent>
     </shortcut>
@@ -21,8 +21,8 @@
         android:shortcutLongLabel="@string/shortcut_dictionary_long">
         <intent
             android:action="android.intent.action.VIEW"
-            android:targetPackage="com.rork.zomilanguageportal"
-            android:targetClass="com.rork.zomilanguageportal.MainActivity">
+            android:targetPackage="com.zomitranslator.app"
+            android:targetClass="com.zomitranslator.app.MainActivity">
             <extra android:name="route" android:value="dictionary" />
         </intent>
     </shortcut>

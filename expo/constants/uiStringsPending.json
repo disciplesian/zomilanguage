@@ -1609,6 +1609,30 @@
     "Type, speak or scribble": {
       "zomi": "Khet in, pau in ahih keileh gelh in",
       "status": "pending"
+    },
+    "Replace": {
+      "zomi": "Khek in",
+      "status": "pending"
+    },
+    "Open app": {
+      "zomi": "App hong in",
+      "status": "pending"
+    },
+    "Also": {
+      "zomi": "A dang",
+      "status": "pending"
+    },
+    "Connecting…": {
+      "zomi": "Kizom lai…",
+      "status": "pending"
+    },
+    "Tap Translate for sentences. Single words appear as you type.": {
+      "zomi": "Kammal tom adingin Translate nek in. Kammal khat na khet ciangin hong kilang pah hi.",
+      "status": "pending"
+    },
+    "Open Zomi Translator to load today's word.": {
+      "zomi": "Tuni kammal et nadingin Zomi Translator hong in.",
+      "status": "pending"
     }
   }
 }

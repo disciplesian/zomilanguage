@@ -35,6 +35,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zomitranslator.app.data.TranslateInbox
 import com.zomitranslator.app.data.tr
 import com.zomitranslator.app.ui.components.PortalBackground
 import com.zomitranslator.app.ui.screens.AboutScreen
@@ -79,6 +81,12 @@ fun AppNavigation(initialRoute: String? = null) {
         if (initialRoute != null && initialRoute in DESTINATIONS.map { it.route }) navController.openTab(initialRoute)
     }
     LaunchedEffect(currentRoute) { focusManager.clearFocus() }
+
+    // Shared or selected text goes to the Translate tab, which picks it up.
+    val handoff by TranslateInbox.pending.collectAsStateWithLifecycle()
+    LaunchedEffect(handoff) {
+        if (handoff != null && currentRoute != null && currentRoute != "translate") navController.openTab("translate")
+    }
 
     val tabRoute = when (currentRoute) {
         "about", "privacy", "terms", "help", "admin" -> "settings"

@@ -1,6 +1,6 @@
 /**
  * Writes the Learn word pool (verified dictionary senses only) as JSON for the
- * native iPhone app and its widget, so the word of the day is the same on
+ * native iPhone, Watch and Android apps and their widgets, so the word of the day is the same on
  * every platform. Re-run after changing CURATED in lib/learnWords.ts.
  * Run: bun scripts/export-learn-words.ts (from expo/)
  */
@@ -15,6 +15,7 @@ for (const path of [
   '../ios/ZomiWidget/learn-words.json',
   '../ios/ZomiWatch/learn-words.json',
   '../ios/ZomiWatchComplication/learn-words.json',
+  '../android/app/src/main/assets/learn-words.json',
 ]) {
   writeFileSync(path, payload + '\n');
 }

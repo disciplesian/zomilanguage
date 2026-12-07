@@ -37,7 +37,6 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -81,13 +80,18 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.zomitranslator.app.data.tr
 import com.zomitranslator.app.data.AuthManager
+import androidx.compose.runtime.LaunchedEffect
+import com.zomitranslator.app.data.TranslateInbox
+import com.zomitranslator.app.ui.components.CoverageLine
 import com.zomitranslator.app.ui.components.GlassCard
+import com.zomitranslator.app.ui.components.SourceBadge
+import com.zomitranslator.app.ui.components.TranslateButton
 import com.zomitranslator.app.ui.components.rememberIsOnline
 import com.zomitranslator.app.ui.theme.PortalColors
 
-/** Translate screen: instant dictionary words, streaming sentences, and a
- *  keyboard that closes on scroll, outside taps, and Done. Wide screens show
- *  input and result side by side. */
+/** Translate screen: dictionary words appear instantly as you type; sentences
+ *  translate with the Translate button or the keyboard's Go key; pasted text
+ *  translates at once. Wide screens show input and result side by side. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TranslateScreen(
@@ -102,6 +106,17 @@ fun TranslateScreen(
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
     val isOnline = rememberIsOnline()
+    val pending by TranslateInbox.pending.collectAsStateWithLifecycle()
+
+    // Text shared or selected in another app, or opened from the quick panel.
+    LaunchedEffect(pending) {
+        TranslateInbox.take()?.let { viewModel.receive(it) }
+    }
+
+    fun submit() {
+        focusManager.clearFocus()
+        viewModel.translateNow()
+    }
 
     var swapTurns by remember { mutableFloatStateOf(0f) }
     val rotation by animateFloatAsState(swapTurns, label = "swap")
@@ -149,14 +164,13 @@ fun TranslateScreen(
             Column(modifier = Modifier.widthIn(max = 1100.dp).fillMaxWidth()) {
                 Spacer(Modifier.height(12.dp))
                 Text(
-                    "ZOMI TRANSLATOR",
-                    color = PortalColors.Cyan,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.6.sp,
+                    tr("Zomi Translator").ifEmpty { "Zomi Translator" },
+                    color = PortalColors.TextPrimary,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text("Zomi \u21C4 English", color = PortalColors.TextSecondary, fontSize = 14.sp)
+                Text("Zomi \u21C4 English", color = PortalColors.TextMuted, fontSize = 15.sp)
                 Spacer(Modifier.height(14.dp))
 
                 if (!isOnline) {
@@ -170,7 +184,7 @@ fun TranslateScreen(
                     ) {
                         Icon(Icons.Filled.WifiOff, contentDescription = null, tint = PortalColors.Yellow, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.size(10.dp))
-                        Text(tr("Offline: dictionary words still work."), color = PortalColors.Yellow, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(tr("Offline: dictionary words still work."), color = PortalColors.Yellow, fontSize = 15.sp, fontWeight = FontWeight.Medium)
                     }
                     Spacer(Modifier.height(12.dp))
                 }
@@ -212,35 +226,36 @@ fun TranslateScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(state.sourceLabel, color = PortalColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                                 IconButton(onClick = {
-                                    clipboard.getText()?.text?.takeIf { it.isNotEmpty() }?.let { viewModel.onInputChange(it) }
+                                    // Pasted text is complete, so it translates right away.
+                                    clipboard.getText()?.text?.takeIf { it.isNotBlank() }?.let {
+                                        focusManager.clearFocus()
+                                        viewModel.onPaste(it)
+                                    }
                                 }) {
-                                    Icon(Icons.Filled.ContentPaste, contentDescription = "Paste", tint = PortalColors.TextSecondary)
+                                    Icon(Icons.Filled.ContentPaste, contentDescription = tr("Paste"), tint = PortalColors.TextSecondary)
                                 }
                                 if (state.input.isNotEmpty()) {
                                     IconButton(onClick = { viewModel.clear() }) {
-                                        Icon(Icons.Filled.Cancel, contentDescription = "Clear text", tint = PortalColors.TextSecondary)
+                                        Icon(Icons.Filled.Cancel, contentDescription = tr("Clear"), tint = PortalColors.TextSecondary)
                                     }
                                 }
                             }
                             Box {
                                 if (state.input.isEmpty()) {
-                                    Text(tr("Type or paste text"), color = PortalColors.TextFaint, fontSize = 19.sp)
+                                    Text(tr("Type or paste text"), color = PortalColors.TextFaint, fontSize = 18.sp)
                                 }
                                 BasicTextField(
                                     value = state.input,
                                     onValueChange = viewModel::onInputChange,
-                                    textStyle = TextStyle(color = PortalColors.TextPrimary, fontSize = 19.sp, lineHeight = 27.sp),
+                                    textStyle = TextStyle(color = PortalColors.TextPrimary, fontSize = 18.sp, lineHeight = 26.sp),
                                     cursorBrush = SolidColor(PortalColors.Cyan),
                                     keyboardOptions = KeyboardOptions(
                                         capitalization = KeyboardCapitalization.None,
                                         autoCorrectEnabled = false,
                                         keyboardType = KeyboardType.Text,
-                                        imeAction = ImeAction.Done,
+                                        imeAction = ImeAction.Go,
                                     ),
-                                    keyboardActions = KeyboardActions(onDone = {
-                                        focusManager.clearFocus()
-                                        viewModel.translateNow()
-                                    }),
+                                    keyboardActions = KeyboardActions(onGo = { submit() }, onDone = { submit() }),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .heightIn(min = if (wide) 180.dp else 96.dp)
@@ -255,23 +270,28 @@ fun TranslateScreen(
                     }
                 }
 
+                val translateButton: @Composable () -> Unit = {
+                    AnimatedVisibility(state.input.isNotBlank() && (state.canTranslate || state.isTranslating)) {
+                        Column {
+                            Spacer(Modifier.height(12.dp))
+                            TranslateButton(
+                                enabled = state.canTranslate,
+                                busy = state.isTranslating,
+                                onClick = { submit() },
+                            )
+                        }
+                    }
+                }
+
                 val outputCard: @Composable (Modifier) -> Unit = { m ->
                     GlassCard(modifier = m) {
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(state.targetLabel, color = PortalColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-                                if (state.isVerifiedWord && state.output.isNotEmpty()) {
+                                val shownSource = state.source
+                                if (shownSource != null && state.output.isNotEmpty() && state.error == null) {
                                     Spacer(Modifier.size(8.dp))
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier
-                                            .background(PortalColors.Blue.copy(alpha = 0.18f), RoundedCornerShape(50))
-                                            .padding(horizontal = 8.dp, vertical = 3.dp),
-                                    ) {
-                                        Icon(Icons.Filled.Verified, contentDescription = null, tint = Color(0xFF7CC8FF), modifier = Modifier.size(12.dp))
-                                        Spacer(Modifier.size(4.dp))
-                                        Text(tr("Verified"), color = Color(0xFF7CC8FF), fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                                    }
+                                    SourceBadge(shownSource)
                                 }
                                 Spacer(Modifier.weight(1f))
                                 val hasResult = state.output.isNotEmpty() && state.error == null && !state.isTranslating
@@ -301,26 +321,39 @@ fun TranslateScreen(
                                             PillButton("Try again", filled = false, onClick = { viewModel.retry() })
                                         }
                                     }
-                                    state.output.isNotEmpty() -> Text(state.output, color = PortalColors.TextPrimary, fontSize = 19.sp, lineHeight = 27.sp)
+                                    state.output.isNotEmpty() -> Column {
+                                        Text(
+                                            state.output,
+                                            color = PortalColors.TextPrimary.copy(alpha = if (state.isStale) 0.5f else 1f),
+                                            fontSize = 20.sp,
+                                            lineHeight = 28.sp,
+                                            fontWeight = FontWeight.Medium,
+                                        )
+                                        state.coverage?.takeIf { !state.isStale }?.let {
+                                            Spacer(Modifier.height(10.dp))
+                                            CoverageLine(it)
+                                        }
+                                    }
                                     state.isTranslating -> Row(verticalAlignment = Alignment.CenterVertically) {
                                         CircularProgressIndicator(color = PortalColors.Cyan, strokeWidth = 2.dp, modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.size(10.dp))
-                                        Text(if (state.isConnecting) "Connecting\u2026" else "Translating\u2026", color = PortalColors.TextMuted, fontSize = 15.sp)
+                                        Text(tr(if (state.isConnecting) "Connecting…" else "Translating…"), color = PortalColors.TextMuted, fontSize = 15.sp)
                                     }
-                                    else -> Text(tr("Translation appears here"), color = PortalColors.TextFaint, fontSize = 19.sp)
+                                    state.input.isNotBlank() -> Text(tr("Tap Translate for sentences. Single words appear as you type."), color = PortalColors.TextFaint, fontSize = 15.sp, lineHeight = 21.sp)
+                                    else -> Text(tr("Translation appears here"), color = PortalColors.TextFaint, fontSize = 18.sp)
                                 }
                             }
                             AnimatedVisibility(state.alternatives.isNotEmpty() && state.error == null && !state.isTranslating) {
                                 Column {
                                     Spacer(Modifier.height(10.dp))
-                                    Text("ALSO", color = PortalColors.TextFaint, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                    Text(tr("Also"), color = PortalColors.TextFaint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
                                     Spacer(Modifier.height(6.dp))
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                         state.alternatives.forEach { alternative ->
                                             Text(
                                                 alternative,
                                                 color = PortalColors.TextPrimary,
-                                                fontSize = 14.sp,
+                                                fontSize = 15.sp,
                                                 modifier = Modifier
                                                     .background(PortalColors.Cyan.copy(alpha = 0.08f), RoundedCornerShape(50))
                                                     .border(1.dp, PortalColors.Cyan.copy(alpha = 0.25f), RoundedCornerShape(50))
@@ -337,11 +370,15 @@ fun TranslateScreen(
 
                 if (wide) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        inputCard(Modifier.weight(1f))
+                        Column(Modifier.weight(1f)) {
+                            inputCard(Modifier)
+                            translateButton()
+                        }
                         outputCard(Modifier.weight(1f))
                     }
                 } else {
                     inputCard(Modifier)
+                    translateButton()
                     Spacer(Modifier.height(12.dp))
                     outputCard(Modifier)
                 }
@@ -371,7 +408,7 @@ private fun LanguagePill(label: String, highlighted: Boolean, modifier: Modifier
         Text(
             label,
             color = if (highlighted) PortalColors.Cyan else PortalColors.TextPrimary,
-            fontSize = 17.sp,
+            fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
         )
     }
@@ -389,7 +426,7 @@ internal fun PillButton(label: String, filled: Boolean, onClick: () -> Unit, mod
             tr(label),
             color = if (filled) PortalColors.Canvas else PortalColors.TextPrimary,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 15.sp,
+            fontSize = 16.sp,
             modifier = Modifier.padding(horizontal = 10.dp),
         )
     }

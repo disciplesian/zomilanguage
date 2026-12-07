@@ -3,12 +3,16 @@ package com.zomitranslator.app.ui.screens
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.zomitranslator.app.data.AuthManager
+import com.zomitranslator.app.data.Coverage
 import com.zomitranslator.app.data.DictionaryRepository
 import com.zomitranslator.app.data.HistoryItem
 import com.zomitranslator.app.data.HistoryRepository
 import com.zomitranslator.app.data.PortalApi
+import com.zomitranslator.app.data.ResultSource
 import com.zomitranslator.app.data.ServiceNoticeException
 import com.zomitranslator.app.data.SessionExpiredException
+import com.zomitranslator.app.data.TranslateHandoff
+import com.zomitranslator.app.data.TranslatePrefs
 import com.zomitranslator.app.data.WordLimitException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,8 +32,12 @@ data class TranslateUiState(
     val isTranslating: Boolean = false,
     /** True while an automatic retry reconnects after a network blip. */
     val isConnecting: Boolean = false,
-    /** True when the result came straight from the verified dictionary. */
-    val isVerifiedWord: Boolean = false,
+    /** Where the shown result came from; null while there is none. */
+    val source: ResultSource? = null,
+    /** Verified words found in an AI sentence ("Verified words: 5 of 7"). */
+    val coverage: Coverage? = null,
+    /** The text the shown result belongs to (it stays still while editing). */
+    val resultFor: String = "",
     /** Alternative renderings for words with several common senses. */
     val alternatives: List<String> = emptyList(),
     val error: String? = null,
@@ -42,83 +50,122 @@ data class TranslateUiState(
     val sourceLanguage: String get() = if (zomiToEnglish) "zomi" else "english"
     val sourceLabel: String get() = if (zomiToEnglish) "Zomi" else "English"
     val targetLabel: String get() = if (zomiToEnglish) "English" else "Zomi"
+    val isVerifiedWord: Boolean get() = source == ResultSource.VERIFIED
+
+    /** The result no longer matches the text (the user kept editing). */
+    val isStale: Boolean get() = output.isNotEmpty() && resultFor.isNotEmpty() && resultFor != input.trim()
+
+    /** The Translate button is useful: there's text and no current result for it. */
+    val canTranslate: Boolean get() = input.isNotBlank() && !isTranslating && (output.isEmpty() || isStale || error != null)
 }
 
 /**
- * Translate screen state. Dictionary words appear instantly on the device;
- * sentences stream from the Zomi AI service after a short typing pause.
+ * Translate state, shared by the Translate tab and the quick panel.
+ *
+ * When translation happens (the same on every platform):
+ * - single dictionary words appear instantly as you type (verified, offline);
+ * - sentences translate only with the Translate button or the keyboard's Go key;
+ * - pasted text translates at once, because it's already complete.
  */
 class TranslateViewModel : ViewModel() {
 
-    private val _uiState = MutableStateFlow(TranslateUiState())
+    private val _uiState = MutableStateFlow(TranslateUiState(zomiToEnglish = TranslatePrefs.zomiToEnglish))
     val uiState: StateFlow<TranslateUiState> = _uiState.asStateFlow()
 
     private var translateJob: Job? = null
-    private var debounceJob: Job? = null
     private var historyJob: Job? = null
-    private var lastKey = ""
+
+    private fun maxChars() = if (AuthManager.user.value == null) GUEST_MAX_CHARS else MAX_CHARS
 
     fun onInputChange(value: String) {
-        val limited = value.take(if (AuthManager.user.value == null) GUEST_MAX_CHARS else MAX_CHARS)
-        _uiState.update { it.copy(input = limited) }
-        schedule()
+        val previous = _uiState.value.input
+        val limited = value.take(maxChars())
+        _uiState.update { it.copy(input = limited, error = null, isLimitNotice = false) }
+        val text = limited.trim()
+        if (text.isEmpty()) {
+            reset()
+            return
+        }
+        if (showInstant(text)) return
+        // An instant word result no longer fits once the text grows into a sentence.
+        val state = _uiState.value
+        if (state.source == ResultSource.VERIFIED && state.resultFor != text && state.coverage == null && !state.isTranslating) {
+            _uiState.update { it.copy(output = "", source = null, alternatives = emptyList(), resultFor = "") }
+        }
+        if (looksPasted(previous, limited)) translateNow()
+    }
+
+    /** Text from the paste button, the share sheet or selected text: translate now. */
+    fun onPaste(text: String) {
+        val clean = text.trim().take(maxChars())
+        if (clean.isEmpty()) return
+        _uiState.update { it.copy(input = clean, error = null, isLimitNotice = false) }
+        translateNow()
+    }
+
+    /** Text handed over from another app; picks the direction when it's clear. */
+    fun receive(handoff: TranslateHandoff) {
+        val zomiToEnglish = handoff.zomiToEnglish
+            ?: DictionaryRepository.guessIsZomi(handoff.text)
+            ?: _uiState.value.zomiToEnglish
+        if (zomiToEnglish != _uiState.value.zomiToEnglish) {
+            TranslatePrefs.zomiToEnglish = zomiToEnglish
+            _uiState.update { it.copy(zomiToEnglish = zomiToEnglish) }
+        }
+        onPaste(handoff.text)
     }
 
     fun swapDirection() {
         _uiState.update { state ->
-            val canReverse = state.output.isNotEmpty() && state.error == null
+            val canReverse = state.output.isNotEmpty() && state.error == null && !state.isStale && !state.isTranslating
             state.copy(
                 zomiToEnglish = !state.zomiToEnglish,
                 input = if (canReverse) state.output else state.input,
-                output = if (canReverse) state.input else "",
+                output = if (canReverse) state.input.trim() else "",
+                resultFor = if (canReverse) state.output.trim() else "",
                 alternatives = emptyList(),
-                isVerifiedWord = false,
+                source = if (canReverse) state.source else null,
+                coverage = null,
                 error = null,
                 isLimitNotice = false,
             )
         }
-        lastKey = keyFor(_uiState.value)
-        if (_uiState.value.output.isEmpty()) schedule()
+        TranslatePrefs.zomiToEnglish = _uiState.value.zomiToEnglish
+        translateJob?.cancel()
+        _uiState.update { it.copy(isTranslating = false, isConnecting = false) }
+        if (_uiState.value.output.isEmpty()) _uiState.value.input.trim().takeIf { it.isNotEmpty() }?.let { showInstant(it) }
     }
 
     fun clear() {
         translateJob?.cancel()
-        debounceJob?.cancel()
         historyJob?.cancel()
-        lastKey = ""
         _uiState.update {
             TranslateUiState(zomiToEnglish = it.zomiToEnglish, freeWordsLeft = it.freeWordsLeft)
         }
     }
 
-    /** Keyboard Done: translate now, skipping the typing pause. */
-    fun translateNow() {
-        debounceJob?.cancel()
-        translate(force = false)
+    /** Translate button or keyboard Go. */
+    fun translateNow() = translate(force = false)
+
+    fun retry() = translate(force = true)
+
+    private fun reset() {
+        translateJob?.cancel()
+        historyJob?.cancel()
+        _uiState.update {
+            it.copy(
+                output = "", alternatives = emptyList(), error = null, isLimitNotice = false,
+                isTranslating = false, isConnecting = false, source = null, coverage = null, resultFor = "",
+            )
+        }
     }
 
-    fun retry() {
-        lastKey = ""
-        translate(force = true)
-    }
-
-    private fun keyFor(state: TranslateUiState) = "${state.sourceLanguage}>${state.targetLanguage}|${state.input.trim()}"
-
-    private fun schedule() {
-        debounceJob?.cancel()
-        val state = _uiState.value
-        val text = state.input.trim()
-        if (text.isEmpty()) {
-            translateJob?.cancel()
-            lastKey = ""
-            _uiState.update { it.copy(output = "", alternatives = emptyList(), error = null, isLimitNotice = false, isTranslating = false, isVerifiedWord = false) }
-            return
-        }
-        if (showInstant(text)) return
-        debounceJob = viewModelScope.launch {
-            delay(250)
-            translate(force = false)
-        }
+    /** A jump of several words at once is a paste, not typing or a keyboard suggestion. */
+    private fun looksPasted(previous: String, current: String): Boolean {
+        val added = current.length - previous.length
+        if (added < 15) return false
+        val inserted = if (current.startsWith(previous)) current.substring(previous.length) else current
+        return inserted.trim().split(Regex("\\s+")).size >= 3
     }
 
     /** Verified dictionary answer with no network. Returns true on a hit. */
@@ -126,12 +173,13 @@ class TranslateViewModel : ViewModel() {
         val state = _uiState.value
         val hit = DictionaryRepository.instantTranslation(text, state.zomiToEnglish) ?: return false
         translateJob?.cancel()
-        lastKey = keyFor(state)
         _uiState.update {
             it.copy(
                 output = hit.first,
                 alternatives = hit.second,
-                isVerifiedWord = true,
+                source = ResultSource.VERIFIED,
+                coverage = null,
+                resultFor = text,
                 isTranslating = false,
                 isConnecting = false,
                 error = null,
@@ -163,9 +211,8 @@ class TranslateViewModel : ViewModel() {
         val text = state.input.trim()
         if (text.isEmpty()) return
         if (showInstant(text)) return
-        val key = keyFor(state)
-        if (!force && key == lastKey && state.error == null) return
-        lastKey = key
+        if (!force && state.resultFor == text && state.output.isNotEmpty() && state.error == null) return
+        if (!force && state.isTranslating) return
 
         translateJob?.cancel()
         translateJob = viewModelScope.launch {
@@ -177,8 +224,10 @@ class TranslateViewModel : ViewModel() {
                     error = null,
                     isLimitNotice = false,
                     output = cached?.translatedText ?: "",
+                    resultFor = if (cached != null) text else "",
                     alternatives = emptyList(),
-                    isVerifiedWord = false,
+                    source = if (cached != null) ResultSource.OFFLINE else null,
+                    coverage = null,
                 )
             }
             try {
@@ -192,9 +241,11 @@ class TranslateViewModel : ViewModel() {
                         targetLanguage = state.targetLanguage,
                         onConnecting = { _uiState.update { it.copy(isConnecting = true) } },
                         onDelta = { piece ->
+                            // A saved result stays still; the stream only fills an empty card.
+                            if (cached != null) return@streamTranslation
                             streamed.append(piece)
                             val shown = streamed.toString()
-                            _uiState.update { it.copy(output = shown, isTranslating = false, isConnecting = false) }
+                            _uiState.update { it.copy(output = shown, resultFor = text, isTranslating = false, isConnecting = false) }
                         },
                         onUsage = { usage ->
                             if (usage.signedIn) {
@@ -209,8 +260,10 @@ class TranslateViewModel : ViewModel() {
                 _uiState.update {
                     it.copy(
                         output = result.text,
+                        resultFor = text,
                         alternatives = result.alternatives,
-                        isVerifiedWord = result.model == "verified-dictionary",
+                        source = result.source,
+                        coverage = result.coverage?.takeIf { c -> result.source == ResultSource.AI && c.isUseful },
                         isTranslating = false,
                         isConnecting = false,
                     )
@@ -236,7 +289,9 @@ class TranslateViewModel : ViewModel() {
                     it.copy(
                         isTranslating = false,
                         isConnecting = false,
-                        output = if (cached != null) cached.translatedText else "",
+                        output = cached?.translatedText ?: "",
+                        resultFor = if (cached != null) text else "",
+                        source = if (cached != null) ResultSource.OFFLINE else null,
                         error = if (cached != null) null else message,
                         isLimitNotice = isLimit,
                         freeWordsLeft = if (isLimit) 0 else it.freeWordsLeft,

@@ -63,5 +63,18 @@
   "Favorites": "Deihsakte",
   "Try a different word or filter.": "Kammal dang zong in.",
   "Start translating": "Letkhiat kipan in",
-  "Offline ready": "Internet om lo zong kizang thei"
+  "Offline ready": "Internet om lo zong kizang thei",
+  "AI": "AI",
+  "Offline": "Internet om lo",
+  "Verified words: %d of %d": "Kipsak kammal: %d, a vekpi %d",
+  "Paste": "Koih",
+  "Close": "Khak in",
+  "Replace": "Khek in",
+  "Open app": "App hong in",
+  "Also": "A dang",
+  "Connecting…": "Kizom lai…",
+  "Translating…": "Let lai…",
+  "Tap Translate for sentences. Single words appear as you type.": "Kammal tom adingin Translate nek in. Kammal khat na khet ciangin hong kilang pah hi.",
+  "Word of the day": "Tuni kammal",
+  "Open Zomi Translator to load today's word.": "Tuni kammal et nadingin Zomi Translator hong in."
 }

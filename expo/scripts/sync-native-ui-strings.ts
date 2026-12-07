@@ -19,6 +19,7 @@ const pendingPath = join(root, "expo/constants/uiStringsPending.json");
 const iosPath = join(root, "ios/ZomiTranslator/ui-strings.json");
 const contentPath = join(root, "content/ui-strings.json");
 const watchPath = join(root, "ios/ZomiWatch/ui-strings.json");
+const androidPath = join(root, "android/app/src/main/assets/ui-strings.json");
 
 /** Drafts for labels the Expo app doesn't have yet. */
 const drafts: Record<string, string> = {
@@ -139,7 +140,39 @@ const drafts: Record<string, string> = {
   "That's too long for the watch. Use the iPhone app.": "Hih nai-ek atu-in sau lua hi. iPhone app zang in.",
   "Translator": "Letkhiatna",
   "Type, speak or scribble": "Khet in, pau in ahih keileh gelh in",
+  // Android 2.0 step 1: quick panel, tile and widget.
+  Replace: "Khek in",
+  "Open app": "App hong in",
+  Also: "A dang",
+  "Connecting…": "Kizom lai…",
+  "Tap Translate for sentences. Single words appear as you type.": "Kammal tom adingin Translate nek in. Kammal khat na khet ciangin hong kilang pah hi.",
+  "Open Zomi Translator to load today's word.": "Tuni kammal et nadingin Zomi Translator hong in.",
 };
+
+/** Labels the Android app reads with tr(), on top of the ones it already has. */
+const androidKeys = [
+  "AI",
+  "Offline",
+  "Verified",
+  "Verified words: %d of %d",
+  "Paste",
+  "Close",
+  "Copy",
+  "Copied",
+  "Clear",
+  "Replace",
+  "Open app",
+  "Also",
+  "Connecting…",
+  "Translating…",
+  "Translate",
+  "Type or paste text",
+  "Tap Translate for sentences. Single words appear as you type.",
+  "Word of the day",
+  "Open Zomi Translator to load today's word.",
+  "Swap languages",
+  "Zomi Translator",
+];
 
 /** Every label the native app's 2.0 screens read with L(). */
 const nativeKeys = [
@@ -255,5 +288,17 @@ for (const key of nativeKeys) {
 write(iosPath, native);
 write(contentPath, native);
 write(watchPath, native);
+
+// Android keeps its own key set; add its new labels without touching the rest.
+const android: Record<string, string> = read(androidPath);
+let addedAndroid = 0;
+for (const key of androidKeys) {
+  const value = expo[key] ?? native[key] ?? "";
+  if (key in android && (android[key] || !value)) continue;
+  android[key] = value;
+  addedAndroid++;
+}
+write(androidPath, android);
+console.log(`Android: +${addedAndroid} labels (${Object.keys(android).length} total).`);
 
 console.log(`Expo: +${addedExpo} drafts. Native and content: +${addedNative} labels (${Object.keys(native).length} total).`);

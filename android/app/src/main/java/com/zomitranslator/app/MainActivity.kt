@@ -13,9 +13,13 @@ import com.zomitranslator.app.data.DictionaryRepository
 import com.zomitranslator.app.data.HistoryRepository
 import com.zomitranslator.app.data.HistorySync
 import com.zomitranslator.app.data.ProblemReporter
+import com.zomitranslator.app.data.TranslateHandoff
+import com.zomitranslator.app.data.TranslateInbox
+import com.zomitranslator.app.data.TranslatePrefs
 import com.zomitranslator.app.data.UiStrings
 import com.zomitranslator.app.ui.navigation.AppNavigation
 import com.zomitranslator.app.ui.theme.AppTheme
+import com.zomitranslator.app.widget.WordOfDayWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -31,6 +35,7 @@ class MainActivity : ComponentActivity() {
         ProblemReporter.install(applicationContext)
         lifecycleScope.launch(Dispatchers.IO) { ProblemReporter.sendPending(applicationContext) }
         UiStrings.initialize(applicationContext)
+        TranslatePrefs.initialize(applicationContext)
         AuthManager.initialize(applicationContext)
         HistoryRepository.initialize(applicationContext)
         HistorySync.start()
@@ -61,10 +66,17 @@ class MainActivity : ComponentActivity() {
         AuthManager.onAppResumed(hasCallback = receivedCallback)
         HistorySync.onAppResumed()
         receivedCallback = false
+        // Keeps the home screen word current (it changes at local midnight).
+        lifecycleScope.launch { runCatching { WordOfDayWidget.refresh(applicationContext) } }
     }
 
     private fun handleIntent(intent: Intent?) {
         intent?.getStringExtra(EXTRA_ROUTE)?.let { requestedRoute.value = it }
+        intent?.getStringExtra(EXTRA_TEXT)?.takeIf { it.isNotBlank() }?.let { text ->
+            val direction = if (intent.hasExtra(EXTRA_ZOMI_TO_ENGLISH)) intent.getBooleanExtra(EXTRA_ZOMI_TO_ENGLISH, true) else null
+            intent.removeExtra(EXTRA_TEXT)
+            TranslateInbox.send(TranslateHandoff(text, direction))
+        }
         val data = intent?.data ?: return
         if (data.scheme != AppConfig.CALLBACK_SCHEME || data.host != AppConfig.CALLBACK_HOST) return
         receivedCallback = true
@@ -74,5 +86,8 @@ class MainActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_ROUTE = "route"
+        /** Text to translate, handed over from the quick panel. */
+        const val EXTRA_TEXT = "translate_text"
+        const val EXTRA_ZOMI_TO_ENGLISH = "zomi_to_english"
     }
 }
