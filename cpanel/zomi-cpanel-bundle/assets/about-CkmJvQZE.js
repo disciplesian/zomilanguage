@@ -1,0 +1,1 @@
+import{t as e}from"./InfoPages-DxJdzy1K.js";var t=e;export{t as component};

@@ -1,0 +1,1 @@
+var e=`zomi_anonymous_id`;function t(){try{let t=window.localStorage.getItem(e);if(t)return t;let n=typeof crypto<`u`&&typeof crypto.randomUUID==`function`?crypto.randomUUID():`anon-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,12)}`;return window.localStorage.setItem(e,n),n}catch{return`anonymous`}}export{t};
