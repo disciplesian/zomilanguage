@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Volume2, Sparkles, BookOpen } from 'lucide-react';
+import { getRouteApi, Link } from '@tanstack/react-router';
+import { ChevronLeft, ChevronRight, Volume2, Sparkles, BookOpen, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { GlassCard, PageHeader } from '@/components/SiteLayout';
@@ -11,26 +12,36 @@ import { markSeen, PHRASEBOOK, speakEnglish, seenCount, visibleTopics, wordOfDay
 import { cn } from '@/lib/utils';
 
 const CONSENT_KEY = 'zomi_ai_consent_v1';
+const learnRoute = getRouteApi('/learn');
 
 /** Learn: the word of the day and the phrasebook, mirroring the mobile apps. */
 export default function LearnPage() {
   const { t } = useUiLanguage();
-  const [openTopicId, setOpenTopicId] = useState<string | null>(null);
+  const { topic: openTopicId } = learnRoute.useSearch();
   const topic = PHRASEBOOK.find((x) => x.id === openTopicId) ?? null;
   const word = wordOfDay();
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-6 sm:px-6">
       <PageHeader title={t('Learn')} subtitle={t('A few minutes a day builds your Zomi.')} />
+      <div className="-mt-1 mb-4 flex justify-end">
+        <Link
+          to="/dictionary"
+          className="inline-flex min-h-11 items-center gap-2 rounded-full border border-z-border bg-z-card px-4 text-[15px] font-semibold transition-transform active:scale-[0.97] motion-reduce:active:scale-100"
+        >
+          <BookOpen className="h-5 w-5 text-z-hibiscus" aria-hidden="true" />
+          {t('Open Dictionary')}
+        </Link>
+      </div>
       {topic ? (
-        <PhraseTopicView topic={topic} onBack={() => setOpenTopicId(null)} />
+        <PhraseTopicView topic={topic} />
       ) : (
         <>
           {word && <WordOfDayCard word={word} />}
           <h2 className="mb-2 px-1 text-[17px] font-semibold">{t('Phrasebook topics')}</h2>
           <div className="space-y-2">
             {visibleTopics().map((x) => (
-              <TopicRow key={x.id} topic={x} onOpen={() => setOpenTopicId(x.id)} />
+              <TopicRow key={x.id} topic={x} />
             ))}
           </div>
         </>
@@ -55,6 +66,14 @@ function WordOfDayCard({ word }: { word: { english: string; zomi: string; pos?: 
             {word.english}
             {word.pos ? ` · ${word.pos}` : ''}
           </p>
+          <Link
+            to="/dictionary"
+            search={{ q: word.english }}
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-z-gold underline-offset-4 hover:underline"
+          >
+            {t('Look it up')}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
         <button
           type="button"
@@ -69,7 +88,7 @@ function WordOfDayCard({ word }: { word: { english: string; zomi: string; pos?: 
   );
 }
 
-function TopicRow({ topic, onOpen }: { topic: PhraseTopic; onOpen: () => void }) {
+function TopicRow({ topic }: { topic: PhraseTopic }) {
   const { t } = useUiLanguage();
   const seasonal = topic.id === 'christmas';
   const subtitle = seasonal
@@ -78,9 +97,9 @@ function TopicRow({ topic, onOpen }: { topic: PhraseTopic; onOpen: () => void })
         .replace('%d', String(topic.phrases.filter((p) => p.zomi).length))
         .replace('%d', String(topic.phrases.length));
   return (
-    <button
-      type="button"
-      onClick={onOpen}
+    <Link
+      to="/learn"
+      search={{ topic: topic.id }}
       className="z-card-shadow flex min-h-[72px] w-full items-center gap-3.5 rounded-[18px] border border-z-border bg-z-card p-4 text-left transition-transform active:scale-[0.99] motion-reduce:active:scale-100"
     >
       <span
@@ -98,24 +117,24 @@ function TopicRow({ topic, onOpen }: { topic: PhraseTopic; onOpen: () => void })
         </span>
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-z-ink/40" aria-hidden="true" />
-    </button>
+    </Link>
   );
 }
 
 /** One topic's phrases. Verified Zomi shows straight away; the rest is translated on request. */
-function PhraseTopicView({ topic, onBack }: { topic: PhraseTopic; onBack: () => void }) {
+function PhraseTopicView({ topic }: { topic: PhraseTopic }) {
   const { t } = useUiLanguage();
   const seasonal = topic.id === 'christmas';
   return (
     <div>
-      <button
-        type="button"
-        onClick={onBack}
-        className="mb-3 flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-[15px] font-semibold text-z-ink/75 hover:bg-z-ink/[0.04]"
+      <Link
+        to="/learn"
+        search={{}}
+        className="mb-3 inline-flex min-h-11 items-center gap-1.5 rounded-xl px-2 text-[15px] font-semibold text-z-ink/75 hover:bg-z-ink/[0.04]"
       >
         <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         {t('Phrasebook')}
-      </button>
+      </Link>
       <div className="mb-3 flex items-center gap-2 px-1 text-[13px] font-medium text-z-ink/60">
         <Sparkles className="h-4 w-4 text-z-green" aria-hidden="true" />
         {seasonal
@@ -202,7 +221,14 @@ function PhraseCard({ phrase }: { phrase: Phrase }) {
       {needsConsent && (
         <p className="mt-2 text-[13px] leading-snug text-z-ink/60">
           {t('AI translation is off')} ·{' '}
-          {t("This phrase isn't in the dictionary yet. Open Translate once and agree to AI translation to see it in Zomi.")}
+          {t("This phrase isn't in the dictionary yet. Open Translate once and agree to AI translation to see it in Zomi.")}{' '}
+          <Link
+            to="/"
+            search={{ text: phrase.english, from: 'english' }}
+            className="font-semibold text-z-primary underline underline-offset-2"
+          >
+            {t('Open Translate')}
+          </Link>
         </p>
       )}
     </div>

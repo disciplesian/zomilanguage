@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { getRouteApi } from '@tanstack/react-router';
 import {
   BadgeCheck,
   BookOpen,
@@ -101,18 +102,16 @@ const OFFLINE_MESSAGE =
 
 /** Dictionary — instant search over the 33,444 English ⇄ Zomi entries,
  *  with a Zomi AI fallback for words that are not in the verified dataset. */
+const dictionaryRoute = getRouteApi('/dictionary');
+
 export default function Dictionary() {
   const { t } = useUiLanguage();
   const [query, setQuery] = useState<string>('');
-  // An underlined word on Translate opens here as /dictionary?q=word.
+  // An underlined word on Translate or Learn's word of the day opens here as /dictionary?q=word.
+  const { q } = dictionaryRoute.useSearch();
   useEffect(() => {
-    try {
-      const q = new URLSearchParams(window.location.search).get('q');
-      if (q) setQuery(q.slice(0, 80));
-    } catch {
-      // no query
-    }
-  }, []);
+    if (q) setQuery(q.slice(0, 80));
+  }, [q]);
   const [direction, setDirection] = useState<Direction>('en-zo');
   const [isAskingAI, setIsAskingAI] = useState<boolean>(false);
   const [aiResult, setAiResult] = useState<string | null>(null);

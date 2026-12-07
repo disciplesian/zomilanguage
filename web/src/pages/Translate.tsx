@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import {
   ArrowLeftRight,
   Check,
@@ -69,6 +69,15 @@ const WHATS_NEW_ID = '2026-12-favorites-confidence';
 
 type Lang = 'zomi' | 'english';
 
+/** `?text=…&from=english|zomi` opens the translator with that text filled in (used by Learn's phrasebook). */
+export type TranslateSearch = { text?: string; from?: Lang };
+export function validateTranslateSearch(search: Record<string, unknown>): TranslateSearch {
+  const out: TranslateSearch = {};
+  if (typeof search.text === 'string' && search.text.trim()) out.text = search.text.slice(0, GUEST_MAX_CHARS);
+  if (search.from === 'english' || search.from === 'zomi') out.from = search.from;
+  return out;
+}
+
 const Translate = () => {
   const { user, getAccessToken } = useAuth();
   const online = useOnline();
@@ -89,6 +98,13 @@ const Translate = () => {
   const [verifiedSourceWords, setVerifiedSourceWords] = useState<number>(0);
   const [suggestOpen, setSuggestOpen] = useState<boolean>(false);
   const navigate = useNavigate();
+  // Prefill from Learn: /?text=Good%20morning&from=english
+  const prefill = useSearch({ strict: false }) as TranslateSearch;
+  useEffect(() => {
+    if (!prefill.text) return;
+    if (prefill.from) setSource(prefill.from);
+    setInput(prefill.text);
+  }, [prefill.text, prefill.from]);
   // Seasonal settings: the greeting card shows in December and early January.
   const { inSeason, greeting, decorations } = useAppearance();
   const [isTranslating, setIsTranslating] = useState<boolean>(false);
