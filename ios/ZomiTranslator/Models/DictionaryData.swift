@@ -250,6 +250,21 @@ nonisolated enum DictionaryData {
         return scored.prefix(limit).map { idx.entries[$0.index] }
     }
 
+    /// Short words and particles that are not worth underlining as "verified".
+    private static let plainWords: Set<String> = [
+        "the", "and", "for", "are", "was", "but", "not", "you", "all", "this", "that", "with",
+        "from", "have", "has", "his", "her", "its", "our", "they", "them", "their", "will",
+    ]
+
+    /// True when a single word of a translation is a headword of the verified
+    /// dictionary in that language. Used to underline checked words.
+    static func isVerifiedWord(_ word: String, zomi: Bool) -> Bool {
+        let w = fold(word).trimmingCharacters(in: CharacterSet.punctuationCharacters.union(.symbols))
+        guard w.count >= 3, !plainWords.contains(w) else { return false }
+        let idx = index()
+        return zomi ? idx.exactZomi[w] != nil : idx.exactEnglish[w] != nil
+    }
+
     /// True when the query matches an entry exactly (gates the AI fallback).
     static func hasExactMatch(_ query: String) -> Bool {
         let q = fold(query)

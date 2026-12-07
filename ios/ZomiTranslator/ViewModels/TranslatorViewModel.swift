@@ -28,6 +28,8 @@ final class TranslatorViewModel {
     private(set) var resultSource: ResultSource?
     /// How many words of an AI sentence the verified dictionary covered.
     private(set) var coverage: Coverage?
+    /// The server's Zomi check could not confirm the answer.
+    private(set) var needsReview = false
     /// Alternative renderings for words with several common senses.
     private(set) var alternatives: [String] = []
     private(set) var errorText: String?
@@ -93,6 +95,7 @@ final class TranslatorViewModel {
         isVerifiedWord = false
         resultSource = nil
         coverage = nil
+        needsReview = false
     }
 
     func clear() {
@@ -109,6 +112,19 @@ final class TranslatorViewModel {
         let previous = outputText
         outputText = alternative
         alternatives = alternatives.map { $0 == alternative ? previous : $0 }
+    }
+
+    /// How sure the app is about the current result, for the label above it.
+    var confidenceLevel: ConfidenceLevel? {
+        guard !outputText.isEmpty, errorText == nil, !isStreaming, let source = resultSource else { return nil }
+        switch source {
+        case .verified: return .verified
+        case .offline: return .saved
+        case .ai:
+            if needsReview || quality < 65 { return .low }
+            if quality >= 85 { return (coverage?.verified ?? 0) > 0 ? .highChecked : .high }
+            return .medium
+        }
     }
 
     func retry() {
@@ -131,6 +147,7 @@ final class TranslatorViewModel {
         isVerifiedWord = false
         resultSource = nil
         coverage = nil
+        needsReview = false
         isTranslating = false
         isStreaming = false
         isConnecting = false
@@ -179,6 +196,7 @@ final class TranslatorViewModel {
         isVerifiedWord = true
         resultSource = .verified
         coverage = nil
+        needsReview = false
         errorText = nil
         isLimitNotice = false
         isTranslating = false
@@ -233,6 +251,7 @@ final class TranslatorViewModel {
         isVerifiedWord = false
         resultSource = nil
         coverage = nil
+        needsReview = false
         alternatives = []
 
         let target = targetLanguage
@@ -283,6 +302,7 @@ final class TranslatorViewModel {
                     self.isVerifiedWord = info.source == .verified
                     self.resultSource = info.source
                     self.coverage = info.source == .ai ? info.coverage : nil
+                    self.needsReview = info.needsReview
                     self.isTranslating = false
                     self.isStreaming = false
                     self.isConnecting = false
@@ -357,6 +377,32 @@ final class TranslatorViewModel {
                 return "The connection is slow. Please try again."
             }
             return "Translation didn't come through. Please try again."
+        }
+    }
+}
+
+
+/// The label shown above a translation result.
+enum ConfidenceLevel: Equatable {
+    case verified, highChecked, high, medium, low, saved
+
+    var title: String {
+        switch self {
+        case .verified: L("Verified · from the Zomi dictionary")
+        case .highChecked: L("High confidence · checked with the Zomi dictionary")
+        case .high: L("High confidence")
+        case .medium: L("Medium confidence")
+        case .low: L("Low confidence")
+        case .saved: L("Saved on this device")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .verified, .highChecked, .high: "checkmark.circle.fill"
+        case .medium: "circle.lefthalf.filled"
+        case .low: "exclamationmark.triangle.fill"
+        case .saved: "arrow.down.circle.fill"
         }
     }
 }

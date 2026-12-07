@@ -57,6 +57,8 @@ nonisolated struct Coverage: Sendable, Equatable {
 nonisolated struct ResultInfo: Sendable {
     let source: ResultSource
     let coverage: Coverage?
+    /// The Zomi check could not confirm this answer ("needs_review").
+    var needsReview: Bool = false
 
     static func parse(_ json: [String: Any], model: String) -> ResultInfo {
         var coverage: Coverage?
@@ -66,7 +68,11 @@ nonisolated struct ResultInfo: Sendable {
             let missing = ((raw["missing"] as? [Any]) ?? []).compactMap { $0 as? String }
             coverage = Coverage(total: total, verified: min(verified, total), missing: missing)
         }
-        return ResultInfo(source: ResultSource.from(source: json["source"] as? String, model: model), coverage: coverage)
+        return ResultInfo(
+            source: ResultSource.from(source: json["source"] as? String, model: model),
+            coverage: coverage,
+            needsReview: (json["review"] as? String) == "needs_review"
+        )
     }
 }
 

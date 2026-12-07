@@ -82,7 +82,7 @@ struct TranslatorView: View {
                         .foregroundStyle(ThemeColors.current.onPrimary)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
-                        .background(colors.success, in: Capsule())
+                        .background(ThemeColors.current.success, in: Capsule())
                         .padding(.bottom, 24)
                         .accessibilityAddTraits(.isStaticText)
                 }
@@ -345,8 +345,8 @@ struct TranslatorView: View {
                     Text(viewModel.targetLabel)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(colors.text)
-                    if let source = viewModel.resultSource, !viewModel.outputText.isEmpty, viewModel.errorText == nil {
-                        SourceBadge(source: source)
+                    if viewModel.resultSource == .ai, !viewModel.outputText.isEmpty, viewModel.errorText == nil {
+                        SourceBadge(source: .ai)
                             .transition(.opacity)
                     }
                     Spacer()
@@ -367,17 +367,30 @@ struct TranslatorView: View {
                     }
                 }
 
+                if let level = viewModel.confidenceLevel {
+                    ConfidencePill(level: level)
+                        .transition(.opacity)
+                }
+
                 outputContent
+
+                if hasResult {
+                    verifiedWordsLine
+                }
+
+                if viewModel.confidenceLevel == .low {
+                    lowConfidenceNote
+                }
 
                 if !viewModel.alternatives.isEmpty && !viewModel.isStreaming && viewModel.errorText == nil {
                     alternativesSection
                 }
 
-                if hasResult, let coverage = viewModel.coverage {
+                if hasResult, let coverage = viewModel.coverage, !coverage.missing.isEmpty, viewModel.isZomiToEnglish {
                     coverageSection(coverage)
                 }
 
-                if hasResult, viewModel.resultSource != .verified {
+                if hasResult {
                     Button {
                         Haptics.light()
                         community = CommunityTarget(
@@ -400,23 +413,98 @@ struct TranslatorView: View {
             }
         }
         .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: viewModel.resultSource)
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: viewModel.confidenceLevel)
+        // Underlined verified words are links into the Dictionary tab.
+        .environment(\.openURL, OpenURLAction { url in
+            guard url.scheme == "zomitranslator" else { return .systemAction }
+            Haptics.light()
+            inputFocused = false
+            router.handle(url: url)
+            return .handled
+        })
     }
 
-    /// "Verified words: 5 of 7", and the words the dictionary is missing,
-    /// each one tap away from a suggestion.
+    // MARK: - Translation quality
+
+    /// Words of the result found in the verified dictionary, counted once each.
+    private var verifiedWords: [String] {
+        guard hasResult else { return [] }
+        let zomi = !viewModel.isZomiToEnglish
+        var seen = Set<String>()
+        return viewModel.outputText
+            .split(whereSeparator: { $0.isWhitespace })
+            .map { String($0).trimmingCharacters(in: .punctuationCharacters) }
+            .filter { DictionaryData.isVerifiedWord($0, zomi: zomi) && seen.insert($0.lowercased()).inserted }
+    }
+
+    /// The result with verified words underlined in green; each opens its dictionary entry.
+    private var underlinedOutput: AttributedString {
+        let zomi = !viewModel.isZomiToEnglish
+        var result = AttributedString()
+        let text = viewModel.outputText
+        var current = ""
+        func flushWord() {
+            guard !current.isEmpty else { return }
+            let core = current.trimmingCharacters(in: .punctuationCharacters)
+            var piece = AttributedString(current)
+            if !core.isEmpty, DictionaryData.isVerifiedWord(core, zomi: zomi),
+               let range = piece.range(of: core),
+               let q = core.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+               let url = URL(string: "zomitranslator://dictionary?q=\(q)") {
+                piece[range].link = url
+                piece[range].underlineStyle = Text.LineStyle(pattern: .solid, color: ThemeColors.current.success)
+                piece[range].foregroundColor = colors.text
+            }
+            result += piece
+            current = ""
+        }
+        for ch in text {
+            if ch.isWhitespace {
+                flushWord()
+                result += AttributedString(String(ch))
+            } else {
+                current.append(ch)
+            }
+        }
+        flushWord()
+        return result
+    }
+
+    @ViewBuilder
+    private var verifiedWordsLine: some View {
+        let count = verifiedWords.count
+        if count > 0 {
+            Label {
+                Text(count == 1 ? L("1 verified word") : String(format: L("%d verified words"), count))
+                    .font(.footnote.weight(.medium))
+            } icon: {
+                Image(systemName: "checkmark.circle.fill")
+            }
+            .foregroundStyle(ThemeColors.current.success)
+            .accessibilityHint(L("Underlined words open in the dictionary"))
+        }
+    }
+
+    private var lowConfidenceNote: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "hand.raised.fill")
+                .font(.footnote)
+                .foregroundStyle(colors.warning)
+                .accessibilityHidden(true)
+            Text(L("This one may not be exact. Please double-check it with a fluent speaker, or suggest a better translation below."))
+                .font(.footnote)
+                .foregroundStyle(colors.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(colors.warning.opacity(0.1), in: .rect(cornerRadius: 12))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The words the dictionary is missing, each one tap away from a suggestion.
     private func coverageSection(_ coverage: Coverage) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                ProgressView(value: Double(coverage.verified), total: Double(max(coverage.total, 1)))
-                    .tint(ThemeColors.current.success)
-                    .frame(width: 64)
-                    .accessibilityHidden(true)
-                Text(String(format: L("Verified words: %d of %d"), coverage.verified, coverage.total))
-                    .font(.footnote.weight(.medium))
-                    .foregroundStyle(colors.textSecondary)
-                    .monospacedDigit()
-            }
-            if !coverage.missing.isEmpty && viewModel.isZomiToEnglish {
                 Text(L("Not in the dictionary yet. Tap to suggest:"))
                     .font(.caption)
                     .foregroundStyle(colors.textMuted)
@@ -438,7 +526,6 @@ struct TranslatorView: View {
                         .accessibilityLabel("\(L("Suggest a word")): \(word)")
                     }
                 }
-            }
         }
         .accessibilityElement(children: .contain)
     }
@@ -482,6 +569,11 @@ struct TranslatorView: View {
                 if viewModel.outputText.isEmpty {
                     Text(L("Translation appears here"))
                         .foregroundStyle(colors.textMuted)
+                } else if hasResult {
+                    Text(underlinedOutput)
+                        .foregroundStyle(colors.text)
+                        .tint(colors.text)
+                        .textSelection(.enabled)
                 } else {
                     Text(viewModel.outputText)
                         .foregroundStyle(colors.text)
