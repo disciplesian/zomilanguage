@@ -45,6 +45,7 @@ import {
 import { parseSyncPush } from "./syncRules";
 import { checkExtractUpload, prepareDocument } from "./documentRules";
 import { mergeLearnProgress, sanitizeLearnProgress } from "./learnRules";
+import { mergeCollections, sanitizeCollections } from "./collectionsRules";
 import { runTranslation } from "./trpc/routes/translation/route";
 import {
   GUEST_MAX_CHARS,
@@ -1558,6 +1559,41 @@ app.put("/learn/progress", async (c) => {
   } catch (err) {
     console.error("[learn] save failed", err);
     return c.json({ error: "learn_failed" }, 500);
+  }
+});
+
+/** Collections (named word lists) for signed-in users: read, and merge-then-save. */
+app.get("/collections", async (c) => {
+  const auth = await authFromRequest(c.req.header("authorization"));
+  if (!auth) return c.json({ error: "unauthorized" }, 401);
+  try {
+    const db = await getDB();
+    const saved = await db.rpc<unknown>("get_user_collections", { p_user_id: auth.userId });
+    return c.json({ data: sanitizeCollections(saved) });
+  } catch (err) {
+    console.error("[collections] read failed", err);
+    return c.json({ error: "collections_failed" }, 500);
+  }
+});
+
+app.put("/collections", async (c) => {
+  const auth = await authFromRequest(c.req.header("authorization"));
+  if (!auth) return c.json({ error: "unauthorized" }, 401);
+  let body: { data?: unknown };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  try {
+    const db = await getDB();
+    const saved = sanitizeCollections(await db.rpc<unknown>("get_user_collections", { p_user_id: auth.userId }));
+    const merged = mergeCollections(saved, sanitizeCollections(body.data));
+    await db.rpc("save_user_collections", { p_user_id: auth.userId, p_data: merged });
+    return c.json({ data: merged });
+  } catch (err) {
+    console.error("[collections] save failed", err);
+    return c.json({ error: "collections_failed" }, 500);
   }
 });
 

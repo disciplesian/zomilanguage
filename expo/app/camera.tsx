@@ -22,6 +22,7 @@ import * as Haptics from 'expo-haptics';
 import {
   ArrowRight,
   BadgeCheck,
+  Bookmark,
   Camera as CameraIcon,
   Check,
   Copy,
@@ -37,6 +38,8 @@ import {
 import { Text } from '@/components/ScaledText';
 import BuddyHornbill from '@/components/media/BuddyHornbill';
 import ScanOverlay from '@/components/media/ScanOverlay';
+import { useSaveSheet } from '@/components/library/SaveToCollectionSheet';
+import type { NewItem } from '@/contexts/CollectionsContext';
 import { useTranslationCache } from '@/contexts/TranslationCacheContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUiLanguage } from '@/contexts/UiLanguageContext';
@@ -79,6 +82,7 @@ export default function CameraScreen() {
   const cameraRef = useRef<CameraView>(null);
 
   const [from, setFrom] = useState<QuickLanguage>('english');
+  const save = useSaveSheet();
   const to: QuickLanguage = from === 'zomi' ? 'english' : 'zomi';
   const [phase, setPhase] = useState<Phase>('aim');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -379,16 +383,29 @@ export default function CameraScreen() {
               </View>
             )}
             {lines.map((line, i) => (
-              <LineCard key={`${i}-${line.original}`} line={line} index={i} to={to} />
+              <LineCard key={`${i}-${line.original}`} line={line} index={i} from={from} to={to} onSave={save.open} />
             ))}
           </ScrollView>
         </View>
       )}
+      {save.sheet}
     </View>
   );
 }
 
-function LineCard({ line, index, to }: { line: Line; index: number; to: QuickLanguage }) {
+function LineCard({
+  line,
+  index,
+  from,
+  to,
+  onSave,
+}: {
+  line: Line;
+  index: number;
+  from: QuickLanguage;
+  to: QuickLanguage;
+  onSave: (item: NewItem) => void;
+}) {
   const { t } = useUiLanguage();
   const enter = useState(() => new Animated.Value(0))[0];
   const shimmer = useState(() => new Animated.Value(0))[0];
@@ -474,6 +491,20 @@ function LineCard({ line, index, to }: { line: Line; index: number; to: QuickLan
               <Volume2 size={18} color={CYAN} />
               {to === 'zomi' && <Text style={styles.betaTiny}>Beta</Text>}
             </Pressable>
+            {(line.source === 'verified' || line.source === 'ai' || line.source === 'offline') && (
+              <Pressable
+                onPress={() => {
+                  if (line.source === 'verified' || line.source === 'ai' || line.source === 'offline')
+                    onSave({ front: line.original, back: line.translation ?? '', from, to, source: line.source });
+                }}
+                hitSlop={8}
+                style={styles.speakBtn}
+                accessibilityRole="button"
+                accessibilityLabel={t('Save to list')}
+              >
+                <Bookmark size={18} color="#FFFFFF" />
+              </Pressable>
+            )}
           </View>
         </Animated.View>
       ) : (

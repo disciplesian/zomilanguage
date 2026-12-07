@@ -26,6 +26,8 @@ import {
   Smartphone,
   Trash2,
   Star,
+  BarChart3,
+  Bookmark,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import * as StoreReview from 'expo-store-review';
@@ -167,6 +169,25 @@ export default function SettingsScreen() {
               <Text style={[styles.headerTitle, { color: colors.text }]}>{t('Settings')}</Text>
               <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>Customize your experience</Text>
             </View>
+          </View>
+
+          <View style={styles.section}>
+            <GlassCard style={styles.aboutCard}>
+              <TouchableOpacity style={styles.aboutItem} onPress={() => router.push('/profile' as any)} testID="open-profile">
+                <View style={[styles.aboutIcon, { backgroundColor: colors.glassCyan }]}>
+                  <BarChart3 size={20} color={colors.primary} />
+                </View>
+                <Text style={[styles.aboutText, { color: colors.text }]}>{t('My progress')}</Text>
+                <ChevronRight size={18} color={colors.textMuted} />
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.aboutItem} onPress={() => router.push('/collections' as any)} testID="open-collections">
+                <View style={[styles.aboutIcon, { backgroundColor: colors.glassYellow }]}>
+                  <Bookmark size={20} color={colors.accent} />
+                </View>
+                <Text style={[styles.aboutText, { color: colors.text }]}>{t('Collections')}</Text>
+                <ChevronRight size={18} color={colors.textMuted} />
+              </TouchableOpacity>
+            </GlassCard>
           </View>
 
           <View style={styles.section}>

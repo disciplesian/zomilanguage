@@ -765,6 +765,266 @@
     "Your session expired. Please sign in again from Settings.": {
       "zomi": "Na lutna bei khin hi. Settings panin lut kik in.",
       "status": "pending"
+    },
+    "Phrasebook": {
+      "zomi": "Kammal laibu",
+      "status": "pending"
+    },
+    "Collections": {
+      "zomi": "Kammal kemna",
+      "status": "pending"
+    },
+    "New list": {
+      "zomi": "List thak",
+      "status": "pending"
+    },
+    "List name": {
+      "zomi": "List min",
+      "status": "pending"
+    },
+    "Create": {
+      "zomi": "Bawl in",
+      "status": "pending"
+    },
+    "Delete list": {
+      "zomi": "List phiat in",
+      "status": "pending"
+    },
+    "Empty list": {
+      "zomi": "List awng",
+      "status": "pending"
+    },
+    "No lists yet": {
+      "zomi": "List om nai lo hi",
+      "status": "pending"
+    },
+    "lists": {
+      "zomi": "listte",
+      "status": "pending"
+    },
+    "word": {
+      "zomi": "kammal",
+      "status": "pending"
+    },
+    "phrases": {
+      "zomi": "kammal zangte",
+      "status": "pending"
+    },
+    "translations": {
+      "zomi": "letnate",
+      "status": "pending"
+    },
+    "verified": {
+      "zomi": "kiciamteh",
+      "status": "pending"
+    },
+    "Save": {
+      "zomi": "Kem in",
+      "status": "pending"
+    },
+    "Saved": {
+      "zomi": "Kikem khin",
+      "status": "pending"
+    },
+    "Save to list": {
+      "zomi": "List ah kem in",
+      "status": "pending"
+    },
+    "Already in this list": {
+      "zomi": "Hih list ah om khin",
+      "status": "pending"
+    },
+    "This list is full": {
+      "zomi": "Hih list dim khin hi",
+      "status": "pending"
+    },
+    "You have reached the most lists": {
+      "zomi": "List na neih theih tawp na tung khin hi",
+      "status": "pending"
+    },
+    "Remove": {
+      "zomi": "Paikhia in",
+      "status": "pending"
+    },
+    "Show in Zomi": {
+      "zomi": "Zomi in en in",
+      "status": "pending"
+    },
+    "Practise": {
+      "zomi": "Sinsak in",
+      "status": "pending"
+    },
+    "Practise again": {
+      "zomi": "Sinsak kik in",
+      "status": "pending"
+    },
+    "I knew it": {
+      "zomi": "Ka thei hi",
+      "status": "pending"
+    },
+    "Words you knew": {
+      "zomi": "Na theih kammalte",
+      "status": "pending"
+    },
+    "Tap to turn the card": {
+      "zomi": "Kat lehheina dingin hong nek in",
+      "status": "pending"
+    },
+    "This list was deleted.": {
+      "zomi": "Hih list kiphiat khin hi.",
+      "status": "pending"
+    },
+    "This topic was not found.": {
+      "zomi": "Hih thulu kimu lo hi.",
+      "status": "pending"
+    },
+    "This removes the list and its words from all your devices.": {
+      "zomi": "Hih in list leh a sung kammalte na device khempeuh panin phiat ding hi.",
+      "status": "pending"
+    },
+    "Tap the bookmark on any word, phrase or translation to save it here.": {
+      "zomi": "Kammal, kammal zang ahih kei leh letna khat peuhpeuh a bookmark hong nek inla hiah kem in.",
+      "status": "pending"
+    },
+    "Save words to your own lists.": {
+      "zomi": "Na list ah kammalte kem in.",
+      "status": "pending"
+    },
+    "Saved on this phone. Sign in to sync your lists.": {
+      "zomi": "Hih phone ah kikem hi. Na listte zat zawh nading lut in.",
+      "status": "pending"
+    },
+    "Saved on this device. Sign in to keep it on every device.": {
+      "zomi": "Hih device ah kikem hi. Device khempeuh ah kem nadingin lut in.",
+      "status": "pending"
+    },
+    "Synced to all your devices": {
+      "zomi": "Na device khempeuh ah kikem hi",
+      "status": "pending"
+    },
+    "Ready phrases for everyday moments. Tap a topic.": {
+      "zomi": "Ni teng zat ding kammal zangte. Thulu khat teel in.",
+      "status": "pending"
+    },
+    "Verified phrases show Zomi right away. Others translate when you tap Show in Zomi.": {
+      "zomi": "Kiciamteh kammal zangte Zomi in pai pai kilang hi. A dangte \"Zomi in en in\" na nek ciangin kilet ding hi.",
+      "status": "pending"
+    },
+    "Phrases marked AI are not verified yet. Report or suggest a better wording from any translation.": {
+      "zomi": "AI kici kammal zangte kiciamteh nai lo hi. Letna khat peuhpeuh panin a hoih zaw genkhiat thei hi.",
+      "status": "pending"
+    },
+    "My progress": {
+      "zomi": "Ka khantohna",
+      "status": "pending"
+    },
+    "Words translated": {
+      "zomi": "Kilet kammalte",
+      "status": "pending"
+    },
+    "Words learned": {
+      "zomi": "Kisin kammalte",
+      "status": "pending"
+    },
+    "Saved words": {
+      "zomi": "Kikem kammalte",
+      "status": "pending"
+    },
+    "This week": {
+      "zomi": "Hih kalsung",
+      "status": "pending"
+    },
+    "Learning days": {
+      "zomi": "Sinna niteng",
+      "status": "pending"
+    },
+    "My contributions": {
+      "zomi": "Ka panpihnate",
+      "status": "pending"
+    },
+    "Suggestions and reports you send appear here with their status.": {
+      "zomi": "Na thak genkhiatna leh report te a dinmun tawh hiah kilang ding hi.",
+      "status": "pending"
+    },
+    "Could not load right now.": {
+      "zomi": "Tu in hong lut thei lo hi.",
+      "status": "pending"
+    },
+    "Loading…": {
+      "zomi": "Hong lut lai…",
+      "status": "pending"
+    },
+    "Translate long texts and files.": {
+      "zomi": "Laimal sau leh file te let in.",
+      "status": "pending"
+    },
+    "Sign in for documents and sync": {
+      "zomi": "Laimai leh kemna dingin lut in",
+      "status": "pending"
+    },
+    "Greetings": {
+      "zomi": "Kibiakna",
+      "status": "pending"
+    },
+    "Hello, how are you, thank you": {
+      "zomi": "Na dam hiam, ka lungdam hi",
+      "status": "pending"
+    },
+    "Worship, prayer and blessings": {
+      "zomi": "Biakna, thungetna leh thupha",
+      "status": "pending"
+    },
+    "Parents, children and relatives": {
+      "zomi": "Nu le pa, tate leh sanggamte",
+      "status": "pending"
+    },
+    "Travel": {
+      "zomi": "Khualzinna",
+      "status": "pending"
+    },
+    "Directions, tickets and getting around": {
+      "zomi": "Lampi, ticket leh vakna",
+      "status": "pending"
+    },
+    "Meals, the market and the table": {
+      "zomi": "Ann, dawl leh dohkan",
+      "status": "pending"
+    },
+    "Health": {
+      "zomi": "Cidamna",
+      "status": "pending"
+    },
+    "Feeling unwell and getting help": {
+      "zomi": "Cina leh panpihna ngetna",
+      "status": "pending"
+    },
+    "Counting, prices and age": {
+      "zomi": "Simna, man leh kum",
+      "status": "pending"
+    },
+    "Doctor": {
+      "zomi": "Siavuan",
+      "status": "pending"
+    },
+    "Clinic visits and appointments": {
+      "zomi": "Damdawi inn pai leh hun khensatna",
+      "status": "pending"
+    },
+    "School": {
+      "zomi": "Sangkah",
+      "status": "pending"
+    },
+    "Teachers, classes and letters home": {
+      "zomi": "Sia, sangkah leh inn lam laikhak",
+      "status": "pending"
+    },
+    "Government office": {
+      "zomi": "Kumpi zumpi",
+      "status": "pending"
+    },
+    "Forms, letters and appointments": {
+      "zomi": "Form, laikhak leh hun khensatna",
+      "status": "pending"
     }
   }
 }

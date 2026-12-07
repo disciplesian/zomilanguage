@@ -746,6 +746,25 @@ export type Database = {
         }
         Relationships: []
       }
+      user_collections: {
+        Row: {
+          data: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          data?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          data?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_documents: {
         Row: {
           created_at: string
@@ -1200,6 +1219,10 @@ export type Database = {
         Args: { p_anonymous_id: string; p_secret: string }
         Returns: number
       }
+      get_user_collections: {
+        Args: { p_secret: string; p_user_id: string }
+        Returns: Json
+      }
       get_user_document: {
         Args: { p_id: string; p_secret: string; p_user_id: string }
         Returns: Json
@@ -1306,6 +1329,10 @@ export type Database = {
           p_words_verified: number
         }
         Returns: Json
+      }
+      save_user_collections: {
+        Args: { p_data: Json; p_secret: string; p_user_id: string }
+        Returns: string
       }
       save_user_learning: {
         Args: { p_progress: Json; p_secret: string; p_user_id: string }

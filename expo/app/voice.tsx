@@ -5,12 +5,14 @@ import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
-import { ArrowLeftRight, BadgeCheck, Check, Copy, Sparkles, Volume2, VolumeX, WifiOff } from 'lucide-react-native';
+import { ArrowLeftRight, BadgeCheck, Bookmark, Check, Copy, Sparkles, Volume2, VolumeX, WifiOff } from 'lucide-react-native';
 
 import { Text } from '@/components/ScaledText';
 import BuddyHornbill from '@/components/media/BuddyHornbill';
 import MicOrb from '@/components/media/MicOrb';
 import VoiceWave from '@/components/media/VoiceWave';
+import { useSaveSheet } from '@/components/library/SaveToCollectionSheet';
+import type { NewItem } from '@/contexts/CollectionsContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUiLanguage } from '@/contexts/UiLanguageContext';
 import { useQuickTranslate, type QuickLanguage, type QuickResult } from '@/hooks/useQuickTranslate';
@@ -42,6 +44,7 @@ const formatTime = (ms: number) => {
 
 /** Speak to translate: tap the orb, speak, and the translation pops in and is read aloud. */
 export default function VoiceScreen() {
+  const save = useSaveSheet();
   const { t } = useUiLanguage();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -232,7 +235,7 @@ export default function VoiceScreen() {
         )}
 
         {turns.map((turn, i) => (
-          <TurnCard key={turn.id} turn={turn} fresh={i === 0} />
+          <TurnCard key={turn.id} turn={turn} fresh={i === 0} onSave={save.open} />
         ))}
 
         {turns.length === 0 && !notice && (
@@ -244,11 +247,12 @@ export default function VoiceScreen() {
           </View>
         )}
       </ScrollView>
+      {save.sheet}
     </View>
   );
 }
 
-function TurnCard({ turn, fresh }: { turn: Turn; fresh: boolean }) {
+function TurnCard({ turn, fresh, onSave }: { turn: Turn; fresh: boolean; onSave: (item: NewItem) => void }) {
   const { t } = useUiLanguage();
   const enter = useState(() => new Animated.Value(fresh ? 0 : 1))[0];
   const [copied, setCopied] = useState(false);
@@ -334,6 +338,17 @@ function TurnCard({ turn, fresh }: { turn: Turn; fresh: boolean }) {
               {copied ? <Check size={18} color={MINT} /> : <Copy size={18} color="#FFFFFF" />}
               <Text style={styles.actionText}>{copied ? t('Copied') : t('Copy')}</Text>
             </Pressable>
+            {turn.source !== 'error' && (
+              <Pressable
+                onPress={() => onSave({ front: turn.said, back: turn.translation, from: turn.from, to: turn.to, source: turn.source === 'error' ? 'ai' : turn.source })}
+                style={styles.action}
+                accessibilityRole="button"
+                accessibilityLabel={t('Save to list')}
+              >
+                <Bookmark size={18} color="#FFFFFF" />
+                <Text style={styles.actionText}>{t('Save')}</Text>
+              </Pressable>
+            )}
           </View>
         </>
       ) : null}

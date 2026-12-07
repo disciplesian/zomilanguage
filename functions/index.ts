@@ -30,6 +30,11 @@ import { flushSignalsNow } from "../expo/backend/verifiedEngine";
  * with daily caps, staff review routes under /api/admin/*.
  * Status list (/api/my-submissions) and staff push alerts through Rork Push
  * (backend/sql/submissions-push.sql, RORK_AUTH_SECRET_KEY).
+ * Voice and photo reading (/api/media/*), Learn progress (/api/learn/progress)
+ * and Collections (/api/collections, expo/backend/collectionsRules.ts,
+ * backend/sql/collections.sql).
+ * Deploys only notice changes in functions/: touch this note after editing
+ * expo/backend so production picks up the new routes.
  */
 const root = new Hono();
 root.get("/", (c) => c.json({ ok: true, service: "zomi-translator" }));

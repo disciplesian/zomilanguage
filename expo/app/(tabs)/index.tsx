@@ -34,10 +34,12 @@ import {
   Wrench,
   History as HistoryIcon,
   BookOpen,
+  Bookmark,
   Mic2,
   Lightbulb,
   FileText as DocumentsIcon,
   BadgeCheck,
+  Sparkles,
   Check,
   CloudOff,
   ImagePlus,
@@ -63,6 +65,7 @@ import TypingDots from '@/components/TypingDots';
 import Colors from '@/constants/colors';
 
 import { useStreamingTranslation } from '@/hooks/useStreamingTranslation';
+import { useSaveSheet } from '@/components/library/SaveToCollectionSheet';
 import { useTranslationCache } from '@/contexts/TranslationCacheContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAnonymousId } from '@/lib/anonymousId';
@@ -92,6 +95,8 @@ export default function TranslatorScreen() {
   const [translationQuality, setTranslationQuality] = useState(0);
   const [alternatives, setAlternatives] = useState<string[]>([]);
   const [isOfflineResult, setIsOfflineResult] = useState(false);
+  const [resultModel, setResultModel] = useState<string | null>(null);
+  const save = useSaveSheet();
   const [offlineNote, setOfflineNote] = useState<string | null>(null);
   
   const [copied, setCopied] = useState(false);
@@ -173,6 +178,12 @@ export default function TranslatorScreen() {
 
   const sourceLabel = sourceLanguage === 'zomi' ? 'Zomi' : 'English';
   const targetLabel = languageLabel(targetLanguage);
+  const resultVerified = !!resultModel && /verified|dictionary|correction|phrase/i.test(resultModel);
+  const resultReady =
+    !!outputText &&
+    !isTranslating &&
+    !stream.isStreaming &&
+    !/^(Translation|Service|Error:|Invalid|API|Network|Authentication|Sign in|Your session|Request timed)/.test(outputText);
 
   // Mirror streaming text into the visible output so the user sees token-by-token reveal.
   useEffect(() => {
@@ -349,6 +360,7 @@ export default function TranslatorScreen() {
     if (hit) {
       console.log('[cache] hit', hit.model, hit.confidence);
       setOutputText(hit.translatedText);
+      setResultModel(hit.model);
       setTranslationQuality(hit.confidence || 95);
       setIsTranslating(false);
       isTranslatingRef.current = false;
@@ -374,6 +386,7 @@ export default function TranslatorScreen() {
       if (currentRequestId !== translationRequestId.current) return;
       if (streamResult.ok && streamResult.text) {
         setOutputText(streamResult.text);
+        setResultModel(streamResult.model ?? null);
         const conf = streamResult.confidence > 0 ? streamResult.confidence : 95;
         setTranslationQuality(conf);
         setAlternatives(streamResult.alternatives ?? []);
@@ -444,6 +457,7 @@ export default function TranslatorScreen() {
       
       console.log('Backend translation successful:', result.model, 'cached=', (result as any).cached);
       setOutputText(result.translatedText);
+      setResultModel(result.model ?? null);
       const conf = (result as any).confidence;
       const finalConf = typeof conf === 'number' && conf > 0 ? conf : 95;
       setTranslationQuality(finalConf);
@@ -977,6 +991,8 @@ export default function TranslatorScreen() {
               { id: 'camera', label: 'Camera', Icon: Camera, color: '#4DE8C2', route: '/camera' },
               { id: 'conversation', label: 'Conversation', Icon: Mic2, color: '#FF8FB1', route: '/conversation' },
               { id: 'documents', label: 'Documents', Icon: DocumentsIcon, color: '#00F0FF', route: '/documents' },
+              { id: 'phrasebook', label: 'Phrasebook', Icon: BookOpen, color: '#FFB547', route: '/phrasebook' },
+              { id: 'collections', label: 'Collections', Icon: Bookmark, color: '#FF8FB1', route: '/collections' },
               { id: 'history', label: 'History', Icon: HistoryIcon, color: '#22D3A3', route: '/(tabs)/history' },
               { id: 'dictionary', label: 'Dictionary', Icon: BookOpen, color: '#FFB547', route: '/(tabs)/dictionary' },
               { id: 'tips', label: 'Tips', Icon: Lightbulb, color: '#FFD166', route: '/translation-tips' },
@@ -1066,10 +1082,10 @@ export default function TranslatorScreen() {
                 <Text style={styles.inputLabel}>
                   {targetLabel}
                 </Text>
-                {!!outputText && !isTranslating && !stream.isStreaming && !isOfflineResult && !outputText.startsWith('Translation') && !outputText.startsWith('Service') && !outputText.startsWith('Error:') && !outputText.startsWith('Invalid') && !outputText.startsWith('API') && !outputText.startsWith('Network') && !outputText.startsWith('Authentication') && !outputText.startsWith('Sign in') && !outputText.startsWith('Your session') && !outputText.startsWith('Request timed') && (
+                {resultReady && !isOfflineResult && (
                   <View style={styles.officialBadge}>
-                    <BadgeCheck size={12} color="#63C0FF" />
-                    <Text style={styles.officialBadgeText}>Official</Text>
+                    {resultVerified ? <BadgeCheck size={12} color="#4DE8C2" /> : <Sparkles size={12} color="#63C0FF" />}
+                    <Text style={[styles.officialBadgeText, resultVerified && { color: '#4DE8C2' }]}>{resultVerified ? t('Verified') : 'AI'}</Text>
                   </View>
                 )}
                 {isOfflineResult && !!outputText && !isTranslating && !stream.isStreaming && (
@@ -1087,6 +1103,24 @@ export default function TranslatorScreen() {
                     fill={isFavorite ? Colors.accent : 'transparent'}
                   />
                 </TouchableOpacity>
+                {resultReady && (
+                  <TouchableOpacity
+                    onPress={() =>
+                      save.open({
+                        front: inputText.trim(),
+                        back: outputText,
+                        from: sourceLanguage,
+                        to: targetLanguage === 'zomi' ? 'zomi' : 'english',
+                        source: isOfflineResult ? 'offline' : resultVerified ? 'verified' : 'ai',
+                      })
+                    }
+                    style={styles.actionButton}
+                    accessibilityLabel={t('Save to list')}
+                    testID="result-save"
+                  >
+                    <Bookmark size={18} color={Colors.textSecondary} />
+                  </TouchableOpacity>
+                )}
                 <TouchableOpacity onPress={handleShare} style={styles.actionButton} disabled={isCreatingShareLink} accessibilityLabel="Share link">
                   {isCreatingShareLink ? (
                     <ActivityIndicator size="small" color={Colors.accent} />
@@ -1338,6 +1372,7 @@ export default function TranslatorScreen() {
           </View>
         </View>
       </Modal>
+      {save.sheet}
     </View>
   );
 }

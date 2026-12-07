@@ -15,6 +15,7 @@ import {
   Search,
   X,
   BadgeCheck,
+  Bookmark,
   Clipboard as ClipboardIcon,
   ArrowRight,
   Sparkles,
@@ -22,6 +23,7 @@ import {
   WifiOff,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
+import { useSaveSheet } from '@/components/library/SaveToCollectionSheet';
 import * as Clipboard from 'expo-clipboard';
 
 import GlassCard from '@/components/GlassCard';
@@ -198,6 +200,8 @@ export default function DictionaryScreen() {
       console.error('Clipboard error:', err);
     }
   }, []);
+
+  const save = useSaveSheet();
 
   const openDetail = useCallback((entry: DictionaryEntry) => {
     setDetail(entry);
@@ -512,8 +516,23 @@ export default function DictionaryScreen() {
                 <Text style={styles.sectionLabel}>Definition</Text>
                 <View style={styles.definitionRow}>
                   <Text style={styles.detailZomi}>{detail.zomi}</Text>
-                  <TouchableOpacity style={styles.copyButton} onPress={() => copyZomi(detail.zomi)}>
+                  <TouchableOpacity style={styles.copyButton} onPress={() => copyZomi(detail.zomi)} accessibilityLabel={t('Copy')}>
                     <ClipboardIcon size={16} color={Colors.textSecondary} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.copyButton}
+                    onPress={() =>
+                      save.open(
+                        direction === 'zo-en'
+                          ? { front: detail.zomi, back: detail.english, from: 'zomi', to: 'english', source: 'verified' }
+                          : { front: detail.english, back: detail.zomi, from: 'english', to: 'zomi', source: 'verified' }
+                      )
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel={t('Save to list')}
+                    testID="dictionary-save"
+                  >
+                    <Bookmark size={16} color={Colors.textSecondary} />
                   </TouchableOpacity>
                 </View>
 
@@ -577,6 +596,7 @@ export default function DictionaryScreen() {
             </View>
           </View>
         ) : null}
+        {save.sheet}
       </Modal>
     </View>
   );
