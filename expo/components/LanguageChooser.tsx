@@ -89,9 +89,11 @@ export default function LanguageChooser({ onChoose }: Props) {
       <View style={styles.cards}>
         {OPTIONS.map((o, i) => {
           const selected = picked === o.id;
+          // The Listen button is a sibling laid over the card, not inside it:
+          // a button inside a button is invalid on the web.
           return (
+            <View key={o.id} style={styles.cardWrap}>
             <Pressable
-              key={o.id}
               testID={`choose-language-${o.id}`}
               onPress={() => choose(o.id)}
               accessibilityRole="button"
@@ -113,18 +115,27 @@ export default function LanguageChooser({ onChoose }: Props) {
                   <Check size={22} color="#0B0F24" strokeWidth={2.5} />
                 </View>
               ) : (
+                <View style={styles.speakerSpace} />
+              )}
+            </Pressable>
+              {selected ? null : (
                 <Pressable
                   onPress={() => speak(o)}
                   hitSlop={8}
                   accessibilityRole="button"
                   accessibilityLabel={o.beta ? `Listen: ${o.name} (pronunciation voice)` : `Listen: ${o.name}`}
-                  style={({ pressed }) => [styles.speaker, speaking === o.id && styles.speakerOn, pressed && styles.cardPressed]}
+                  style={({ pressed }) => [
+                    styles.speaker,
+                    styles.speakerOverlay,
+                    speaking === o.id && styles.speakerOn,
+                    pressed && styles.cardPressed,
+                  ]}
                 >
                   <Volume2 size={22} color={speaking === o.id ? '#0B0F24' : CYAN} />
                   {o.beta ? <Text style={[styles.beta, speaking === o.id && styles.betaOn]}>Beta</Text> : null}
                 </Pressable>
               )}
-            </Pressable>
+            </View>
           );
         })}
       </View>
@@ -205,6 +216,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(0,240,255,0.12)',
+  },
+  cardWrap: {
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  speakerSpace: {
+    width: 56,
+    height: 56,
+  },
+  speakerOverlay: {
+    position: 'absolute',
+    right: 22,
   },
   speakerOn: {
     backgroundColor: CYAN,

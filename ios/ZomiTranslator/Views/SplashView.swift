@@ -20,8 +20,8 @@ struct SplashView: View {
         ZStack {
             colors.background.ignoresSafeArea()
 
-            if theme.decorations.showsTreeAndSnow {
-                SnowfallView(flakeCount: 34)
+            if festive && theme.decorations.showsTreeAndSnow {
+                SnowfallView(flakeCount: 40)
             }
 
             VStack(spacing: 18) {
@@ -39,7 +39,7 @@ struct SplashView: View {
                         .foregroundStyle(colors.secondary)
                         .opacity(reduceMotion ? 1 : (wordIn ? 1 : 0))
                 }
-                if theme.decorations.showsLights {
+                if festive && theme.decorations.showsLights {
                     Text(L("Merry Christmas"))
                         .scaledFont(size: 15, weight: .medium)
                         .italic()
@@ -49,7 +49,7 @@ struct SplashView: View {
             }
             .opacity(reduceMotion ? (fadeIn ? 1 : 0) : 1)
 
-            if theme.decorations.showsLights {
+            if festive && theme.decorations.showsLights {
                 VStack {
                     ChristmasLightsGarland(height: 30)
                     Spacer()
@@ -64,6 +64,8 @@ struct SplashView: View {
         .accessibilityHint(L("Tap to skip"))
         .task { await run() }
     }
+
+    private var festive: Bool { theme.showsFestiveSplash }
 
     private var emblem: some View {
         ZStack {

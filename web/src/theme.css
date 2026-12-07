@@ -74,21 +74,57 @@
 }
 
 [data-theme="christmas"] {
+  color-scheme: light;
+  --z-bg: 247 244 238;
+  --z-bg2: 240 235 225;
+  --z-card: 255 255 255;
+  --z-border: 230 222 208;
+  --z-ink: 29 40 72;
+  --z-primary: 200 50 63;
+  --z-on-primary: 255 255 255;
+  --z-gold: 184 134 43;
+  --z-on-gold: 29 40 72;
+  --z-green: 31 107 71;
+  --z-danger: 180 35 53;
+  --z-hibiscus: 200 50 63;
+  --z-tertiary: 43 58 102;
+  --z-on-color: 255 255 255;
+}
+
+[data-theme="christmas-night"] {
   color-scheme: dark;
-  --z-bg: 14 36 25;
-  --z-bg2: 18 48 33;
-  --z-card: 20 53 37;
-  --z-border: 40 84 64;
+  --z-bg: 15 36 26;
+  --z-bg2: 19 48 34;
+  --z-card: 22 54 39;
+  --z-border: 42 86 66;
   --z-ink: 247 239 223;
-  --z-primary: 210 59 69;
+  --z-primary: 224 74 85;
   --z-on-primary: 255 248 236;
   --z-gold: 230 179 74;
-  --z-on-gold: 14 36 25;
+  --z-on-gold: 15 36 26;
   --z-green: 127 199 155;
   --z-danger: 255 138 138;
-  --z-hibiscus: 229 100 108;
+  --z-hibiscus: 224 74 85;
   --z-tertiary: 168 211 188;
-  --z-on-color: 14 36 25;
+  --z-on-color: 15 36 26;
+}
+
+[data-theme="christmas-auto"] {
+  color-scheme: light;
+  --z-bg: 247 244 238;
+  --z-bg2: 240 235 225;
+  --z-card: 255 255 255;
+  --z-border: 230 222 208;
+  --z-ink: 29 40 72;
+  --z-primary: 200 50 63;
+  --z-on-primary: 255 255 255;
+  --z-gold: 184 134 43;
+  --z-on-gold: 29 40 72;
+  --z-green: 31 107 71;
+  --z-danger: 180 35 53;
+  --z-hibiscus: 200 50 63;
+  --z-tertiary: 43 58 102;
+  --z-on-color: 255 255 255;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -108,5 +144,22 @@
     --z-hibiscus: 226 82 94;
     --z-tertiary: 154 166 214;
     --z-on-color: 18 21 31;
+  }
+  [data-theme="christmas-auto"] {
+    color-scheme: dark;
+    --z-bg: 15 36 26;
+    --z-bg2: 19 48 34;
+    --z-card: 22 54 39;
+    --z-border: 42 86 66;
+    --z-ink: 247 239 223;
+    --z-primary: 224 74 85;
+    --z-on-primary: 255 248 236;
+    --z-gold: 230 179 74;
+    --z-on-gold: 15 36 26;
+    --z-green: 127 199 155;
+    --z-danger: 255 138 138;
+    --z-hibiscus: 224 74 85;
+    --z-tertiary: 168 211 188;
+    --z-on-color: 15 36 26;
   }
 }

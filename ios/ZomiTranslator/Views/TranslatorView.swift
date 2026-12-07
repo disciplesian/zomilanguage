@@ -39,6 +39,18 @@ struct TranslatorView: View {
                 VStack(spacing: 14) {
                     header
                     AnnouncementBanner()
+                    if theme.isChristmasSeason && theme.showsGreetingCard && theme.decorations != .off {
+                        ChristmasGreetingCard { phrase in
+                            inputFocused = false
+                            viewModel.translationStore = translationStore
+                            viewModel.isZomiToEnglish = false
+                            viewModel.inputText = phrase
+                            viewModel.translateNow()
+                        } onClose: {
+                            withAnimation(.easeInOut(duration: 0.25)) { theme.showsGreetingCard = false }
+                        }
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
                     if !network.isOnline { offlineNote }
                     languageSelector
                     quickActions

@@ -48,10 +48,11 @@ import kotlin.math.sin
 
 /** Bulb colours: berry red, star gold, pine green and warm white, as on iPhone. */
 private val BulbColors = listOf(
-    Color(0xFFD23B45),
-    Color(0xFFE6B34A),
-    Color(0xFF3E9A62),
-    Color(0xFFFFF3DC),
+    Color(0xFFC8323F),
+    Color(0xFFD9A441),
+    Color(0xFF2E8556),
+    Color(0xFFFFE7B8),
+    Color(0xFF5E86C9),
 )
 
 /** A string of lights hanging across the top of the screen. Decorative only. */
@@ -65,12 +66,12 @@ fun HolidayGarland(modifier: Modifier = Modifier, height: Dp = 22.dp) {
         val value by transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(2400, easing = LinearEasing), RepeatMode.Restart),
+            animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Restart),
             label = "twinkle",
         )
         value
     }
-    val wire = PortalColors.TextPrimary.copy(alpha = 0.35f)
+    val wire = PortalColors.TextPrimary.copy(alpha = if (PortalColors.IsDark) 0.30f else 0.28f)
     Canvas(
         modifier = modifier
             .fillMaxWidth()
@@ -94,9 +95,9 @@ private fun DrawScope.drawGarland(phase: Float, wire: Color, twinkle: Boolean) {
             quadraticTo(x0 + segWidth / 2f, top + sag * 2f, x0 + segWidth, top)
         }
     }
-    drawPath(path, wire, style = Stroke(width = 1.2.dp.toPx()))
+    drawPath(path, wire, style = Stroke(width = 1.dp.toPx()))
 
-    val bulbsPerSeg = 3
+    val bulbsPerSeg = 4
     var index = 0
     for (i in 0 until segments) {
         for (b in 1..bulbsPerSeg) {
@@ -107,14 +108,27 @@ private fun DrawScope.drawGarland(phase: Float, wire: Color, twinkle: Boolean) {
             val y = top + 4f * sag * t * (1 - t)
             val color = BulbColors[index % BulbColors.size]
             val brightness = if (twinkle) {
-                0.55f + 0.45f * ((sin((phase * 2f * PI + index * 1.7)).toFloat() + 1f) / 2f)
+                // Slow, eased breathing; each bulb at its own pace.
+                val speed = 1f + (index % 3) * 0.5f
+                val s = (sin((phase * 2f * PI * speed + index * 1.7)).toFloat() + 1f) / 2f
+                0.45f + 0.55f * (s * s * (3f - 2f * s))
             } else {
                 1f
             }
-            val r = 3.6.dp.toPx()
-            // Subtle halo, then the bulb and its cap.
-            drawCircle(color.copy(alpha = 0.22f * brightness), radius = r * 2.2f, center = Offset(x, y + r))
-            drawCircle(color.copy(alpha = brightness), radius = r, center = Offset(x, y + r))
+            val r = 2.8.dp.toPx()
+            val center = Offset(x, y + r * 1.2f)
+            // Soft bloom, then the bulb and its cap.
+            drawCircle(
+                Brush.radialGradient(
+                    listOf(color.copy(alpha = (if (PortalColors.IsDark) 0.42f else 0.26f) * brightness), color.copy(alpha = 0f)),
+                    center = center,
+                    radius = r * 3.2f,
+                ),
+                radius = r * 3.2f,
+                center = center,
+            )
+            drawCircle(color.copy(alpha = 0.45f + 0.55f * brightness), radius = r, center = center)
+            drawCircle(Color.White.copy(alpha = 0.55f * brightness), radius = r * 0.32f, center = Offset(center.x - r * 0.3f, center.y - r * 0.3f))
             drawRect(
                 wire,
                 topLeft = Offset(x - r * 0.45f, y - r * 0.4f),
@@ -128,10 +142,11 @@ private fun DrawScope.drawGarland(phase: Float, wire: Color, twinkle: Boolean) {
 /** A small Christmas tree with a gold star, sized for the top bar. */
 @Composable
 fun HolidayTree(modifier: Modifier = Modifier, size: Dp = 22.dp) {
-    val pine = Color(0xFF2E7A4F)
-    val pineDark = Color(0xFF1F5A3A)
+    val pine = Color(0xFF1F6B47)
+    val pineDark = Color(0xFF14492F)
+    val pineLight = Color(0xFF2F8A5C)
     val trunk = Color(0xFF7A4E2D)
-    val star = Color(0xFFE6B34A)
+    val star = Color(0xFFD9A441)
     Canvas(
         modifier = modifier
             .size(size)
@@ -149,16 +164,34 @@ fun HolidayTree(modifier: Modifier = Modifier, size: Dp = 22.dp) {
             drawPath(p, color)
         }
         drawRect(trunk, topLeft = Offset(w * 0.44f, h * 0.8f), size = androidx.compose.ui.geometry.Size(w * 0.12f, h * 0.16f))
-        tier(h * 0.38f, h * 0.82f, w * 0.42f, pineDark)
-        tier(h * 0.22f, h * 0.62f, w * 0.32f, pine)
-        tier(h * 0.1f, h * 0.42f, w * 0.22f, pine)
-        drawCircle(star, radius = w * 0.08f, center = Offset(w / 2f, h * 0.1f))
-        drawCircle(Color(0xFFD23B45), radius = w * 0.045f, center = Offset(w * 0.38f, h * 0.55f))
-        drawCircle(Color(0xFFE6B34A), radius = w * 0.045f, center = Offset(w * 0.62f, h * 0.7f))
+        tier(h * 0.42f, h * 0.84f, w * 0.44f, pineDark)
+        tier(h * 0.30f, h * 0.68f, w * 0.36f, pine)
+        tier(h * 0.19f, h * 0.52f, w * 0.28f, pine)
+        tier(h * 0.10f, h * 0.36f, w * 0.19f, pineLight)
+        // Spiral of warm lights.
+        for (i in 0 until 10) {
+            val f = i / 9f
+            val x = w * (0.5f + (0.08f + 0.30f * f) * sin(f * PI.toFloat() * 5f))
+            val y = h * (0.22f + 0.58f * f)
+            drawCircle(Color(0xFFF3CD7A).copy(alpha = 0.35f), radius = w * 0.05f, center = Offset(x, y))
+            drawCircle(Color(0xFFF3CD7A), radius = w * 0.022f, center = Offset(x, y))
+        }
+        listOf(
+            Triple(0.40f, 0.40f, Color(0xFFC8323F)),
+            Triple(0.62f, 0.52f, Color(0xFF5E86C9)),
+            Triple(0.34f, 0.66f, Color(0xFFD9A441)),
+            Triple(0.66f, 0.76f, Color(0xFFC8323F)),
+            Triple(0.46f, 0.78f, Color(0xFF5E86C9)),
+        ).forEach { (px, py, color) ->
+            drawCircle(color, radius = w * 0.05f, center = Offset(w * px, h * py))
+            drawCircle(Color.White.copy(alpha = 0.5f), radius = w * 0.016f, center = Offset(w * px - w * 0.015f, h * py - w * 0.015f))
+        }
+        drawCircle(star.copy(alpha = 0.3f), radius = w * 0.15f, center = Offset(w / 2f, h * 0.09f))
+        drawCircle(star, radius = w * 0.08f, center = Offset(w / 2f, h * 0.09f))
     }
 }
 
-private data class Flake(val x: Float, val speed: Float, val size: Float, val drift: Float, val offset: Float)
+private data class Flake(val x: Float, val speed: Float, val size: Float, val drift: Float, val offset: Float, val alpha: Float)
 
 /** Gentle snow over the screen. Ignores touches; hidden when animations are off. */
 @Composable
@@ -167,13 +200,20 @@ fun SnowfallOverlay(modifier: Modifier = Modifier, count: Int = 36) {
     if (reduceMotion) return
     val flakes = remember(count) {
         val rnd = java.util.Random(7)
-        List(count) {
+        // Depth: many small, slow, faint flakes far away; a few larger ones close by.
+        List(count) { i ->
+            val layer = when {
+                i < count * 0.55f -> 0
+                i < count * 0.88f -> 1
+                else -> 2
+            }
             Flake(
                 x = rnd.nextFloat(),
-                speed = 0.55f + rnd.nextFloat() * 0.6f,
-                size = 1.4f + rnd.nextFloat() * 2.2f,
-                drift = 6f + rnd.nextFloat() * 14f,
+                speed = listOf(0.35f, 0.6f, 0.9f)[layer] + rnd.nextFloat() * 0.25f,
+                size = listOf(0.9f, 1.7f, 2.9f)[layer] + rnd.nextFloat() * listOf(0.6f, 0.8f, 1.1f)[layer],
+                drift = 5f + rnd.nextFloat() * 10f + layer * 3f,
                 offset = rnd.nextFloat(),
+                alpha = listOf(0.45f, 0.75f, 0.6f)[layer],
             )
         }
     }
@@ -181,16 +221,16 @@ fun SnowfallOverlay(modifier: Modifier = Modifier, count: Int = 36) {
     val time by transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(14000, easing = LinearEasing), RepeatMode.Restart),
+        animationSpec = infiniteRepeatable(tween(20000, easing = LinearEasing), RepeatMode.Restart),
         label = "fall",
     )
-    val flakeColor = if (PortalColors.IsDark) Color.White.copy(alpha = 0.75f) else Color(0xFF9FB4C8).copy(alpha = 0.55f)
+    val flakeColor = if (PortalColors.IsDark) Color.White else Color(0xFFA9B8CC)
     Canvas(modifier = modifier.fillMaxSize().clearAndSetSemantics { }) {
         flakes.forEach { f ->
             val progress = ((time * f.speed * 2f) + f.offset) % 1f
             val y = progress * (size.height + 20f) - 10f
             val x = f.x * size.width + sin(progress * 2f * PI.toFloat() * 2f + f.offset * 6f) * f.drift.dp.toPx() * 0.5f
-            drawCircle(flakeColor, radius = f.size.dp.toPx(), center = Offset(x, y))
+            drawCircle(flakeColor.copy(alpha = f.alpha), radius = f.size.dp.toPx(), center = Offset(x, y))
         }
     }
 }
@@ -205,7 +245,11 @@ fun ChristmasPreviewCard(decorations: HolidayDecorations, modifier: Modifier = M
             .height(140.dp)
             .clip(shape)
             .background(
-                Brush.verticalGradient(listOf(Color(0xFF0E2419), Color(0xFF183A29))),
+                if (PortalColors.IsDark) {
+                    Brush.verticalGradient(listOf(Color(0xFF193B2A), Color(0xFF0F241A)))
+                } else {
+                    Brush.verticalGradient(listOf(Color.White, Color(0xFFF7F4EE)))
+                },
                 shape,
             )
             .border(1.dp, PortalColors.GlassBorder, shape),
@@ -219,8 +263,8 @@ fun ChristmasPreviewCard(decorations: HolidayDecorations, modifier: Modifier = M
             ) {
                 Column {
                     Text(
-                        text = "Merry Christmas",
-                        color = Color(0xFFF6EBD2),
+                        text = tr("Merry Christmas"),
+                        color = PortalColors.TextPrimary,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
                     )
@@ -230,7 +274,7 @@ fun ChristmasPreviewCard(decorations: HolidayDecorations, modifier: Modifier = M
                             HolidayDecorations.LIGHTS -> tr("Lights only")
                             HolidayDecorations.OFF -> tr("Decorations are off")
                         },
-                        color = Color(0xFFF6EBD2).copy(alpha = 0.7f),
+                        color = PortalColors.TextSecondary,
                         fontSize = 13.sp,
                     )
                 }

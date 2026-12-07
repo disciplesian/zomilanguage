@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /** Themes, the same set as the iPhone and Android apps. Colours are in src/theme.css. */
-export type ThemeId = 'ivory' | 'midnight' | 'indigo' | 'highland' | 'christmas' | 'system';
+export type ThemeId = 'ivory' | 'midnight' | 'indigo' | 'highland' | 'christmas' | 'christmas-night' | 'system';
 export type Decorations = 'full' | 'lights' | 'off';
 
 export const THEMES: { id: ThemeId; label: string; subtitle: string; swatches: string[] }[] = [
@@ -9,7 +9,8 @@ export const THEMES: { id: ThemeId; label: string; subtitle: string; swatches: s
   { id: 'midnight', label: 'Midnight hornbill', subtitle: 'Dark night with gold and red', swatches: ['#12151F', '#1C2030', '#E0A73A', '#E2525E'] },
   { id: 'indigo', label: 'Royal indigo', subtitle: 'Rich indigo with gold', swatches: ['#1B1F4A', '#2C3268', '#E8B04A', '#EF5B66'] },
   { id: 'highland', label: 'Highland green', subtitle: 'Forest green with cream', swatches: ['#15281F', '#243E31', '#F1EAD8', '#D9534F'] },
-  { id: 'christmas', label: 'Christmas evergreen', subtitle: 'Pine green, berry red and star gold', swatches: ['#0E2419', '#183A29', '#D23B45', '#E6B34A'] },
+  { id: 'christmas', label: 'Christmas snowy day', subtitle: 'Bright snow white with berry red and pine', swatches: ['#F7F4EE', '#FFFFFF', '#C8323F', '#1F6B47'] },
+  { id: 'christmas-night', label: 'Christmas night', subtitle: 'Pine green night with berry red and gold', swatches: ['#0F241A', '#193B2A', '#E04A55', '#E6B34A'] },
   { id: 'system', label: 'Match system', subtitle: 'Ivory by day, Midnight by night', swatches: ['#F6F1E8', '#12151F', '#C7303E', '#E0A73A'] },
 ];
 
@@ -22,6 +23,11 @@ export const DECORATION_OPTIONS: { id: Decorations; label: string }[] = [
 const THEME_KEY = 'zomi.theme';
 const DECOR_KEY = 'zomi.decorations';
 const THEME_IDS = THEMES.map((t) => t.id);
+const CHRISTMAS_IDS: ThemeId[] = ['christmas', 'christmas-night'];
+
+export function isChristmasTheme(id: ThemeId): boolean {
+  return CHRISTMAS_IDS.includes(id);
+}
 
 /** December 1 to January 6. */
 export function isChristmasSeason(now: Date = new Date()): boolean {
@@ -31,11 +37,13 @@ export function isChristmasSeason(now: Date = new Date()): boolean {
 
 export interface Appearance {
   theme: ThemeId;
+  /** True when nobody picked a theme in season: follows light or dark mode. */
+  seasonal: boolean;
   decorations: Decorations;
   inSeason: boolean;
 }
 
-const SERVER: Appearance = { theme: 'ivory', decorations: 'off', inSeason: false };
+const SERVER: Appearance = { theme: 'ivory', seasonal: false, decorations: 'off', inSeason: false };
 let cached: Appearance | null = null;
 const listeners = new Set<() => void>();
 
@@ -49,17 +57,16 @@ function read(): Appearance {
   } catch {
     // Private mode: use the defaults.
   }
-  const theme = (THEME_IDS as string[]).includes(storedTheme ?? '')
-    ? (storedTheme as ThemeId)
-    : inSeason
-      ? 'christmas'
-      : 'ivory';
+  const valid = (THEME_IDS as string[]).includes(storedTheme ?? '') ? (storedTheme as ThemeId) : null;
+  const seasonal = !valid && inSeason;
+  // A Christmas pick goes back to Ivory once the season is over.
+  const theme: ThemeId = valid ? (isChristmasTheme(valid) && !inSeason ? 'ivory' : valid) : inSeason ? 'christmas' : 'ivory';
   const decorations: Decorations = !inSeason
     ? 'off'
     : storedDecor === 'lights' || storedDecor === 'off' || storedDecor === 'full'
       ? storedDecor
       : 'full';
-  return { theme, decorations, inSeason };
+  return { theme, seasonal, decorations, inSeason };
 }
 
 function snapshot(): Appearance {
@@ -69,7 +76,7 @@ function snapshot(): Appearance {
 
 function emit(): void {
   cached = read();
-  document.documentElement.dataset.theme = cached.theme;
+  document.documentElement.dataset.theme = cached.seasonal ? 'christmas-auto' : cached.theme;
   listeners.forEach((l) => l());
 }
 
@@ -111,4 +118,4 @@ export function useAppearance(): Appearance {
  * Runs in <head> before the page paints so the chosen theme shows with no flash.
  * Mirrors read() above; keep the two in step.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var d=new Date(),m=d.getMonth(),s=m===11||(m===0&&d.getDate()<=6);var t=localStorage.getItem('${THEME_KEY}');var ok=${JSON.stringify(THEME_IDS)};document.documentElement.dataset.theme=ok.indexOf(t)>=0?t:(s?'christmas':'ivory');}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var d=new Date(),m=d.getMonth(),s=m===11||(m===0&&d.getDate()<=6);var t=localStorage.getItem('${THEME_KEY}');var ok=${JSON.stringify(THEME_IDS)};var v=ok.indexOf(t)>=0;if(v&&!s&&(t==='christmas'||t==='christmas-night'))t='ivory';document.documentElement.dataset.theme=v?t:(s?'christmas-auto':'ivory');}catch(e){}})();`;

@@ -65,11 +65,21 @@ object Palettes {
         secondary = c(0xD9534F), accent = c(0xD9A441), tertiary = c(0xA9C9B6),
         success = c(0x7FC79B), warning = c(0xD9A441), error = c(0xF07A76), mutedAlpha = 0.66f,
     )
+    /** Christmas snowy day: warm snow white, berry red, pine green and star gold. */
     val Christmas = Palette(
+        isDark = false,
+        bg = c(0xF7F4EE), bg2 = c(0xF0EBE1), bg3 = c(0xE8E1D4),
+        card = c(0xFFFFFF), border = c(0xE6DED0), ink = c(0x1D2848),
+        primary = c(0xC8323F), onPrimary = c(0xFFFFFF), primaryLight = c(0xDA5A65),
+        secondary = c(0x1F6B47), accent = c(0xB8862B), tertiary = c(0x2B3A66),
+        success = c(0x1F6B47), warning = c(0xB7791F), error = c(0xB42335), mutedAlpha = 0.62f,
+    )
+    /** Christmas night: pine night, berry red, star gold and snow cream. */
+    val ChristmasNight = Palette(
         isDark = true,
-        bg = c(0x0E2419), bg2 = c(0x123021), bg3 = c(0x183A29),
-        card = c(0x143525), border = c(0x285440), ink = c(0xF7EFDF),
-        primary = c(0xD23B45), onPrimary = c(0xFFF8EC), primaryLight = c(0xE5646C),
+        bg = c(0x0F241A), bg2 = c(0x133022), bg3 = c(0x193B2A),
+        card = c(0x163627), border = c(0x2A5642), ink = c(0xF7EFDF),
+        primary = c(0xE04A55), onPrimary = c(0xFFF8EC), primaryLight = c(0xE86B74),
         secondary = c(0xE6B34A), accent = c(0xE6B34A), tertiary = c(0xA8D3BC),
         success = c(0x7FC79B), warning = c(0xE6B34A), error = c(0xFF8A8A), mutedAlpha = 0.66f,
     )
@@ -81,8 +91,11 @@ enum class AppThemeId(val label: String, val subtitle: String, val swatches: Lis
     MIDNIGHT("Midnight hornbill", "Dark night with gold and red", listOf(c(0x12151F), c(0x1C2030), c(0xE0A73A), c(0xE2525E))),
     INDIGO("Royal indigo", "Rich indigo with gold", listOf(c(0x1B1F4A), c(0x2C3268), c(0xE8B04A), c(0xEF5B66))),
     HIGHLAND("Highland green", "Forest green with cream", listOf(c(0x15281F), c(0x243E31), c(0xF1EAD8), c(0xD9534F))),
-    CHRISTMAS("Christmas evergreen", "Pine green, berry red and star gold", listOf(c(0x0E2419), c(0x183A29), c(0xD23B45), c(0xE6B34A))),
-    SYSTEM("Match system", "Ivory by day, Midnight by night", listOf(c(0xF6F1E8), c(0x12151F), c(0xC7303E), c(0xE0A73A))),
+    CHRISTMAS("Christmas snowy day", "Bright snow white with berry red and pine", listOf(c(0xF7F4EE), c(0xC8323F), c(0x1F6B47), c(0xD9A441))),
+    CHRISTMAS_NIGHT("Christmas night", "Pine green night with berry red and gold", listOf(c(0x0F241A), c(0x193B2A), c(0xE04A55), c(0xE6B34A))),
+    SYSTEM("Match system", "Ivory by day, Midnight by night", listOf(c(0xF6F1E8), c(0x12151F), c(0xC7303E), c(0xE0A73A)));
+
+    val isChristmas get() = this == CHRISTMAS || this == CHRISTMAS_NIGHT
 }
 
 /** How much Christmas decoration to show. */
@@ -127,9 +140,17 @@ object ThemeStore {
 
     val isChristmasSeason: Boolean get() = HolidaySeason.isChristmas()
 
-    /** The picked theme; during the season the default is Christmas evergreen. */
+    /**
+     * The picked theme. During the season the default is Christmas: snowy day in light
+     * mode, Christmas night in dark mode. After the season a Christmas pick goes back to Ivory.
+     */
     var theme: AppThemeId
-        get() = chosenTheme ?: if (isChristmasSeason) AppThemeId.CHRISTMAS else AppThemeId.IVORY
+        get() {
+            val picked = chosenTheme
+            if (picked != null) return if (picked.isChristmas && !isChristmasSeason) AppThemeId.IVORY else picked
+            if (!isChristmasSeason) return AppThemeId.IVORY
+            return if (systemIsDark) AppThemeId.CHRISTMAS_NIGHT else AppThemeId.CHRISTMAS
+        }
         set(value) {
             chosenTheme = value
             appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY_THEME, value.name)?.apply()
@@ -150,6 +171,7 @@ object ThemeStore {
             AppThemeId.INDIGO -> Palettes.Indigo
             AppThemeId.HIGHLAND -> Palettes.Highland
             AppThemeId.CHRISTMAS -> Palettes.Christmas
+            AppThemeId.CHRISTMAS_NIGHT -> Palettes.ChristmasNight
             AppThemeId.SYSTEM -> if (systemIsDark) Palettes.Midnight else Palettes.Ivory
         }
 }

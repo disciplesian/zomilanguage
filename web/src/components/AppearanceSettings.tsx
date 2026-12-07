@@ -2,7 +2,7 @@ import { Check } from 'lucide-react';
 
 import { GlassCard } from '@/components/SiteLayout';
 import { HolidayGarland, HolidayTree } from '@/components/HolidayDecorations';
-import { DECORATION_OPTIONS, THEMES, setDecorations, setTheme, useAppearance } from '@/lib/appearance';
+import { DECORATION_OPTIONS, THEMES, isChristmasTheme, setDecorations, setTheme, useAppearance } from '@/lib/appearance';
 import { useUiLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -17,13 +17,13 @@ export function AppearanceSettings() {
 
       {inSeason && (
         <GlassCard className="overflow-hidden p-0">
-          <div className="relative bg-[#0E2419] px-5 pb-5 pt-1 text-[#F7EFDF]">
+          <div className="relative bg-z-bg px-5 pb-5 pt-1 text-z-ink">
             <HolidayGarland className="pointer-events-none -mx-5 block h-7 w-[calc(100%+2.5rem)]" />
             <div className="mt-2 flex items-center gap-3">
               <HolidayTree size={36} />
               <div>
                 <p className="text-[17px] font-semibold">{t('Merry Christmas')}</p>
-                <p className="text-[13px] text-[#F7EFDF]/70">{t('Decorations stay up until January 6.')}</p>
+                <p className="text-[13px] text-z-ink/70">{t('Decorations stay up until January 6.')}</p>
               </div>
             </div>
           </div>
@@ -52,7 +52,7 @@ export function AppearanceSettings() {
 
       <GlassCard className="p-2">
         <div role="radiogroup" aria-labelledby="appearance-heading" className="flex flex-col">
-          {THEMES.map((th) => {
+          {THEMES.filter((th) => inSeason || !isChristmasTheme(th.id) || th.id === theme).map((th) => {
             const active = theme === th.id;
             return (
               <button

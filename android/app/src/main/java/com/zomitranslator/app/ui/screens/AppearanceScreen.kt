@@ -78,7 +78,7 @@ fun AppearanceScreen(onBack: () -> Unit) {
             Section("Theme")
             GlassCard {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppThemeId.entries.forEach { theme ->
+                    AppThemeId.entries.filter { !it.isChristmas || ThemeStore.isChristmasSeason || it == current }.forEach { theme ->
                         ChoiceRow(
                             title = theme.label,
                             subtitle = theme.subtitle,

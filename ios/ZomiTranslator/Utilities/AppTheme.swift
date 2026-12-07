@@ -161,13 +161,25 @@ struct ThemeColors {
         mutedAlpha: 0.66
     )
 
-    /// Christmas evergreen — pine night, berry red, star gold and snow cream.
+    /// Christmas snowy day — warm snow white, berry red, pine green and star gold.
     static let christmas = make(
+        isDark: false,
+        bg: 0xF7F4EE, bg2: 0xF0EBE1, bg3: 0xE8E1D4,
+        card: 0xFFFFFF, border: 0xE6DED0,
+        ink: 0x1D2848,
+        primary: 0xC8323F, onPrimary: 0xFFFFFF, primaryLight: 0xDA5A65,
+        secondary: 0x1F6B47, accent: 0xB8862B, tertiary: 0x2B3A66,
+        success: 0x1F6B47, successLight: 0x3E8A63, warning: 0xB7791F, error: 0xB42335,
+        mutedAlpha: 0.62
+    )
+
+    /// Christmas night — pine night, berry red, star gold and snow cream.
+    static let christmasNight = make(
         isDark: true,
-        bg: 0x0E2419, bg2: 0x123021, bg3: 0x183A29,
-        card: 0x143525, border: 0x285440,
+        bg: 0x0F241A, bg2: 0x133022, bg3: 0x193B2A,
+        card: 0x163627, border: 0x2A5642,
         ink: 0xF7EFDF,
-        primary: 0xD23B45, onPrimary: 0xFFF8EC, primaryLight: 0xE5646C,
+        primary: 0xE04A55, onPrimary: 0xFFF8EC, primaryLight: 0xE86B74,
         secondary: 0xE6B34A, accent: 0xE6B34A, tertiary: 0xA8D3BC,
         success: 0x7FC79B, successLight: 0xA3D9B7, warning: 0xE6B34A, error: 0xFF8A8A,
         mutedAlpha: 0.66
@@ -188,6 +200,7 @@ enum AppThemeID: String, CaseIterable, Identifiable {
     case indigo
     case highland
     case christmas
+    case christmasNight
     case system
 
     var id: String { rawValue }
@@ -198,7 +211,8 @@ enum AppThemeID: String, CaseIterable, Identifiable {
         case .midnight: return "Midnight hornbill"
         case .indigo: return "Royal indigo"
         case .highland: return "Highland green"
-        case .christmas: return "Christmas evergreen"
+        case .christmas: return "Christmas snowy day"
+        case .christmasNight: return "Christmas night"
         case .system: return "Match system"
         }
     }
@@ -209,7 +223,8 @@ enum AppThemeID: String, CaseIterable, Identifiable {
         case .midnight: return "Dark night with gold and red"
         case .indigo: return "Rich indigo with gold"
         case .highland: return "Forest green with cream"
-        case .christmas: return "Pine green, berry red and star gold"
+        case .christmas: return "Bright snow white with berry red and pine"
+        case .christmasNight: return "Pine green night with berry red and gold"
         case .system: return "Ivory by day, Midnight by night"
         }
     }
@@ -221,7 +236,8 @@ enum AppThemeID: String, CaseIterable, Identifiable {
         case .midnight: return [Color(hex: 0x12151F), Color(hex: 0x1C2030), Color(hex: 0xE0A73A), Color(hex: 0xE2525E)]
         case .indigo: return [Color(hex: 0x1B1F4A), Color(hex: 0x2C3268), Color(hex: 0xE8B04A), Color(hex: 0xEF5B66)]
         case .highland: return [Color(hex: 0x15281F), Color(hex: 0x243E31), Color(hex: 0xF1EAD8), Color(hex: 0xD9534F)]
-        case .christmas: return [Color(hex: 0x0E2419), Color(hex: 0x183A29), Color(hex: 0xD23B45), Color(hex: 0xE6B34A)]
+        case .christmas: return [Color(hex: 0xF7F4EE), Color(hex: 0xC8323F), Color(hex: 0x1F6B47), Color(hex: 0xD9A441)]
+        case .christmasNight: return [Color(hex: 0x0F241A), Color(hex: 0x193B2A), Color(hex: 0xE04A55), Color(hex: 0xE6B34A)]
         case .system: return [Color(hex: 0xF6F1E8), Color(hex: 0x12151F), Color(hex: 0xC7303E), Color(hex: 0xE0A73A)]
         }
     }
@@ -247,6 +263,11 @@ enum HolidayDecorations: String, CaseIterable, Identifiable {
     var showsTreeAndSnow: Bool { self == .full }
 }
 
+extension AppThemeID {
+    /// The Christmas themes, hidden from the picker outside the season unless in use.
+    var isChristmas: Bool { self == .christmas || self == .christmasNight }
+}
+
 /// Christmas season: December 1 to January 6.
 enum HolidaySeason {
     static func isChristmas(_ date: Date = .now) -> Bool {
@@ -261,6 +282,18 @@ enum HolidaySeason {
 final class ThemeManager {
     private static let themeKey = "zomi_theme_id"
     private static let decorationsKey = "zomi_holiday_decorations"
+    private static let greetingKey = "zomi_holiday_greeting"
+    private static let splashKey = "zomi_holiday_splash"
+
+    /// Shows the Christmas greeting card on Translate during the season.
+    var showsGreetingCard: Bool {
+        didSet { UserDefaults.standard.set(showsGreetingCard, forKey: Self.greetingKey) }
+    }
+
+    /// Shows the Christmas lights, snow and greeting on the opening screen.
+    var showsFestiveSplash: Bool {
+        didSet { UserDefaults.standard.set(showsFestiveSplash, forKey: Self.splashKey) }
+    }
 
     /// The theme the person picked, or nil when they never picked one.
     private var chosenTheme: AppThemeID? {
@@ -283,14 +316,29 @@ final class ThemeManager {
         let defaults = UserDefaults.standard
         chosenTheme = defaults.string(forKey: Self.themeKey).flatMap(AppThemeID.init(rawValue:))
         chosenDecorations = defaults.string(forKey: Self.decorationsKey).flatMap(HolidayDecorations.init(rawValue:))
+        showsGreetingCard = defaults.object(forKey: Self.greetingKey) as? Bool ?? true
+        showsFestiveSplash = defaults.object(forKey: Self.splashKey) as? Bool ?? true
         syncCurrent()
     }
 
-    /// The selected theme. During the Christmas season the default is Christmas evergreen.
+    /// The selected theme. During the Christmas season the default is Christmas:
+    /// snowy day in light mode, Christmas night in dark mode. After the season a
+    /// Christmas pick goes back to the everyday theme.
     var theme: AppThemeID {
-        get { chosenTheme ?? (HolidaySeason.isChristmas() ? .christmas : .ivory) }
+        get {
+            let christmas = HolidaySeason.isChristmas()
+            if let chosenTheme {
+                if chosenTheme.isChristmas && !christmas { return .ivory }
+                return chosenTheme
+            }
+            guard christmas else { return .ivory }
+            return systemIsDark ? .christmasNight : .christmas
+        }
         set { chosenTheme = newValue }
     }
+
+    /// Whether the person kept the seasonal default instead of picking a theme.
+    var usesSeasonalDefault: Bool { chosenTheme == nil }
 
     /// Decorations default to the full set during the season, and off outside it.
     var decorations: HolidayDecorations {
@@ -314,13 +362,16 @@ final class ThemeManager {
         case .indigo: return .indigo
         case .highland: return .highland
         case .christmas: return .christmas
+        case .christmasNight: return .christmasNight
         }
     }
 
     var isDark: Bool { colors.isDark }
 
     var preferredColorScheme: ColorScheme? {
-        theme == .system ? nil : (colors.isDark ? .dark : .light)
+        // The seasonal default follows the phone's light or dark mode, like Match system.
+        if theme == .system || (usesSeasonalDefault && theme.isChristmas) { return nil }
+        return colors.isDark ? .dark : .light
     }
 
     private func syncCurrent() {

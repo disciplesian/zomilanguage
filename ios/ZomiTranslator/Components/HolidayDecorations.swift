@@ -3,16 +3,17 @@ import SwiftUI
 /// Christmas decoration colors: berry red, star gold, pine green and warm white.
 private enum Festive {
     static let bulbs: [Color] = [
-        Color(hex: 0xE23B48),
-        Color(hex: 0xF2B94B),
-        Color(hex: 0x3FA56B),
-        Color(hex: 0xFFF1CF),
-        Color(hex: 0x5B8FD9),
+        Color(hex: 0xC8323F),
+        Color(hex: 0xD9A441),
+        Color(hex: 0x2E8556),
+        Color(hex: 0xFFE7B8),
+        Color(hex: 0x5E86C9),
     ]
-    static let pine = Color(hex: 0x1F6B43)
-    static let pineDark = Color(hex: 0x154F31)
-    static let pineLight = Color(hex: 0x2E8556)
-    static let gold = Color(hex: 0xF2B94B)
+    static let pineDeep = Color(hex: 0x14492F)
+    static let pine = Color(hex: 0x1F6B47)
+    static let pineLight = Color(hex: 0x2F8A5C)
+    static let gold = Color(hex: 0xD9A441)
+    static let goldLight = Color(hex: 0xF3CD7A)
     static let trunk = Color(hex: 0x6B4226)
 
     /// Repeatable 0...1 value for an index, so decorations never jump between frames.
@@ -20,21 +21,28 @@ private enum Festive {
         let v = sin(Double(i) * 12.9898 + salt * 78.233) * 43758.5453
         return v - floor(v)
     }
+
+    /// Smooth 0...1 breathing curve (eased sine) for twinkles.
+    static func breathe(_ time: Double, speed: Double, phase: Double) -> Double {
+        let s = 0.5 + 0.5 * sin(time * speed + phase)
+        return s * s * (3 - 2 * s)
+    }
 }
 
 // MARK: - String of lights
 
-/// A string of Christmas lights that sags between hooks and twinkles softly.
+/// A fine string of Christmas lights that sags between hooks and slowly
+/// breathes on and off, with a soft bloom around each bulb.
 /// With Reduce Motion on, the bulbs stay lit and still.
 struct ChristmasLightsGarland: View {
-    var height: CGFloat = 26
+    var height: CGFloat = 24
     /// Draw for a dark backdrop whatever the app theme (the Appearance preview card).
     var onDarkBackdrop: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ThemeManager.self) private var theme
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
             let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, size in
                 draw(in: &context, size: size, time: time)
@@ -47,12 +55,13 @@ struct ChristmasLightsGarland: View {
     }
 
     private func draw(in context: inout GraphicsContext, size: CGSize, time: Double) {
-        let span: CGFloat = 84
+        let dark = theme.isDark || onDarkBackdrop
+        let span: CGFloat = 96
         let count = max(Int((size.width / span).rounded()), 2)
         let step = size.width / CGFloat(count)
-        let top: CGFloat = 3
-        let sag: CGFloat = height * 0.42
-        let wire = (theme.isDark || onDarkBackdrop) ? Color(hex: 0x0B1A12) : Color(hex: 0x33473B)
+        let top: CGFloat = 2
+        let sag: CGFloat = height * 0.36
+        let wire = dark ? Color(hex: 0x0A1A11).opacity(0.9) : Color(hex: 0x2F4A3B).opacity(0.55)
 
         var path = Path()
         path.move(to: CGPoint(x: 0, y: top))
@@ -61,30 +70,49 @@ struct ChristmasLightsGarland: View {
             let x1 = x0 + step
             path.addQuadCurve(to: CGPoint(x: x1, y: top), control: CGPoint(x: (x0 + x1) / 2, y: top + sag * 2))
         }
-        context.stroke(path, with: .color(wire), lineWidth: 1.4)
+        context.stroke(path, with: .color(wire), style: StrokeStyle(lineWidth: 1, lineCap: .round))
 
         var bulbIndex = 0
         for i in 0..<count {
             let x0 = CGFloat(i) * step
             let x1 = x0 + step
             let control = CGPoint(x: (x0 + x1) / 2, y: top + sag * 2)
-            for t in [0.2, 0.5, 0.8] {
+            for t in [0.18, 0.39, 0.61, 0.82] {
                 let u = CGFloat(t)
                 let px = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * control.x + u * u * x1
                 let py = (1 - u) * (1 - u) * top + 2 * (1 - u) * u * control.y + u * u * top
                 let color = Festive.bulbs[bulbIndex % Festive.bulbs.count]
                 let phase = Festive.seed(bulbIndex, 1) * .pi * 2
-                let speed = 1.6 + Festive.seed(bulbIndex, 2) * 1.6
-                let brightness = reduceMotion ? 1 : 0.55 + 0.45 * (0.5 + 0.5 * sin(time * speed + phase))
+                let speed = 0.55 + Festive.seed(bulbIndex, 2) * 0.6
+                let glow = reduceMotion ? 1 : 0.45 + 0.55 * Festive.breathe(time, speed: speed, phase: phase)
 
-                // Soft halo, cap and bulb.
-                let halo = CGRect(x: px - 8, y: py - 1, width: 16, height: 16)
-                context.fill(Path(ellipseIn: halo), with: .color(color.opacity(0.22 * brightness)))
-                context.fill(Path(CGRect(x: px - 1.6, y: py - 0.5, width: 3.2, height: 3)), with: .color(wire))
-                let bulb = CGRect(x: px - 3.2, y: py + 2, width: 6.4, height: 9)
-                context.fill(Path(ellipseIn: bulb), with: .color(color.opacity(0.45 + 0.55 * brightness)))
-                let shine = CGRect(x: px - 1.6, y: py + 3.5, width: 1.8, height: 3)
-                context.fill(Path(ellipseIn: shine), with: .color(.white.opacity(0.55 * brightness)))
+                // Soft bloom: a radial fade, stronger on dark themes.
+                let bloomRadius: CGFloat = 9
+                let center = CGPoint(x: px, y: py + 6)
+                let bloomRect = CGRect(x: center.x - bloomRadius, y: center.y - bloomRadius, width: bloomRadius * 2, height: bloomRadius * 2)
+                context.fill(
+                    Path(ellipseIn: bloomRect),
+                    with: .radialGradient(
+                        Gradient(colors: [color.opacity((dark ? 0.42 : 0.26) * glow), color.opacity(0)]),
+                        center: center, startRadius: 0, endRadius: bloomRadius
+                    )
+                )
+                // Cap.
+                context.fill(
+                    Path(roundedRect: CGRect(x: px - 1.4, y: py - 0.5, width: 2.8, height: 2.6), cornerRadius: 0.6),
+                    with: .color(wire)
+                )
+                // Bulb with a vertical shade.
+                let bulb = CGRect(x: px - 2.6, y: py + 1.8, width: 5.2, height: 7.6)
+                context.fill(
+                    Path(ellipseIn: bulb),
+                    with: .linearGradient(
+                        Gradient(colors: [color.opacity(0.55 + 0.45 * glow), color.opacity(0.35 + 0.45 * glow)]),
+                        startPoint: CGPoint(x: px, y: bulb.minY), endPoint: CGPoint(x: px, y: bulb.maxY)
+                    )
+                )
+                let shine = CGRect(x: px - 1.3, y: py + 3, width: 1.4, height: 2.4)
+                context.fill(Path(ellipseIn: shine), with: .color(.white.opacity(0.6 * glow)))
                 bulbIndex += 1
             }
         }
@@ -93,13 +121,14 @@ struct ChristmasLightsGarland: View {
 
 // MARK: - Tree
 
-/// A small decorated Christmas tree with a gently shining star and twinkling ornaments.
+/// A small decorated Christmas tree: layered branches with soft shading, a
+/// spiral of tiny lights, ornaments and a gently shining star.
 struct ChristmasTreeView: View {
     var size: CGFloat = 44
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 15.0, paused: reduceMotion)) { timeline in
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
             let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, canvasSize in
                 draw(in: &context, size: canvasSize, time: time)
@@ -114,62 +143,96 @@ struct ChristmasTreeView: View {
         let w = size.width
         let h = size.height
 
-        // Trunk.
+        // Ground shadow and trunk.
         context.fill(
-            Path(roundedRect: CGRect(x: w * 0.43, y: h * 0.84, width: w * 0.14, height: h * 0.14), cornerRadius: 1.5),
+            Path(ellipseIn: CGRect(x: w * 0.18, y: h * 0.93, width: w * 0.64, height: h * 0.05)),
+            with: .color(.black.opacity(0.10))
+        )
+        context.fill(
+            Path(roundedRect: CGRect(x: w * 0.44, y: h * 0.82, width: w * 0.12, height: h * 0.13), cornerRadius: 1.5),
             with: .color(Festive.trunk)
         )
 
-        // Three tiers, widest at the bottom.
-        let tiers: [(top: CGFloat, bottom: CGFloat, half: CGFloat, color: Color)] = [
-            (0.42, 0.88, 0.48, Festive.pineDark),
-            (0.27, 0.68, 0.38, Festive.pine),
-            (0.14, 0.48, 0.27, Festive.pineLight),
+        // Four tiers, widest at the bottom, each shaded left to right.
+        let tiers: [(top: CGFloat, bottom: CGFloat, half: CGFloat)] = [
+            (0.44, 0.86, 0.47),
+            (0.32, 0.70, 0.39),
+            (0.21, 0.54, 0.31),
+            (0.12, 0.38, 0.22),
         ]
-        for tier in tiers {
+        for (index, tier) in tiers.enumerated() {
             var p = Path()
+            let left = CGPoint(x: w * (0.5 - tier.half), y: h * tier.bottom)
+            let right = CGPoint(x: w * (0.5 + tier.half), y: h * tier.bottom)
             p.move(to: CGPoint(x: w * 0.5, y: h * tier.top))
-            p.addLine(to: CGPoint(x: w * (0.5 + tier.half), y: h * tier.bottom))
-            p.addQuadCurve(
-                to: CGPoint(x: w * (0.5 - tier.half), y: h * tier.bottom),
-                control: CGPoint(x: w * 0.5, y: h * (tier.bottom + 0.05))
-            )
+            p.addQuadCurve(to: right, control: CGPoint(x: w * (0.5 + tier.half * 0.55), y: h * (tier.top + (tier.bottom - tier.top) * 0.55)))
+            // Scalloped bottom edge.
+            let scallops = 4
+            for s in 0..<scallops {
+                let x0 = right.x - (right.x - left.x) * CGFloat(s) / CGFloat(scallops)
+                let x1 = right.x - (right.x - left.x) * CGFloat(s + 1) / CGFloat(scallops)
+                p.addQuadCurve(to: CGPoint(x: x1, y: left.y), control: CGPoint(x: (x0 + x1) / 2, y: left.y + h * 0.035))
+            }
+            p.addQuadCurve(to: CGPoint(x: w * 0.5, y: h * tier.top), control: CGPoint(x: w * (0.5 - tier.half * 0.55), y: h * (tier.top + (tier.bottom - tier.top) * 0.55)))
             p.closeSubpath()
-            context.fill(p, with: .color(tier.color))
+            let lift = Double(index) * 0.06
+            context.fill(
+                p,
+                with: .linearGradient(
+                    Gradient(colors: [Festive.pineLight.opacity(0.94 + lift), Festive.pine, Festive.pineDeep]),
+                    startPoint: CGPoint(x: left.x, y: h * tier.top), endPoint: CGPoint(x: right.x, y: left.y)
+                )
+            )
         }
 
-        // Gold tinsel swag.
-        var tinsel = Path()
-        tinsel.move(to: CGPoint(x: w * 0.26, y: h * 0.56))
-        tinsel.addQuadCurve(to: CGPoint(x: w * 0.76, y: h * 0.62), control: CGPoint(x: w * 0.5, y: h * 0.70))
-        tinsel.move(to: CGPoint(x: w * 0.18, y: h * 0.78))
-        tinsel.addQuadCurve(to: CGPoint(x: w * 0.84, y: h * 0.80), control: CGPoint(x: w * 0.5, y: h * 0.90))
-        context.stroke(tinsel, with: .color(Festive.gold.opacity(0.85)), lineWidth: 1.2)
+        // Spiral of tiny warm lights.
+        let lights = 14
+        for i in 0..<lights {
+            let f = Double(i) / Double(lights - 1)
+            let y = h * (0.22 + 0.60 * f)
+            let spread = 0.10 + 0.34 * f
+            let x = w * (0.5 + spread * sin(f * .pi * 5.2))
+            let glow = reduceMotion ? 1 : 0.35 + 0.65 * Festive.breathe(time, speed: 0.9 + Festive.seed(i, 9) * 0.5, phase: Double(i) * 0.9)
+            let r = w * 0.022
+            context.fill(
+                Path(ellipseIn: CGRect(x: x - r * 2.4, y: y - r * 2.4, width: r * 4.8, height: r * 4.8)),
+                with: .radialGradient(Gradient(colors: [Festive.goldLight.opacity(0.45 * glow), Festive.goldLight.opacity(0)]),
+                                      center: CGPoint(x: x, y: y), startRadius: 0, endRadius: r * 2.4)
+            )
+            context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
+                         with: .color(Festive.goldLight.opacity(0.6 + 0.4 * glow)))
+        }
 
-        // Ornaments.
+        // Ornaments with a small highlight.
         let ornaments: [CGPoint] = [
-            CGPoint(x: 0.42, y: 0.36), CGPoint(x: 0.60, y: 0.42),
-            CGPoint(x: 0.34, y: 0.58), CGPoint(x: 0.58, y: 0.64), CGPoint(x: 0.72, y: 0.56),
-            CGPoint(x: 0.28, y: 0.80), CGPoint(x: 0.48, y: 0.84), CGPoint(x: 0.68, y: 0.80),
+            CGPoint(x: 0.44, y: 0.33), CGPoint(x: 0.60, y: 0.46),
+            CGPoint(x: 0.36, y: 0.56), CGPoint(x: 0.68, y: 0.64),
+            CGPoint(x: 0.27, y: 0.79), CGPoint(x: 0.50, y: 0.75), CGPoint(x: 0.75, y: 0.82),
         ]
+        let ornamentColors = [Festive.bulbs[0], Festive.bulbs[1], Festive.bulbs[4], Festive.bulbs[0], Festive.bulbs[1], Festive.bulbs[0], Festive.bulbs[4]]
         for (i, point) in ornaments.enumerated() {
-            let color = Festive.bulbs[i % Festive.bulbs.count]
-            let twinkle = reduceMotion ? 1 : 0.6 + 0.4 * (0.5 + 0.5 * sin(time * (1.8 + Double(i) * 0.23) + Double(i)))
-            let r = w * 0.055
-            let rect = CGRect(x: w * point.x - r, y: h * point.y - r, width: r * 2, height: r * 2)
-            context.fill(Path(ellipseIn: rect.insetBy(dx: -r * 0.8, dy: -r * 0.8)), with: .color(color.opacity(0.18 * twinkle)))
-            context.fill(Path(ellipseIn: rect), with: .color(color.opacity(0.55 + 0.45 * twinkle)))
+            let r = w * 0.05
+            let c = CGPoint(x: w * point.x, y: h * point.y)
+            let rect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
+            context.fill(Path(ellipseIn: rect), with: .color(ornamentColors[i]))
+            context.fill(Path(ellipseIn: CGRect(x: c.x - r * 0.55, y: c.y - r * 0.6, width: r * 0.6, height: r * 0.5)),
+                         with: .color(.white.opacity(0.55)))
         }
 
-        // Star.
-        let pulse = reduceMotion ? 1 : 0.92 + 0.08 * sin(time * 2.4)
-        let center = CGPoint(x: w * 0.5, y: h * 0.12)
-        let outer = w * 0.12 * pulse
+        // Star with a slow shimmer.
+        let pulse = reduceMotion ? 1 : 0.94 + 0.06 * Festive.breathe(time, speed: 1.1, phase: 0)
+        let center = CGPoint(x: w * 0.5, y: h * 0.10)
+        let outer = w * 0.115 * pulse
         context.fill(
-            Path(ellipseIn: CGRect(x: center.x - outer * 1.9, y: center.y - outer * 1.9, width: outer * 3.8, height: outer * 3.8)),
-            with: .color(Festive.gold.opacity(0.22))
+            Path(ellipseIn: CGRect(x: center.x - outer * 2.2, y: center.y - outer * 2.2, width: outer * 4.4, height: outer * 4.4)),
+            with: .radialGradient(Gradient(colors: [Festive.goldLight.opacity(0.40), Festive.goldLight.opacity(0)]),
+                                  center: center, startRadius: 0, endRadius: outer * 2.2)
         )
-        context.fill(starPath(center: center, outer: outer, inner: outer * 0.45), with: .color(Festive.gold))
+        context.fill(
+            starPath(center: center, outer: outer, inner: outer * 0.46),
+            with: .linearGradient(Gradient(colors: [Festive.goldLight, Festive.gold]),
+                                  startPoint: CGPoint(x: center.x, y: center.y - outer), endPoint: CGPoint(x: center.x, y: center.y + outer))
+        )
     }
 
     private func starPath(center: CGPoint, outer: CGFloat, inner: CGFloat) -> Path {
@@ -187,10 +250,10 @@ struct ChristmasTreeView: View {
 
 // MARK: - Snow
 
-/// Light, sparse snowfall drawn over the app. Never blocks taps.
-/// Hidden when Reduce Motion is on.
+/// Gentle snowfall with depth: many small, soft flakes far away, a few
+/// larger ones close by. Never blocks taps. Hidden when Reduce Motion is on.
 struct SnowfallView: View {
-    var flakeCount: Int = 26
+    var flakeCount: Int = 30
     /// Draw for a dark backdrop whatever the app theme (the Appearance preview card).
     var onDarkBackdrop: Bool = false
     /// Stay inside the parent's frame instead of covering the whole screen.
@@ -198,23 +261,47 @@ struct SnowfallView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ThemeManager.self) private var theme
 
+    /// Far, middle and near layers: share of flakes, size, speed, blur, opacity.
+    private struct Layer {
+        let share: Double
+        let radius: ClosedRange<Double>
+        let speed: ClosedRange<Double>
+        let blur: Double
+        let opacity: Double
+    }
+
+    private let layers: [Layer] = [
+        Layer(share: 0.55, radius: 0.8...1.5, speed: 9...15, blur: 0.6, opacity: 0.55),
+        Layer(share: 0.33, radius: 1.6...2.4, speed: 16...24, blur: 0, opacity: 0.8),
+        Layer(share: 0.12, radius: 2.8...4.0, speed: 26...36, blur: 1.6, opacity: 0.7),
+    ]
+
     var body: some View {
         if !reduceMotion {
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 let time = timeline.date.timeIntervalSinceReferenceDate
                 Canvas { context, size in
-                    let flakeColor = (theme.isDark || onDarkBackdrop)
-                        ? Color.white.opacity(0.75)
-                        : Color(hex: 0x9FB0C8).opacity(0.75)
-                    for i in 0..<flakeCount {
-                        let speed = 16 + Festive.seed(i, 3) * 26
-                        let radius = 1.2 + Festive.seed(i, 4) * 2.2
-                        let travel = Double(size.height) + 24
-                        let y = (Festive.seed(i, 5) * travel + time * speed).truncatingRemainder(dividingBy: travel) - 12
-                        let drift = sin(time * (0.4 + Festive.seed(i, 6) * 0.6) + Double(i)) * (6 + Festive.seed(i, 7) * 12)
-                        let x = Festive.seed(i, 8) * Double(size.width) + drift
-                        let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
-                        context.fill(Path(ellipseIn: rect), with: .color(flakeColor))
+                    let dark = theme.isDark || onDarkBackdrop
+                    let flakeColor = dark ? Color.white : Color(hex: 0xA9B8CC)
+                    var start = 0
+                    for (layerIndex, layer) in layers.enumerated() {
+                        let count = max(Int((Double(flakeCount) * layer.share).rounded()), 1)
+                        context.drawLayer { layerContext in
+                            if layer.blur > 0 { layerContext.addFilter(.blur(radius: layer.blur)) }
+                            for n in 0..<count {
+                                let i = start + n
+                                let radius = layer.radius.lowerBound + Festive.seed(i, 4) * (layer.radius.upperBound - layer.radius.lowerBound)
+                                let speed = layer.speed.lowerBound + Festive.seed(i, 3) * (layer.speed.upperBound - layer.speed.lowerBound)
+                                let travel = Double(size.height) + 24
+                                let y = (Festive.seed(i, 5) * travel + time * speed).truncatingRemainder(dividingBy: travel) - 12
+                                let sway = sin(time * (0.25 + Festive.seed(i, 6) * 0.35) + Double(i)) * (5 + Festive.seed(i, 7) * 10 + Double(layerIndex) * 3)
+                                let x = Festive.seed(i, 8) * Double(size.width) + sway
+                                let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                                let alpha = layer.opacity * (dark ? 0.85 : 0.75) * (0.7 + 0.3 * Festive.seed(i, 10))
+                                layerContext.fill(Path(ellipseIn: rect), with: .color(flakeColor.opacity(alpha)))
+                            }
+                        }
+                        start += count
                     }
                 }
             }
@@ -222,6 +309,92 @@ struct SnowfallView: View {
             .accessibilityHidden(true)
             .ignoresSafeArea(edges: contained ? [] : .all)
         }
+    }
+}
+
+// MARK: - Greeting card
+
+/// Seasonal card on Translate: a greeting and English phrases that fill the
+/// box and translate into Zomi in one tap. The greeting stays in English until
+/// a fluent reviewer approves the Zomi wording.
+struct ChristmasGreetingCard: View {
+    var onPick: (String) -> Void
+    var onClose: () -> Void
+
+    @Environment(ThemeManager.self) private var theme
+
+    static let phrases = [
+        "Merry Christmas",
+        "Happy New Year",
+        "Peace on earth",
+        "God bless you",
+        "Joy to the world",
+    ]
+
+    var body: some View {
+        let colors = theme.colors
+        let pine = colors.isDark ? Color(hex: 0x7FC79B) : Color(hex: 0x1F6B47)
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L("Merry Christmas"))
+                        .scaledFont(size: 22, weight: .semibold)
+                        .foregroundStyle(colors.text)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(L("Tap a greeting to translate it into Zomi."))
+                        .scaledFont(size: 13)
+                        .foregroundStyle(colors.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                ChristmasTreeView(size: 46)
+                Button {
+                    Haptics.light()
+                    onClose()
+                } label: {
+                    Image(systemName: "xmark")
+                        .scaledFont(size: 12, weight: .semibold)
+                        .foregroundStyle(colors.textMuted)
+                        .frame(width: 44, height: 44, alignment: .topTrailing)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(L("Hide greeting card"))
+            }
+
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    ForEach(Self.phrases, id: \.self) { phrase in
+                        Button {
+                            Haptics.light()
+                            onPick(phrase)
+                        } label: {
+                            Text(verbatim: phrase)
+                                .scaledFont(size: 13, weight: .semibold)
+                                .foregroundStyle(pine)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 36)
+                                .background(pine.opacity(colors.isDark ? 0.16 : 0.08), in: Capsule())
+                                .overlay(Capsule().strokeBorder(pine.opacity(0.28), lineWidth: 1))
+                        }
+                        .buttonStyle(PressableButtonStyle())
+                        .accessibilityHint(L("Translates this greeting into Zomi"))
+                    }
+                }
+            }
+            .scrollIndicators(.hidden)
+        }
+        .padding(.leading, 18)
+        .padding(.trailing, 6)
+        .padding(.vertical, 14)
+        .background(colors.card, in: .rect(cornerRadius: 18))
+        .overlay(alignment: .leading) {
+            UnevenRoundedRectangle(topLeadingRadius: 18, bottomLeadingRadius: 18)
+                .fill(pine)
+                .frame(width: 4)
+        }
+        .clipShape(.rect(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(colors.glassBorder, lineWidth: 1))
     }
 }
 
