@@ -21,6 +21,7 @@ nonisolated struct PhraseTopic: Codable, Hashable, Identifiable, Sendable {
     var symbol: String {
         switch id {
         case "greetings": "hand.wave.fill"
+        case "christmas": "gift.fill"
         case "church": "building.columns.fill"
         case "family": "figure.2.and.child.holdinghands"
         case "travel": "bus.fill"

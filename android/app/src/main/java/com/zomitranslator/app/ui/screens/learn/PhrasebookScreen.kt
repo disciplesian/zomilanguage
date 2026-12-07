@@ -1,5 +1,6 @@
 package com.zomitranslator.app.ui.screens.learn
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,13 +28,16 @@ import androidx.compose.material.icons.filled.Restaurant
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.WavingHand
+import androidx.compose.material.icons.filled.Park
 import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.filled.Park
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
@@ -55,6 +59,7 @@ import com.zomitranslator.app.data.AuthManager
 import com.zomitranslator.app.data.LearnLibrary
 import com.zomitranslator.app.data.PortalApi
 import com.zomitranslator.app.data.Phrase
+import com.zomitranslator.app.data.PhraseTopic
 import com.zomitranslator.app.data.ResultSource
 import com.zomitranslator.app.data.ServiceNoticeException
 import com.zomitranslator.app.data.Speaker
@@ -63,6 +68,7 @@ import com.zomitranslator.app.data.WordLimitException
 import com.zomitranslator.app.data.hexColor
 import com.zomitranslator.app.data.tr
 import com.zomitranslator.app.ui.components.SourceBadge
+import com.zomitranslator.app.ui.theme.HolidaySeason
 import com.zomitranslator.app.ui.theme.PortalColors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -79,15 +85,17 @@ private fun topicIcon(id: String): ImageVector = when (id) {
     "doctor" -> Icons.Filled.MedicalServices
     "school" -> Icons.Filled.School
     "government" -> Icons.Filled.AccountBalance
+    "christmas" -> Icons.Filled.Park
     else -> Icons.AutoMirrored.Filled.Chat
 }
 
-/** Phrasebook topics: greetings, church, family, travel and more. */
+/** Phrasebook topics: greetings, church, family, travel and more. The Christmas
+ *  pack shows only during the season, December 1 to January 6. */
 @Composable
 fun PhrasebookScreen(onBack: () -> Unit, onOpenTopic: (String) -> Unit) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
-    val topics = remember { LearnLibrary.phraseTopics(context) }
+    val topics = remember { LearnLibrary.phraseTopics(context).filter { it.id != "christmas" || HolidaySeason.isChristmas() } }
 
     LearnPage(title = tr("Phrasebook"), onBack = onBack) {
         Text(
@@ -99,7 +107,13 @@ fun PhrasebookScreen(onBack: () -> Unit, onOpenTopic: (String) -> Unit) {
         )
         topics.forEach { topic ->
             val color = Color(hexColor(topic.color))
-            val subtitle = tr("%d of %d phrases verified").format(topic.verifiedCount, topic.phrases.size)
+            // The Christmas pack tracks practise instead of verified Zomi,
+            // which awaits a fluent reviewer.
+            val subtitle = if (topic.id == "christmas") {
+                tr("%d of %d practised").format(PhraseProgress.seenCount(context, topic), topic.phrases.size)
+            } else {
+                tr("%d of %d phrases verified").format(topic.verifiedCount, topic.phrases.size)
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -172,6 +186,7 @@ fun PhraseTopicScreen(id: String, onBack: () -> Unit) {
             } catch (e: Exception) {
                 PhraseState.Failed(tr("That didn't work. Please try again."))
             }
+            if (next is PhraseState.Done) PhraseProgress.markSeen(context, phrase.id)
             states[phrase.id] = next
         }
     }
@@ -196,11 +211,15 @@ fun PhraseTopicScreen(id: String, onBack: () -> Unit) {
                         lineHeight = 21.sp,
                         modifier = Modifier.weight(1f).padding(top = 10.dp),
                     )
-                    IconButton(onClick = { Speaker.speakEnglish(context, phrase.english) }) {
+                    IconButton(onClick = {
+                        PhraseProgress.markSeen(context, phrase.id)
+                        Speaker.speakEnglish(context, phrase.english)
+                    }) {
                         Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = tr("Hear English"), tint = PortalColors.TextMuted)
                     }
                 }
                 val verified = phrase.zomi?.takeIf { it.isNotBlank() }
+                LaunchedEffect(verified) { if (verified != null) PhraseProgress.markSeen(context, phrase.id) }
                 val state = states[phrase.id]
                 Column(Modifier.padding(end = 12.dp)) {
                     when {
@@ -235,5 +254,22 @@ private fun ZomiLine(text: String, source: ResultSource) {
         Text(text, color = PortalColors.TextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Medium, lineHeight = 24.sp)
         Spacer(Modifier.height(8.dp))
         SourceBadge(source)
+    }
+}
+
+/** Remembers which phrasebook phrases the person has practised (heard or revealed). */
+object PhraseProgress {
+    private const val PREFS = "phrasebook_progress"
+    private const val KEY = "seen"
+
+    private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    /** How many of the topic's phrases have been practised on this device. */
+    fun seenCount(context: Context, topic: PhraseTopic): Int =
+        prefs(context).getStringSet(KEY, emptySet())?.count { it.startsWith("${topic.id}-") } ?: 0
+
+    fun markSeen(context: Context, phraseId: String) {
+        val prefs = prefs(context)
+        prefs.edit().putStringSet(KEY, prefs.getStringSet(KEY, emptySet()).orEmpty() + phraseId).apply()
     }
 }

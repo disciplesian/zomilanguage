@@ -1,1 +1,513 @@
-{"version":1,"topics":[{"id":"greetings","name":"Greetings","blurb":"Hello, how are you, thank you","color":"#00F0FF","phrases":[{"id":"greetings-0","english":"How are you?","zomi":"Na dam hiam?"},{"id":"greetings-1","english":"I am fine","zomi":"Ka dam hi"},{"id":"greetings-2","english":"Have you eaten?","zomi":"An na ne zo hiam?"},{"id":"greetings-3","english":"Thank you","zomi":"Ka lungdam hi"},{"id":"greetings-4","english":"Thank you very much","zomi":"Ka lungdam mahmah hi"},{"id":"greetings-5","english":"No problem","zomi":"Buaina om lo"},{"id":"greetings-6","english":"Good morning"},{"id":"greetings-7","english":"Good night"},{"id":"greetings-8","english":"What is your name?"},{"id":"greetings-9","english":"Nice to meet you"},{"id":"greetings-10","english":"See you tomorrow"},{"id":"greetings-11","english":"Goodbye"}]},{"id":"church","name":"Church","blurb":"Worship, prayer and blessings","color":"#FFF200","phrases":[{"id":"church-0","english":"God bless you","zomi":"Pasian in thupha hong pia hen"},{"id":"church-1","english":"God loves you","zomi":"Pasian in nang hong it hi"},{"id":"church-2","english":"Let us pray"},{"id":"church-3","english":"Praise the Lord"},{"id":"church-4","english":"Where is the church?"},{"id":"church-5","english":"The service starts at ten"},{"id":"church-6","english":"Please sing with us"},{"id":"church-7","english":"Peace be with you","zomi":"Lungmuanna nangma tungah om hen"},{"id":"church-8","english":"Please pray for my family"}]},{"id":"family","name":"Family","blurb":"Parents, children and relatives","color":"#FF8FB1","phrases":[{"id":"family-0","english":"My family is well"},{"id":"family-1","english":"How old are you?","zomi":"Na kum bangzah hiam?"},{"id":"family-2","english":"This is my mother"},{"id":"family-3","english":"This is my father"},{"id":"family-4","english":"How many children do you have?"},{"id":"family-5","english":"Where do your parents live?"},{"id":"family-6","english":"I miss my family"},{"id":"family-7","english":"My grandmother is visiting"}]},{"id":"travel","name":"Travel","blurb":"Directions, tickets and getting around","color":"#B9A6FF","phrases":[{"id":"travel-0","english":"Where is the bus stop?"},{"id":"travel-1","english":"How much is the ticket?"},{"id":"travel-2","english":"I am lost"},{"id":"travel-3","english":"Can you help me?"},{"id":"travel-4","english":"Please speak slowly"},{"id":"travel-5","english":"Where is the bathroom?"},{"id":"travel-6","english":"I need a taxi"},{"id":"travel-7","english":"What time does it leave?"}]},{"id":"food","name":"Food","blurb":"Meals, the market and the table","color":"#FFB547","phrases":[{"id":"food-0","english":"Have you eaten?","zomi":"An na ne zo hiam?"},{"id":"food-1","english":"I am hungry"},{"id":"food-2","english":"The food is delicious"},{"id":"food-3","english":"Water, please"},{"id":"food-4","english":"I do not eat meat"},{"id":"food-5","english":"How much does this cost?"},{"id":"food-6","english":"Please come and eat with us"},{"id":"food-7","english":"Can I have the bill?"}]},{"id":"health","name":"Health","blurb":"Feeling unwell and getting help","color":"#4DE8C2","phrases":[{"id":"health-0","english":"I am not well","zomi":"Ka dam kei hi"},{"id":"health-1","english":"I have a headache"},{"id":"health-2","english":"I need medicine"},{"id":"health-3","english":"Where is the hospital?"},{"id":"health-4","english":"Call an ambulance"},{"id":"health-5","english":"I am allergic to this"},{"id":"health-6","english":"I feel better now"}]},{"id":"numbers","name":"Numbers","blurb":"Counting, prices and age","color":"#00F0FF","phrases":[{"id":"numbers-0","english":"One","zomi":"khat"},{"id":"numbers-1","english":"Two","zomi":"nih"},{"id":"numbers-2","english":"Three","zomi":"thum"},{"id":"numbers-3","english":"Four","zomi":"li"},{"id":"numbers-4","english":"Five","zomi":"nga"},{"id":"numbers-5","english":"Six","zomi":"guk"},{"id":"numbers-6","english":"Seven","zomi":"sagih"},{"id":"numbers-7","english":"Eight","zomi":"giat"},{"id":"numbers-8","english":"Nine","zomi":"kua"},{"id":"numbers-9","english":"Ten","zomi":"sawm khat"},{"id":"numbers-10","english":"One hundred","zomi":"za khat"},{"id":"numbers-11","english":"How old are you?","zomi":"Na kum bangzah hiam?"}]},{"id":"doctor","name":"Doctor","blurb":"Clinic visits and appointments","color":"#4DE8C2","phrases":[{"id":"doctor-0","english":"I have an appointment"},{"id":"doctor-1","english":"It hurts here"},{"id":"doctor-2","english":"I have had a fever for two days"},{"id":"doctor-3","english":"Do I take this every day?"},{"id":"doctor-4","english":"Is it serious?"},{"id":"doctor-5","english":"I need an interpreter"},{"id":"doctor-6","english":"When should I come back?"}]},{"id":"school","name":"School","blurb":"Teachers, classes and letters home","color":"#FFF200","phrases":[{"id":"school-0","english":"My child is sick today and will stay home"},{"id":"school-1","english":"Who is my child’s teacher?"},{"id":"school-2","english":"How is my child doing in class?"},{"id":"school-3","english":"When is the parent meeting?"},{"id":"school-4","english":"I need help with this form"},{"id":"school-5","english":"Please send letters in simple English"}]},{"id":"government","name":"Government office","blurb":"Forms, letters and appointments","color":"#B9A6FF","phrases":[{"id":"government-0","english":"I need help filling out this form"},{"id":"government-1","english":"Can you explain this letter?"},{"id":"government-2","english":"I need an interpreter"},{"id":"government-3","english":"Where do I sign?"},{"id":"government-4","english":"I have an appointment"},{"id":"government-5","english":"How long will it take?"},{"id":"government-6","english":"I need a copy of this document"}]}]}
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "greetings",
+      "name": "Greetings",
+      "blurb": "Hello, how are you, thank you",
+      "color": "#00F0FF",
+      "phrases": [
+        {
+          "id": "greetings-0",
+          "english": "How are you?",
+          "zomi": "Na dam hiam?"
+        },
+        {
+          "id": "greetings-1",
+          "english": "I am fine",
+          "zomi": "Ka dam hi"
+        },
+        {
+          "id": "greetings-2",
+          "english": "Have you eaten?",
+          "zomi": "An na ne zo hiam?"
+        },
+        {
+          "id": "greetings-3",
+          "english": "Thank you",
+          "zomi": "Ka lungdam hi"
+        },
+        {
+          "id": "greetings-4",
+          "english": "Thank you very much",
+          "zomi": "Ka lungdam mahmah hi"
+        },
+        {
+          "id": "greetings-5",
+          "english": "No problem",
+          "zomi": "Buaina om lo"
+        },
+        {
+          "id": "greetings-6",
+          "english": "Good morning"
+        },
+        {
+          "id": "greetings-7",
+          "english": "Good night"
+        },
+        {
+          "id": "greetings-8",
+          "english": "What is your name?"
+        },
+        {
+          "id": "greetings-9",
+          "english": "Nice to meet you"
+        },
+        {
+          "id": "greetings-10",
+          "english": "See you tomorrow"
+        },
+        {
+          "id": "greetings-11",
+          "english": "Goodbye"
+        }
+      ]
+    },
+    {
+      "id": "church",
+      "name": "Church",
+      "blurb": "Worship, prayer and blessings",
+      "color": "#FFF200",
+      "phrases": [
+        {
+          "id": "church-0",
+          "english": "God bless you",
+          "zomi": "Pasian in thupha hong pia hen"
+        },
+        {
+          "id": "church-1",
+          "english": "God loves you",
+          "zomi": "Pasian in nang hong it hi"
+        },
+        {
+          "id": "church-2",
+          "english": "Let us pray"
+        },
+        {
+          "id": "church-3",
+          "english": "Praise the Lord"
+        },
+        {
+          "id": "church-4",
+          "english": "Where is the church?"
+        },
+        {
+          "id": "church-5",
+          "english": "The service starts at ten"
+        },
+        {
+          "id": "church-6",
+          "english": "Please sing with us"
+        },
+        {
+          "id": "church-7",
+          "english": "Peace be with you",
+          "zomi": "Lungmuanna nangma tungah om hen"
+        },
+        {
+          "id": "church-8",
+          "english": "Please pray for my family"
+        }
+      ]
+    },
+    {
+      "id": "family",
+      "name": "Family",
+      "blurb": "Parents, children and relatives",
+      "color": "#FF8FB1",
+      "phrases": [
+        {
+          "id": "family-0",
+          "english": "My family is well"
+        },
+        {
+          "id": "family-1",
+          "english": "How old are you?",
+          "zomi": "Na kum bangzah hiam?"
+        },
+        {
+          "id": "family-2",
+          "english": "This is my mother"
+        },
+        {
+          "id": "family-3",
+          "english": "This is my father"
+        },
+        {
+          "id": "family-4",
+          "english": "How many children do you have?"
+        },
+        {
+          "id": "family-5",
+          "english": "Where do your parents live?"
+        },
+        {
+          "id": "family-6",
+          "english": "I miss my family"
+        },
+        {
+          "id": "family-7",
+          "english": "My grandmother is visiting"
+        }
+      ]
+    },
+    {
+      "id": "travel",
+      "name": "Travel",
+      "blurb": "Directions, tickets and getting around",
+      "color": "#B9A6FF",
+      "phrases": [
+        {
+          "id": "travel-0",
+          "english": "Where is the bus stop?"
+        },
+        {
+          "id": "travel-1",
+          "english": "How much is the ticket?"
+        },
+        {
+          "id": "travel-2",
+          "english": "I am lost"
+        },
+        {
+          "id": "travel-3",
+          "english": "Can you help me?"
+        },
+        {
+          "id": "travel-4",
+          "english": "Please speak slowly"
+        },
+        {
+          "id": "travel-5",
+          "english": "Where is the bathroom?"
+        },
+        {
+          "id": "travel-6",
+          "english": "I need a taxi"
+        },
+        {
+          "id": "travel-7",
+          "english": "What time does it leave?"
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "blurb": "Meals, the market and the table",
+      "color": "#FFB547",
+      "phrases": [
+        {
+          "id": "food-0",
+          "english": "Have you eaten?",
+          "zomi": "An na ne zo hiam?"
+        },
+        {
+          "id": "food-1",
+          "english": "I am hungry"
+        },
+        {
+          "id": "food-2",
+          "english": "The food is delicious"
+        },
+        {
+          "id": "food-3",
+          "english": "Water, please"
+        },
+        {
+          "id": "food-4",
+          "english": "I do not eat meat"
+        },
+        {
+          "id": "food-5",
+          "english": "How much does this cost?"
+        },
+        {
+          "id": "food-6",
+          "english": "Please come and eat with us"
+        },
+        {
+          "id": "food-7",
+          "english": "Can I have the bill?"
+        }
+      ]
+    },
+    {
+      "id": "health",
+      "name": "Health",
+      "blurb": "Feeling unwell and getting help",
+      "color": "#4DE8C2",
+      "phrases": [
+        {
+          "id": "health-0",
+          "english": "I am not well",
+          "zomi": "Ka dam kei hi"
+        },
+        {
+          "id": "health-1",
+          "english": "I have a headache"
+        },
+        {
+          "id": "health-2",
+          "english": "I need medicine"
+        },
+        {
+          "id": "health-3",
+          "english": "Where is the hospital?"
+        },
+        {
+          "id": "health-4",
+          "english": "Call an ambulance"
+        },
+        {
+          "id": "health-5",
+          "english": "I am allergic to this"
+        },
+        {
+          "id": "health-6",
+          "english": "I feel better now"
+        }
+      ]
+    },
+    {
+      "id": "numbers",
+      "name": "Numbers",
+      "blurb": "Counting, prices and age",
+      "color": "#00F0FF",
+      "phrases": [
+        {
+          "id": "numbers-0",
+          "english": "One",
+          "zomi": "khat"
+        },
+        {
+          "id": "numbers-1",
+          "english": "Two",
+          "zomi": "nih"
+        },
+        {
+          "id": "numbers-2",
+          "english": "Three",
+          "zomi": "thum"
+        },
+        {
+          "id": "numbers-3",
+          "english": "Four",
+          "zomi": "li"
+        },
+        {
+          "id": "numbers-4",
+          "english": "Five",
+          "zomi": "nga"
+        },
+        {
+          "id": "numbers-5",
+          "english": "Six",
+          "zomi": "guk"
+        },
+        {
+          "id": "numbers-6",
+          "english": "Seven",
+          "zomi": "sagih"
+        },
+        {
+          "id": "numbers-7",
+          "english": "Eight",
+          "zomi": "giat"
+        },
+        {
+          "id": "numbers-8",
+          "english": "Nine",
+          "zomi": "kua"
+        },
+        {
+          "id": "numbers-9",
+          "english": "Ten",
+          "zomi": "sawm khat"
+        },
+        {
+          "id": "numbers-10",
+          "english": "One hundred",
+          "zomi": "za khat"
+        },
+        {
+          "id": "numbers-11",
+          "english": "How old are you?",
+          "zomi": "Na kum bangzah hiam?"
+        }
+      ]
+    },
+    {
+      "id": "doctor",
+      "name": "Doctor",
+      "blurb": "Clinic visits and appointments",
+      "color": "#4DE8C2",
+      "phrases": [
+        {
+          "id": "doctor-0",
+          "english": "I have an appointment"
+        },
+        {
+          "id": "doctor-1",
+          "english": "It hurts here"
+        },
+        {
+          "id": "doctor-2",
+          "english": "I have had a fever for two days"
+        },
+        {
+          "id": "doctor-3",
+          "english": "Do I take this every day?"
+        },
+        {
+          "id": "doctor-4",
+          "english": "Is it serious?"
+        },
+        {
+          "id": "doctor-5",
+          "english": "I need an interpreter"
+        },
+        {
+          "id": "doctor-6",
+          "english": "When should I come back?"
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "name": "School",
+      "blurb": "Teachers, classes and letters home",
+      "color": "#FFF200",
+      "phrases": [
+        {
+          "id": "school-0",
+          "english": "My child is sick today and will stay home"
+        },
+        {
+          "id": "school-1",
+          "english": "Who is my child’s teacher?"
+        },
+        {
+          "id": "school-2",
+          "english": "How is my child doing in class?"
+        },
+        {
+          "id": "school-3",
+          "english": "When is the parent meeting?"
+        },
+        {
+          "id": "school-4",
+          "english": "I need help with this form"
+        },
+        {
+          "id": "school-5",
+          "english": "Please send letters in simple English"
+        }
+      ]
+    },
+    {
+      "id": "government",
+      "name": "Government office",
+      "blurb": "Forms, letters and appointments",
+      "color": "#B9A6FF",
+      "phrases": [
+        {
+          "id": "government-0",
+          "english": "I need help filling out this form"
+        },
+        {
+          "id": "government-1",
+          "english": "Can you explain this letter?"
+        },
+        {
+          "id": "government-2",
+          "english": "I need an interpreter"
+        },
+        {
+          "id": "government-3",
+          "english": "Where do I sign?"
+        },
+        {
+          "id": "government-4",
+          "english": "I have an appointment"
+        },
+        {
+          "id": "government-5",
+          "english": "How long will it take?"
+        },
+        {
+          "id": "government-6",
+          "english": "I need a copy of this document"
+        }
+      ]
+    },
+    {
+      "id": "christmas",
+      "name": "Christmas phrases",
+      "blurb": "Seasonal greetings for December and January.",
+      "color": "#C8323F",
+      "phrases": [
+        {
+          "id": "christmas-0",
+          "english": "Merry Christmas",
+          "zomi": null
+        },
+        {
+          "id": "christmas-1",
+          "english": "Happy New Year",
+          "zomi": null
+        },
+        {
+          "id": "christmas-2",
+          "english": "Merry Christmas and a happy New Year",
+          "zomi": null
+        },
+        {
+          "id": "christmas-3",
+          "english": "Peace on earth",
+          "zomi": null
+        },
+        {
+          "id": "christmas-4",
+          "english": "God bless you",
+          "zomi": null
+        },
+        {
+          "id": "christmas-5",
+          "english": "Joy to the world",
+          "zomi": null
+        },
+        {
+          "id": "christmas-6",
+          "english": "Glory to God in the highest",
+          "zomi": null
+        },
+        {
+          "id": "christmas-7",
+          "english": "The Saviour is born",
+          "zomi": null
+        },
+        {
+          "id": "christmas-8",
+          "english": "Rejoice, the Lord has come",
+          "zomi": null
+        },
+        {
+          "id": "christmas-9",
+          "english": "Wishing you a blessed Christmas",
+          "zomi": null
+        },
+        {
+          "id": "christmas-10",
+          "english": "Christmas greetings from our family",
+          "zomi": null
+        },
+        {
+          "id": "christmas-11",
+          "english": "We wish you a merry Christmas",
+          "zomi": null
+        }
+      ]
+    }
+  ]
+}

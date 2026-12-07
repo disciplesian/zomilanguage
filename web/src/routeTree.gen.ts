@@ -16,6 +16,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DictionaryRouteImport } from './routes/dictionary'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as LearnRouteImport } from './routes/learn'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PrivacyChoicesRouteImport } from './routes/privacy-choices'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -60,6 +61,11 @@ const HelpRoute = HelpRouteImport.update({
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LearnRoute = LearnRouteImport.update({
+  id: '/learn',
+  path: '/learn',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/dictionary': typeof DictionaryRoute
   '/help': typeof HelpRoute
   '/history': typeof HistoryRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-choices': typeof PrivacyChoicesRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/dictionary': typeof DictionaryRoute
   '/help': typeof HelpRoute
   '/history': typeof HistoryRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-choices': typeof PrivacyChoicesRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/dictionary': typeof DictionaryRoute
   '/help': typeof HelpRoute
   '/history': typeof HistoryRoute
+  '/learn': typeof LearnRoute
   '/privacy': typeof PrivacyRoute
   '/privacy-choices': typeof PrivacyChoicesRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/dictionary'
     | '/help'
     | '/history'
+    | '/learn'
     | '/privacy'
     | '/privacy-choices'
     | '/robots.txt'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/dictionary'
     | '/help'
     | '/history'
+    | '/learn'
     | '/privacy'
     | '/privacy-choices'
     | '/robots.txt'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/dictionary'
     | '/help'
     | '/history'
+    | '/learn'
     | '/privacy'
     | '/privacy-choices'
     | '/robots.txt'
@@ -239,6 +251,7 @@ export interface RootRouteChildren {
   DictionaryRoute: typeof DictionaryRoute
   HelpRoute: typeof HelpRoute
   HistoryRoute: typeof HistoryRoute
+  LearnRoute: typeof LearnRoute
   PrivacyRoute: typeof PrivacyRoute
   PrivacyChoicesRoute: typeof PrivacyChoicesRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -300,6 +313,13 @@ declare module '@tanstack/react-router' {
       path: '/history'
       fullPath: '/history'
       preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/learn': {
+      id: '/learn'
+      path: '/learn'
+      fullPath: '/learn'
+      preLoaderRoute: typeof LearnRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -383,6 +403,7 @@ const rootRouteChildren: RootRouteChildren = {
   DictionaryRoute: DictionaryRoute,
   HelpRoute: HelpRoute,
   HistoryRoute: HistoryRoute,
+  LearnRoute: LearnRoute,
   PrivacyRoute: PrivacyRoute,
   PrivacyChoicesRoute: PrivacyChoicesRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

@@ -24,6 +24,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -113,6 +115,26 @@ fun AppearanceScreen(onBack: () -> Unit) {
                         )
                     }
                 }
+                Spacer(Modifier.height(10.dp))
+                GlassCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ToggleRow(
+                            title = "Greeting card on Translate",
+                            checked = ThemeStore.showsGreetingCard,
+                            onChange = { ThemeStore.showsGreetingCard = it },
+                        )
+                        ToggleRow(
+                            title = "Christmas opening screen",
+                            checked = ThemeStore.showsFestiveSplash,
+                            onChange = { ThemeStore.showsFestiveSplash = it },
+                        )
+                        Text(
+                            tr("Shown from December 1 to January 6."),
+                            color = PortalColors.TextMuted,
+                            fontSize = 13.sp,
+                        )
+                    }
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -122,6 +144,26 @@ fun AppearanceScreen(onBack: () -> Unit) {
                 fontSize = 13.sp,
             )
         }
+    }
+}
+
+@Composable
+private fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    val haptics = LocalHapticFeedback.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .clickable { onChange(!checked) }
+            .padding(horizontal = 14.dp),
+    ) {
+        Text(tr(title), color = PortalColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
+        Switch(
+            checked = checked,
+            onCheckedChange = { haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove); onChange(it) },
+            colors = SwitchDefaults.colors(checkedTrackColor = PortalColors.Cyan),
+        )
     }
 }
 

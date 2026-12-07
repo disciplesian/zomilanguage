@@ -22,6 +22,8 @@ export const DECORATION_OPTIONS: { id: Decorations; label: string }[] = [
 
 const THEME_KEY = 'zomi.theme';
 const DECOR_KEY = 'zomi.decorations';
+const GREETING_KEY = 'zomi.greeting';
+const SPLASH_KEY = 'zomi.splash';
 const THEME_IDS = THEMES.map((t) => t.id);
 const CHRISTMAS_IDS: ThemeId[] = ['christmas', 'christmas-night'];
 
@@ -41,9 +43,13 @@ export interface Appearance {
   seasonal: boolean;
   decorations: Decorations;
   inSeason: boolean;
+  /** Shows the Christmas greeting card on Translate during the season. */
+  greeting: boolean;
+  /** Shows the festive opening screen during the season. */
+  splash: boolean;
 }
 
-const SERVER: Appearance = { theme: 'ivory', seasonal: false, decorations: 'off', inSeason: false };
+const SERVER: Appearance = { theme: 'ivory', seasonal: false, decorations: 'off', inSeason: false, greeting: false, splash: false };
 let cached: Appearance | null = null;
 const listeners = new Set<() => void>();
 
@@ -51,9 +57,13 @@ function read(): Appearance {
   const inSeason = isChristmasSeason();
   let storedTheme: string | null = null;
   let storedDecor: string | null = null;
+  let storedGreeting: string | null = null;
+  let storedSplash: string | null = null;
   try {
     storedTheme = localStorage.getItem(THEME_KEY);
     storedDecor = localStorage.getItem(DECOR_KEY);
+    storedGreeting = localStorage.getItem(GREETING_KEY);
+    storedSplash = localStorage.getItem(SPLASH_KEY);
   } catch {
     // Private mode: use the defaults.
   }
@@ -66,7 +76,14 @@ function read(): Appearance {
     : storedDecor === 'lights' || storedDecor === 'off' || storedDecor === 'full'
       ? storedDecor
       : 'full';
-  return { theme, seasonal, decorations, inSeason };
+  return {
+    theme,
+    seasonal,
+    decorations,
+    inSeason,
+    greeting: storedGreeting !== '0',
+    splash: storedSplash !== '0',
+  };
 }
 
 function snapshot(): Appearance {
@@ -98,10 +115,30 @@ export function setDecorations(decorations: Decorations): void {
   emit();
 }
 
+/** Turns the greeting card on Translate on or off. */
+export function setGreetingEnabled(enabled: boolean): void {
+  try {
+    localStorage.setItem(GREETING_KEY, enabled ? '1' : '0');
+  } catch {
+    // ignore
+  }
+  emit();
+}
+
+/** Turns the festive opening screen on or off. */
+export function setSplashEnabled(enabled: boolean): void {
+  try {
+    localStorage.setItem(SPLASH_KEY, enabled ? '1' : '0');
+  } catch {
+    // ignore
+  }
+  emit();
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === THEME_KEY || e.key === DECOR_KEY) emit();
+    if (e.key === THEME_KEY || e.key === DECOR_KEY || e.key === GREETING_KEY || e.key === SPLASH_KEY) emit();
   };
   window.addEventListener('storage', onStorage);
   return () => {

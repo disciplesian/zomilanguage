@@ -6,42 +6,66 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.input.pointer.pointerInput
 import com.zomitranslator.app.data.tr
 import com.zomitranslator.app.ui.screens.learn.rememberReduceMotion
 import com.zomitranslator.app.ui.theme.HolidayDecorations
 import com.zomitranslator.app.ui.theme.PortalColors
+import com.zomitranslator.app.ui.theme.ThemeStore
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.sin
@@ -285,6 +309,147 @@ fun ChristmasPreviewCard(decorations: HolidayDecorations, modifier: Modifier = M
                 size = 56.dp,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 14.dp),
             )
+        }
+    }
+}
+
+// MARK: - Greeting card
+
+/** Seasonal greetings, in English until a fluent reviewer approves the Zomi wording. */
+private val GreetingPhrases = listOf(
+    "Merry Christmas",
+    "Happy New Year",
+    "Peace on earth",
+    "God bless you",
+    "Joy to the world",
+)
+
+/**
+ * Seasonal card on Translate: a greeting and English phrases that translate into
+ * Zomi in one tap. Mirrors ChristmasGreetingCard on iPhone.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ChristmasGreetingCard(onPick: (String) -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier) {
+    val haptics = LocalHapticFeedback.current
+    val pine = if (PortalColors.IsDark) Color(0xFF7FC79B) else Color(0xFF1F6B47)
+    val shape = RoundedCornerShape(18.dp)
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(IntrinsicSize.Min)
+            .background(PortalColors.Surface, shape)
+            .border(1.dp, PortalColors.GlassBorder, shape)
+            .clip(shape),
+    ) {
+        Box(Modifier.width(4.dp).fillMaxHeight().background(pine))
+        Column(Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 14.dp)) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = tr("Merry Christmas"),
+                        color = PortalColors.TextPrimary,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = tr("Tap a greeting to translate it into Zomi."),
+                        color = PortalColors.TextSecondary,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                HolidayTree(size = 42.dp, modifier = Modifier.padding(top = 2.dp))
+                IconButton(onClick = onClose, modifier = Modifier.size(44.dp)) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = tr("Hide greeting card"),
+                        tint = PortalColors.TextMuted,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+            FlowRow(
+                modifier = Modifier.padding(start = 14.dp, end = 12.dp, bottom = 14.dp, top = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                GreetingPhrases.forEach { phrase ->
+                    Text(
+                        text = phrase,
+                        color = pine,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier
+                            .heightIn(min = 36.dp)
+                            .background(pine.copy(alpha = if (PortalColors.IsDark) 0.16f else 0.08f), RoundedCornerShape(50))
+                            .border(1.dp, pine.copy(alpha = 0.28f), RoundedCornerShape(50))
+                            .clickable {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onPick(phrase)
+                            }
+                            .padding(horizontal = 12.dp)
+                            .padding(vertical = 8.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Festive opening screen
+
+/**
+ * Short festive opening screen shown once at launch during the season: the
+ * wordmark with garland, tree and snow. A tap skips it; with animations off it
+ * is a still card that leaves sooner.
+ */
+@Composable
+fun FestiveSplash(onFinish: () -> Unit) {
+    val reduceMotion = rememberReduceMotion()
+    LaunchedEffect(Unit) {
+        delay(if (reduceMotion) 700L else 1500L)
+        onFinish()
+    }
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PortalColors.Canvas)
+            .pointerInput(Unit) { detectTapGestures { onFinish() } }
+            .semantics { contentDescription = tr("Zomi Translator") },
+    ) {
+        if (ThemeStore.decorations.showsTreeAndSnow) SnowfallOverlay(count = 40)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.align(Alignment.Center),
+        ) {
+            Text(
+                text = "ZOMI",
+                color = PortalColors.TextPrimary,
+                fontSize = 46.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 6.sp,
+            )
+            Text(
+                text = tr("Translator").uppercase(),
+                color = PortalColors.TextSecondary,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 4.sp,
+            )
+            if (ThemeStore.decorations.showsLights) {
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    text = tr("Merry Christmas"),
+                    color = PortalColors.Yellow,
+                    fontSize = 15.sp,
+                    fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                )
+            }
+        }
+        if (ThemeStore.decorations.showsLights) {
+            HolidayGarland(modifier = Modifier.align(Alignment.TopCenter), height = 30.dp)
         }
     }
 }

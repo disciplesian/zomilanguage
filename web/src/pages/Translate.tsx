@@ -28,6 +28,8 @@ import { streamTranslation, WORD_LIMIT_ERROR } from '@/lib/portalApi';
 import { useOnline } from '@/hooks/use-online';
 import { shareTranslationImage } from '@/lib/shareImage';
 import { useUiLanguage } from '@/lib/i18n';
+import { ChristmasGreetingCard } from '@/components/HolidayDecorations';
+import { setGreetingEnabled, useAppearance } from '@/lib/appearance';
 import {
   ConfidencePill,
   LowConfidenceNote,
@@ -87,6 +89,8 @@ const Translate = () => {
   const [verifiedSourceWords, setVerifiedSourceWords] = useState<number>(0);
   const [suggestOpen, setSuggestOpen] = useState<boolean>(false);
   const navigate = useNavigate();
+  // Seasonal settings: the greeting card shows in December and early January.
+  const { inSeason, greeting, decorations } = useAppearance();
   const [isTranslating, setIsTranslating] = useState<boolean>(false);
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -435,6 +439,11 @@ const Translate = () => {
               Agree &amp; continue
             </button>
           </GlassCard>
+        )}
+
+        {/* Seasonal greeting card (December 1 to January 6). */}
+        {inSeason && greeting && decorations !== 'off' && (
+          <ChristmasGreetingCard onPick={(phrase) => setInput(phrase)} onClose={() => setGreetingEnabled(false)} />
         )}
 
         {/* Language selector */}

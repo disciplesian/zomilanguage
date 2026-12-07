@@ -2,13 +2,22 @@ import { Check } from 'lucide-react';
 
 import { GlassCard } from '@/components/SiteLayout';
 import { HolidayGarland, HolidayTree } from '@/components/HolidayDecorations';
-import { DECORATION_OPTIONS, THEMES, isChristmasTheme, setDecorations, setTheme, useAppearance } from '@/lib/appearance';
+import {
+  DECORATION_OPTIONS,
+  THEMES,
+  isChristmasTheme,
+  setDecorations,
+  setGreetingEnabled,
+  setSplashEnabled,
+  setTheme,
+  useAppearance,
+} from '@/lib/appearance';
 import { useUiLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /** Settings › Appearance: theme picker, and Christmas decorations in season. */
 export function AppearanceSettings() {
-  const { theme, decorations, inSeason } = useAppearance();
+  const { theme, decorations, inSeason, greeting, splash } = useAppearance();
   const { t } = useUiLanguage();
 
   return (
@@ -46,6 +55,11 @@ export function AppearanceSettings() {
                 </button>
               );
             })}
+          </div>
+          <div className="border-t border-z-border p-2">
+            <FestiveToggle label={t('Greeting card on Translate')} checked={greeting} onChange={setGreetingEnabled} />
+            <FestiveToggle label={t('Christmas opening screen')} checked={splash} onChange={setSplashEnabled} />
+            <p className="px-3 pb-1 pt-1 text-[12px] text-z-ink/60">{t('Shown from December 1 to January 6.')}</p>
           </div>
         </GlassCard>
       )}
@@ -85,5 +99,39 @@ export function AppearanceSettings() {
         {t('Saved in this browser. Lights stay steady and snow is off when your device asks for less motion.')}
       </p>
     </section>
+  );
+}
+
+/** A settings row with a small switch, for the festive extras. */
+function FestiveToggle({
+  label,
+  checked,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={() => onChange(!checked)}
+      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-xl px-3 text-left text-[15px] font-medium transition-colors hover:bg-z-ink/[0.04]"
+    >
+      {label}
+      <span
+        aria-hidden="true"
+        className={cn('relative h-6 w-11 shrink-0 rounded-full transition-colors', checked ? 'bg-z-green' : 'bg-z-ink/20')}
+      >
+        <span
+          className={cn(
+            'absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all motion-reduce:transition-none',
+            checked ? 'left-[22px]' : 'left-0.5'
+          )}
+        />
+      </span>
+    </button>
   );
 }

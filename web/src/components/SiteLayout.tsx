@@ -1,11 +1,11 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Link, useLocation, type LinkProps } from '@tanstack/react-router';
-import { Languages, BookOpen, History, Settings, BadgeCheck, UserRound } from 'lucide-react';
+import { Languages, BookOpen, GraduationCap, History, Settings, BadgeCheck, UserRound } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useUiLanguage } from '@/lib/i18n';
 import { AnnouncementBanner } from '@/components/AnnouncementBanner';
-import { HolidayGarland, HolidayTree, Snowfall } from '@/components/HolidayDecorations';
+import { FestiveSplash, HolidayGarland, HolidayTree, Snowfall } from '@/components/HolidayDecorations';
 import { useAppearance } from '@/lib/appearance';
 
 interface NavItem {
@@ -18,6 +18,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Translate', icon: Languages, match: (p) => p === '/' || p.startsWith('/translate') || p.startsWith('/scan') },
   { to: '/dictionary', label: 'Dictionary', icon: BookOpen, match: (p) => p.startsWith('/dictionary') },
+  { to: '/learn', label: 'Learn', icon: GraduationCap, match: (p) => p.startsWith('/learn') },
   { to: '/history', label: 'History', icon: History, match: (p) => p.startsWith('/history') },
   {
     to: '/settings',
@@ -37,9 +38,27 @@ const NAV_ITEMS: NavItem[] = [
 export function SiteLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { t } = useUiLanguage();
-  const { decorations } = useAppearance();
+  const { decorations, inSeason, splash } = useAppearance();
   const lights = decorations !== 'off';
   const full = decorations === 'full';
+
+  // Festive opening screen: once per visit, in season, when it is switched on.
+  const [showSplash, setShowSplash] = useState(false);
+  useEffect(() => {
+    if (!inSeason || !splash || decorations === 'off') return;
+    try {
+      if (sessionStorage.getItem('zomi.festive-splash')) return;
+      sessionStorage.setItem('zomi.festive-splash', '1');
+    } catch {
+      // Private mode: show it anyway, once per mount.
+    }
+    const showTimer = window.setTimeout(() => setShowSplash(true), 50);
+    const hideTimer = window.setTimeout(() => setShowSplash(false), 1750);
+    return () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+    };
+  }, [inSeason, splash, decorations]);
 
   const brand = (compact: boolean) => (
     <Link to="/" className={cn('flex items-center gap-3', compact ? '' : 'mb-7 px-2')} aria-label="Zomi Translator home">
@@ -58,6 +77,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <div className="relative min-h-[100dvh] overflow-x-hidden bg-z-bg text-z-ink">
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-z-bg via-z-bg to-z-bg2" />
       {full && <Snowfall />}
+      {showSplash && <FestiveSplash onDone={() => setShowSplash(false)} />}
 
       <div className="relative flex min-h-[100dvh]">
         {/* Sidebar: tablets and desktops */}
@@ -118,7 +138,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-50 border-t border-z-border bg-z-card/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
       >
-        <div className="mx-auto grid max-w-lg grid-cols-4">
+        <div className="mx-auto grid max-w-lg grid-cols-5">
           {NAV_ITEMS.map((item) => {
             const active = item.match(location.pathname);
             const Icon = item.icon;

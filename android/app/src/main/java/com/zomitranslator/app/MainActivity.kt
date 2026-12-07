@@ -5,7 +5,13 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.zomitranslator.app.data.AppConfig
 import com.zomitranslator.app.data.AuthManager
@@ -18,6 +24,7 @@ import com.zomitranslator.app.data.TranslateHandoff
 import com.zomitranslator.app.data.TranslateInbox
 import com.zomitranslator.app.data.TranslatePrefs
 import com.zomitranslator.app.data.UiStrings
+import com.zomitranslator.app.ui.components.FestiveSplash
 import com.zomitranslator.app.ui.navigation.AppNavigation
 import com.zomitranslator.app.ui.theme.AppTheme
 import com.zomitranslator.app.ui.theme.ThemeStore
@@ -52,7 +59,18 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             AppTheme {
-                AppNavigation(initialRoute = requestedRoute.value)
+                // Festive opening screen during the Christmas season, over the app.
+                var showSplash by remember {
+                    mutableStateOf(
+                        ThemeStore.isChristmasSeason &&
+                            ThemeStore.showsFestiveSplash &&
+                            ThemeStore.decorations.showsLights
+                    )
+                }
+                Box(Modifier.fillMaxSize()) {
+                    AppNavigation(initialRoute = requestedRoute.value)
+                    if (showSplash) FestiveSplash { showSplash = false }
+                }
             }
         }
     }

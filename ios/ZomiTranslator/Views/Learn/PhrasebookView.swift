@@ -14,7 +14,7 @@ struct PhrasebookView: View {
                         .scaledFont(size: 15)
                         .foregroundStyle(colors.textSecondary)
                         .padding(.bottom, 4)
-                    ForEach(Phrasebook.topics) { topic in
+                    ForEach(Phrasebook.topics.filter { $0.id != "christmas" || HolidaySeason.isChristmas() }) { topic in
                         NavigationLink(value: LearnRoute.phraseTopic(topic.id)) {
                             row(topic)
                         }
@@ -50,7 +50,11 @@ struct PhrasebookView: View {
                     .multilineTextAlignment(.leading)
             }
             Spacer(minLength: 8)
-            Text("\(topic.phrases.count)")
+            // The Christmas pack tracks practise instead of verified Zomi, which
+            // awaits a fluent reviewer.
+            Text(topic.id == "christmas"
+                 ? String(format: L("%d of %d practised"), PhraseProgress.seenCount(topic), topic.phrases.count)
+                 : "\(topic.phrases.count)")
                 .scaledFont(size: 13, weight: .medium)
                 .foregroundStyle(colors.textMuted)
             Image(systemName: "chevron.right")
@@ -85,8 +89,11 @@ struct PhraseTopicView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack(spacing: 8) {
-                            Image(systemName: "checkmark.seal.fill").foregroundStyle(colors.success)
-                            Text(String(format: L("%d of %d phrases verified"), topic.verifiedCount, topic.phrases.count))
+                            Image(systemName: topic.id == "christmas" ? "sparkles" : "checkmark.seal.fill")
+                                .foregroundStyle(colors.success)
+                            Text(topic.id == "christmas"
+                                 ? String(format: L("%d of %d practised"), PhraseProgress.seenCount(topic), topic.phrases.count)
+                                 : String(format: L("%d of %d phrases verified"), topic.verifiedCount, topic.phrases.count))
                                 .scaledFont(size: 13, weight: .medium)
                                 .foregroundStyle(colors.textSecondary)
                         }
@@ -154,6 +161,7 @@ struct PhraseTopicView: View {
             HStack(spacing: 8) {
                 LearnChipButton(title: L("Hear English"), symbol: "speaker.wave.2.fill", colors: colors) {
                     Haptics.light()
+                    PhraseProgress.markSeen(phrase.id)
                     Speaker.speakEnglish(phrase.english)
                 }
                 if let res {
@@ -203,11 +211,34 @@ struct PhraseTopicView: View {
             let trimmed = output.trimmingCharacters(in: .whitespacesAndNewlines)
             if ok && !trimmed.isEmpty {
                 shown[phrase.id] = (trimmed, source)
+                PhraseProgress.markSeen(phrase.id)
                 Haptics.success()
             } else {
                 failed.insert(phrase.id)
                 Haptics.error()
             }
         }
+    }
+}
+
+/// Remembers which phrasebook phrases the person has practised (heard or
+/// revealed), so the seasonal Christmas pack can show progress.
+@MainActor
+enum PhraseProgress {
+    private static let key = "phrasebook_seen"
+
+    private static var seen: Set<String> {
+        Set(UserDefaults.standard.stringArray(forKey: key) ?? [])
+    }
+
+    /// How many of the topic's phrases have been practised on this device.
+    static func seenCount(_ topic: PhraseTopic) -> Int {
+        seen.filter { $0.hasPrefix("\(topic.id)-") }.count
+    }
+
+    static func markSeen(_ phraseId: String) {
+        var current = seen
+        guard current.insert(phraseId).inserted else { return }
+        UserDefaults.standard.set(Array(current).sorted(), forKey: key)
     }
 }

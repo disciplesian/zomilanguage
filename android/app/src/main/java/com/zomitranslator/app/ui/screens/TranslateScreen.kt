@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.EditNote
 import com.zomitranslator.app.ui.components.AnnouncementBanner
+import com.zomitranslator.app.ui.components.ChristmasGreetingCard
 import com.zomitranslator.app.ui.components.SuggestTranslationSheet
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.RecordVoiceOver
@@ -105,6 +106,7 @@ import com.zomitranslator.app.ui.components.verifiedWordsIn
 import com.zomitranslator.app.ui.components.TranslateButton
 import com.zomitranslator.app.ui.components.rememberIsOnline
 import com.zomitranslator.app.ui.theme.PortalColors
+import com.zomitranslator.app.ui.theme.ThemeStore
 
 /** Translate screen: dictionary words appear instantly as you type; sentences
  *  translate with the Translate button or the keyboard's Go key; pasted text
@@ -232,6 +234,18 @@ fun TranslateScreen(
                 }
 
                 AnnouncementBanner()
+
+                // Seasonal greeting card (December 1 to January 6).
+                if (ThemeStore.isChristmasSeason && ThemeStore.showsGreetingCard && ThemeStore.decorations.showsLights) {
+                    ChristmasGreetingCard(
+                        onPick = { phrase ->
+                            focusManager.clearFocus()
+                            viewModel.onPaste(phrase)
+                        },
+                        onClose = { ThemeStore.showsGreetingCard = false },
+                    )
+                    Spacer(Modifier.height(12.dp))
+                }
 
                 // Language selector
                 Row(

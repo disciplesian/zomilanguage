@@ -122,10 +122,14 @@ object ThemeStore {
     private const val PREFS = "appearance"
     private const val KEY_THEME = "theme_id"
     private const val KEY_DECORATIONS = "holiday_decorations"
+    private const val KEY_GREETING = "holiday_greeting"
+    private const val KEY_SPLASH = "holiday_splash"
 
     private var appContext: Context? = null
     private var chosenTheme by mutableStateOf<AppThemeId?>(null)
     private var chosenDecorations by mutableStateOf<HolidayDecorations?>(null)
+    private var chosenGreeting by mutableStateOf<Boolean?>(null)
+    private var chosenSplash by mutableStateOf<Boolean?>(null)
 
     /** Set by AppTheme from the phone's dark mode. */
     var systemIsDark by mutableStateOf(false)
@@ -136,6 +140,8 @@ object ThemeStore {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         chosenTheme = prefs.getString(KEY_THEME, null)?.let { runCatching { AppThemeId.valueOf(it) }.getOrNull() }
         chosenDecorations = prefs.getString(KEY_DECORATIONS, null)?.let { runCatching { HolidayDecorations.valueOf(it) }.getOrNull() }
+        chosenGreeting = if (prefs.contains(KEY_GREETING)) prefs.getBoolean(KEY_GREETING, true) else null
+        chosenSplash = if (prefs.contains(KEY_SPLASH)) prefs.getBoolean(KEY_SPLASH, true) else null
     }
 
     val isChristmasSeason: Boolean get() = HolidaySeason.isChristmas()
@@ -162,6 +168,22 @@ object ThemeStore {
         set(value) {
             chosenDecorations = value
             appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putString(KEY_DECORATIONS, value.name)?.apply()
+        }
+
+    /** Shows the Christmas greeting card on Translate during the season. */
+    var showsGreetingCard: Boolean
+        get() = if (!isChristmasSeason) false else chosenGreeting ?: true
+        set(value) {
+            chosenGreeting = value
+            appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean(KEY_GREETING, value)?.apply()
+        }
+
+    /** Shows the festive Christmas opening screen during the season. */
+    var showsFestiveSplash: Boolean
+        get() = chosenSplash ?: true
+        set(value) {
+            chosenSplash = value
+            appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean(KEY_SPLASH, value)?.apply()
         }
 
     val palette: Palette
