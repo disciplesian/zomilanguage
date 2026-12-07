@@ -324,9 +324,14 @@ export type Database = {
           content: string
           created_at: string
           device_info: string | null
+          email_attempts: number
+          emailed: boolean
           handled_at: string | null
           handled_by: string | null
           id: string
+          replied_at: string | null
+          replied_by: string | null
+          reply: string
           staff_note: string
           status: string
           title: string
@@ -341,9 +346,14 @@ export type Database = {
           content: string
           created_at?: string
           device_info?: string | null
+          email_attempts?: number
+          emailed?: boolean
           handled_at?: string | null
           handled_by?: string | null
           id?: string
+          replied_at?: string | null
+          replied_by?: string | null
+          reply?: string
           staff_note?: string
           status?: string
           title: string
@@ -357,9 +367,14 @@ export type Database = {
           content?: string
           created_at?: string
           device_info?: string | null
+          email_attempts?: number
+          emailed?: boolean
           handled_at?: string | null
           handled_by?: string | null
           id?: string
+          replied_at?: string | null
+          replied_by?: string | null
+          reply?: string
           staff_note?: string
           status?: string
           title?: string
@@ -1045,6 +1060,15 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_reply_feedback: {
+        Args: {
+          p_admin_user_id: string
+          p_id: string
+          p_reply: string
+          p_secret: string
+        }
+        Returns: Json
+      }
       admin_resolve_report: {
         Args: {
           p_admin_user_id: string
@@ -1211,6 +1235,11 @@ export type Database = {
             }
             Returns: Json
           }
+      feedback_mark_emailed: {
+        Args: { p_id: string; p_ok: boolean; p_secret: string }
+        Returns: undefined
+      }
+      feedback_pending_emails: { Args: { p_secret: string }; Returns: Json }
       forget_push_device: {
         Args: { p_device_token: string; p_secret: string }
         Returns: undefined

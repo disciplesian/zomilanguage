@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.DeleteForever
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material3.AlertDialog
@@ -177,6 +178,7 @@ fun SettingsScreen(
             GlassCard {
                 Column {
                     SettingsRow(Icons.AutoMirrored.Filled.HelpOutline, "Help & Support", PortalColors.Green) { onOpen("help") }
+                    SettingsRow(Icons.Filled.Email, "Contact us", PortalColors.Pink) { onOpen("contact") }
                     SettingsRow(Icons.Filled.Info, "About Zomi Translator", PortalColors.Cyan) { onOpen("about") }
                     SettingsRow(Icons.Filled.PrivacyTip, "Privacy Policy", PortalColors.Purple) { onOpen("privacy") }
                     SettingsRow(Icons.Filled.Description, "Terms of Service", PortalColors.Yellow) { onOpen("terms") }

@@ -489,6 +489,9 @@ export interface FeedbackRow {
   email: string;
   name: string | null;
   createdAt: string;
+  reply?: string | null;
+  repliedAt?: string | null;
+  emailed?: boolean;
 }
 
 export interface ReportRow {
@@ -533,6 +536,11 @@ export async function decideSuggestion(
 
 export async function updateFeedback(token: string, id: string, status: FeedbackStatus, note?: string): Promise<void> {
   await portalFetch('/api/admin/feedback/update', token, { method: 'POST', body: JSON.stringify({ id, status, note }) });
+}
+
+/** Saves a reply the sender sees under My messages, and marks the message resolved. */
+export async function replyFeedback(token: string, id: string, reply: string): Promise<void> {
+  await portalFetch('/api/admin/feedback/reply', token, { method: 'POST', body: JSON.stringify({ id, reply }) });
 }
 
 export async function resolveReport(
@@ -929,4 +937,59 @@ export async function streamTranslation(
   if (!result.text) result = { text: streamed, model: result.model, confidence: 90, alternatives: result.alternatives };
   if (!result.text) throw new Error('No translation was returned. Please try again.');
   return result;
+}
+
+// ---- Contact form ----
+
+export type ContactTopic = 'translation_fix' | 'question' | 'bug' | 'partnership' | 'other';
+
+export const CONTACT_TOPICS: { id: ContactTopic; label: string }[] = [
+  { id: 'translation_fix', label: 'Translation fix' },
+  { id: 'question', label: 'Question' },
+  { id: 'bug', label: 'Bug' },
+  { id: 'partnership', label: 'Church or school partnership' },
+  { id: 'other', label: 'Other' },
+];
+
+const CONTACT_ERRORS: Record<string, string> = {
+  missing_value: 'Please write a little more in your message.',
+  invalid_email: 'Please enter a valid email address so we can reply.',
+  too_many_links: 'Please include no more than two links.',
+  duplicate: 'You already sent this message. We will reply soon.',
+  rate_limited: 'You have sent several messages in a short time. Please try again in an hour.',
+  blocked: 'Messages cannot be sent from this browser right now.',
+};
+
+/** Anyone: the built-in contact form. Saved first, then emailed to support. */
+export async function sendContact(
+  input: {
+    topic: ContactTopic;
+    message: string;
+    name?: string;
+    email: string;
+    sourceText?: string;
+    translatedText?: string;
+    website?: string;
+    deviceInfo?: string;
+  },
+  opts: { token?: string | null; anonymousId?: string | null }
+): Promise<void> {
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}/api/contact`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(opts.token ? { Authorization: `Bearer ${opts.token}` } : {}),
+        ...(opts.anonymousId ? { 'X-Anonymous-Id': opts.anonymousId } : {}),
+      },
+      body: JSON.stringify({ ...input, anonymousId: opts.anonymousId ?? '', appVersion: 'web' }),
+    });
+  } catch {
+    throw new Error('Could not send your message. Check your connection and try again.');
+  }
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(CONTACT_ERRORS[String(body.error)] ?? 'Could not send your message. Please try again.');
+  }
 }

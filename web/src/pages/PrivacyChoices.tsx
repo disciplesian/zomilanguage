@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { Download, Trash2, Eye, SlidersHorizontal, Mail } from 'lucide-react';
 
 import { SiteLayout, PageHeader, GlassCard } from '@/components/SiteLayout';
@@ -70,11 +71,11 @@ const PrivacyChoices = () => (
             <p className="mt-1.5 text-[15px] leading-relaxed text-white/80">
               We do not sell or share your personal information for advertising, and Zomi Translator does
               not run third-party ad tracking. There is nothing to opt out of, but if you have any
-              question about how your data is used, email{' '}
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#00f0ff] underline">
-                {SUPPORT_EMAIL}
-              </a>
-              .
+              question about how your data is used,{' '}
+              <Link to="/support" hash="contact" className="text-[#00f0ff] underline">
+                send us a message
+              </Link>{' '}
+              or email {SUPPORT_EMAIL}.
             </p>
           </div>
         </div>

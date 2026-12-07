@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Mail, MessageSquare, StickyNote } from 'lucide-react';
+import { AlertTriangle, CornerDownRight, Mail, MessageSquare, Send, StickyNote } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { GlassCard } from '@/components/SiteLayout';
-import { fetchModeration, updateFeedback, type FeedbackRow, type FeedbackStatus } from '@/lib/portalApi';
+import { fetchModeration, replyFeedback, updateFeedback, type FeedbackRow, type FeedbackStatus } from '@/lib/portalApi';
 import { Btn, Count, Empty, ErrorBox, Loading, errorText, formatWhen, inputClass, type TokenGetter } from './moderationUi';
 
 const STATUSES: { id: FeedbackStatus; label: string }[] = [
@@ -41,6 +41,19 @@ const FeedbackInbox = ({ token }: { token: TokenGetter }) => {
   const [filter, setFilter] = useState<'open' | 'all'>('open');
   const [noteFor, setNoteFor] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [replyFor, setReplyFor] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
+
+  const sendReply = useMutation({
+    mutationFn: async (input: { id: string; reply: string }) => replyFeedback(await token(), input.id, input.reply),
+    onSuccess: () => {
+      toast.success('Reply saved. The sender sees it under My messages.');
+      setReplyFor(null);
+      setReplyText('');
+      void qc.invalidateQueries({ queryKey: ['admin-moderation'] });
+    },
+    onError: (e) => toast.error(errorText(e, 'Could not send the reply.')),
+  });
 
   const save = useMutation({
     mutationFn: async (input: { id: string; status: FeedbackStatus; note?: string }) =>
@@ -119,6 +132,49 @@ const FeedbackInbox = ({ token }: { token: TokenGetter }) => {
                   {row.appVersion ? ` · v${row.appVersion}` : ''}
                   {row.deviceInfo ? ` · ${row.deviceInfo}` : ''}
                 </p>
+                {row.emailed === false ? (
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-[#ffb3b3]">
+                    <AlertTriangle className="h-3.5 w-3.5" /> Email not sent yet. It is retried automatically.
+                  </p>
+                ) : null}
+                {row.reply && replyFor !== row.id ? (
+                  <div className="mt-2 rounded-lg border border-[#00e08a]/25 bg-[#00e08a]/5 px-3 py-2">
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-[#7dffbe]">
+                      <CornerDownRight className="h-3.5 w-3.5" /> Your reply
+                      {row.repliedAt ? <span className="text-white/40">· {formatWhen(row.repliedAt)}</span> : null}
+                    </p>
+                    <p className="mt-1 whitespace-pre-wrap text-[15px] text-white/80">{row.reply}</p>
+                  </div>
+                ) : null}
+                {replyFor === row.id ? (
+                  <form
+                    className="mt-3 space-y-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const text = replyText.trim();
+                      if (text.length < 2) return;
+                      sendReply.mutate({ id: row.id, reply: text });
+                    }}
+                  >
+                    <textarea
+                      autoFocus
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      placeholder="Write a reply. The sender sees it in the app under My messages."
+                      maxLength={4000}
+                      rows={4}
+                      className={`${inputClass} w-full resize-y`}
+                    />
+                    <div className="flex flex-wrap gap-2">
+                      <Btn type="submit" busy={sendReply.isPending} disabled={replyText.trim().length < 2}>
+                        <Send className="h-4 w-4" /> Send reply
+                      </Btn>
+                      <Btn tone="quiet" onClick={() => setReplyFor(null)}>
+                        Cancel
+                      </Btn>
+                    </div>
+                  </form>
+                ) : null}
                 {row.staffNote && noteFor !== row.id ? (
                   <p className="mt-2 rounded-lg border border-[#ffd000]/20 bg-[#ffd000]/5 px-3 py-2 text-xs text-[#ffe066]">
                     Team note: {row.staffNote}
@@ -165,13 +221,23 @@ const FeedbackInbox = ({ token }: { token: TokenGetter }) => {
                         </button>
                       ))}
                     </div>
+                    {replyFor !== row.id ? (
+                      <Btn
+                        onClick={() => {
+                          setReplyText(row.reply ?? '');
+                          setReplyFor(row.id);
+                        }}
+                      >
+                        <CornerDownRight className="h-4 w-4" /> {row.reply ? 'Edit reply' : 'Reply in app'}
+                      </Btn>
+                    ) : null}
                     {row.email ? (
                       <a
                         href={replyHref(row)}
                         onClick={() => row.status === 'new' && save.mutate({ id: row.id, status: 'in_progress' })}
                         className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/15 px-3 py-1.5 text-[15px] font-semibold text-white/75 hover:bg-white/[0.06] hover:text-white"
                       >
-                        <Mail className="h-4 w-4" /> Reply
+                        <Mail className="h-4 w-4" /> Email
                       </a>
                     ) : null}
                     <Btn

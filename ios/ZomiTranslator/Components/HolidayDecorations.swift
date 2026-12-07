@@ -28,6 +28,8 @@ private enum Festive {
 /// With Reduce Motion on, the bulbs stay lit and still.
 struct ChristmasLightsGarland: View {
     var height: CGFloat = 26
+    /// Draw for a dark backdrop whatever the app theme (the Appearance preview card).
+    var onDarkBackdrop: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ThemeManager.self) private var theme
 
@@ -50,7 +52,7 @@ struct ChristmasLightsGarland: View {
         let step = size.width / CGFloat(count)
         let top: CGFloat = 3
         let sag: CGFloat = height * 0.42
-        let wire = theme.isDark ? Color(hex: 0x0B1A12) : Color(hex: 0x33473B)
+        let wire = (theme.isDark || onDarkBackdrop) ? Color(hex: 0x0B1A12) : Color(hex: 0x33473B)
 
         var path = Path()
         path.move(to: CGPoint(x: 0, y: top))
@@ -189,6 +191,10 @@ struct ChristmasTreeView: View {
 /// Hidden when Reduce Motion is on.
 struct SnowfallView: View {
     var flakeCount: Int = 26
+    /// Draw for a dark backdrop whatever the app theme (the Appearance preview card).
+    var onDarkBackdrop: Bool = false
+    /// Stay inside the parent's frame instead of covering the whole screen.
+    var contained: Bool = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ThemeManager.self) private var theme
 
@@ -197,7 +203,9 @@ struct SnowfallView: View {
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
                 let time = timeline.date.timeIntervalSinceReferenceDate
                 Canvas { context, size in
-                    let flakeColor = theme.isDark ? Color.white.opacity(0.75) : Color(hex: 0x9FB0C8).opacity(0.75)
+                    let flakeColor = (theme.isDark || onDarkBackdrop)
+                        ? Color.white.opacity(0.75)
+                        : Color(hex: 0x9FB0C8).opacity(0.75)
                     for i in 0..<flakeCount {
                         let speed = 16 + Festive.seed(i, 3) * 26
                         let radius = 1.2 + Festive.seed(i, 4) * 2.2
@@ -212,7 +220,7 @@ struct SnowfallView: View {
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
-            .ignoresSafeArea()
+            .ignoresSafeArea(edges: contained ? [] : .all)
         }
     }
 }

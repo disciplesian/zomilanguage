@@ -100,13 +100,7 @@ export default function HelpScreen() {
           </Text>
           <TouchableOpacity
             style={styles.supportButton}
-            onPress={() => {
-              if (Platform.OS === 'web') {
-                window.location.href = 'mailto:support@zomitranslator.com';
-              } else {
-                router.push('/contact' as any);
-              }
-            }}
+            onPress={() => router.push('/contact' as any)}
             accessibilityLabel="Contact support"
           >
             <Text style={styles.supportButtonText}>Contact Support</Text>

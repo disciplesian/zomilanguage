@@ -1,4 +1,6 @@
-import { CheckCircle2, Mail } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
+
+import { ContactForm } from '@/components/ContactForm';
 
 import { SiteLayout, PageHeader, GlassCard } from '@/components/SiteLayout';
 import { INFO, type InfoSection, type LegalPage } from '@/lib/infoPages';
@@ -72,14 +74,7 @@ export const HelpPage = () => (
   <SiteLayout>
     <PageHeader eyebrow="Support" title={INFO.help.title} subtitle={INFO.help.intro} />
     <div className="mx-auto w-full max-w-3xl space-y-4 px-4 sm:px-6">
-      <a
-        href={`mailto:${INFO.supportEmail}?subject=${encodeURIComponent('Zomi Translator support')}`}
-        className="flex min-h-[3.25rem] items-center justify-center gap-2.5 rounded-2xl bg-[#00f0ff] font-semibold text-[#0b1020] transition-transform active:scale-[0.98]"
-      >
-        <Mail className="h-5 w-5" aria-hidden="true" />
-        Email support
-      </a>
-      <p className="text-center text-[15px] text-white/70">{INFO.supportEmail}</p>
+      <ContactForm supportEmail={INFO.supportEmail} />
 
       <h2 className="pt-4 text-xl font-semibold">Frequently asked questions</h2>
       <div className="space-y-3">

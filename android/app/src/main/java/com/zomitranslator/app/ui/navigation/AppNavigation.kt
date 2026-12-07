@@ -47,6 +47,7 @@ import com.zomitranslator.app.ui.screens.ConversationScreen
 import com.zomitranslator.app.ui.screens.DocumentDetailScreen
 import com.zomitranslator.app.ui.screens.DocumentsScreen
 import com.zomitranslator.app.ui.screens.DictionaryScreen
+import com.zomitranslator.app.ui.screens.ContactScreen
 import com.zomitranslator.app.ui.screens.HelpScreen
 import com.zomitranslator.app.ui.screens.HistoryScreen
 import com.zomitranslator.app.ui.screens.PrivacyScreen
@@ -162,7 +163,13 @@ fun AppNavigation(initialRoute: String? = null) {
                     composable("about") { AboutScreen(onBack = { navController.popBackStack() }) }
                     composable("privacy") { PrivacyScreen(onBack = { navController.popBackStack() }) }
                     composable("terms") { TermsScreen(onBack = { navController.popBackStack() }) }
-                    composable("help") { HelpScreen(onBack = { navController.popBackStack() }) }
+                    composable("help") {
+                        HelpScreen(
+                            onBack = { navController.popBackStack() },
+                            onContact = { navController.navigate("contact") },
+                        )
+                    }
+                    composable("contact") { ContactScreen(onBack = { navController.popBackStack() }) }
                 }
             }
 

@@ -1,8 +1,5 @@
 package com.zomitranslator.app.ui.screens
 
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -164,7 +161,7 @@ fun TermsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun HelpScreen(onBack: () -> Unit) {
+fun HelpScreen(onBack: () -> Unit, onContact: () -> Unit = {}) {
     val context = LocalContext.current
     val content = InfoContent.load(context)
     InfoScaffold(content.help.title.ifEmpty { "Help & Support" }, onBack) {
@@ -176,17 +173,19 @@ fun HelpScreen(onBack: () -> Unit) {
                 .fillMaxWidth()
                 .heightIn(min = 52.dp)
                 .background(PortalColors.Cyan, RoundedCornerShape(14.dp))
-                .clickable {
-                    val body = "\n\n\u2014\nApp: Zomi Translator ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\nDevice: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}"
-                    val uri = Uri.parse("mailto:${content.supportEmail}?subject=${Uri.encode("Zomi Translator support")}&body=${Uri.encode(body)}")
-                    runCatching { context.startActivity(Intent(Intent.ACTION_SENDTO, uri)) }
-                }
+                .clickable(onClick = onContact)
                 .padding(horizontal = 16.dp),
         ) {
             Icon(Icons.Filled.Email, contentDescription = null, tint = PortalColors.Canvas)
             Spacer(Modifier.size(10.dp))
-            Text("Email support", color = PortalColors.Canvas, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            Text("Contact us", color = PortalColors.Canvas, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Or email ${content.supportEmail}",
+            color = PortalColors.TextFaint,
+            fontSize = 13.sp,
+        )
         Spacer(Modifier.height(20.dp))
         Text("Frequently asked questions", color = PortalColors.TextPrimary, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
         Spacer(Modifier.height(10.dp))

@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import { Text } from '@/components/ScaledText';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Mail } from 'lucide-react-native';
+import { CornerDownRight, Mail } from 'lucide-react-native';
 import GlassCard from '@/components/GlassCard';
 import Colors from '@/constants/colors';
-import { fetchModeration, updateFeedback, type FeedbackRow, type FeedbackStatus } from '@/lib/portal';
+import { fetchModeration, replyFeedback, updateFeedback, type FeedbackRow, type FeedbackStatus } from '@/lib/portal';
 import {
   ActionButton,
   CountChip,
@@ -43,6 +43,21 @@ export default function FeedbackSection({ getToken }: { getToken: TokenGetter })
   const [openId, setOpenId] = useState<string | null>(null);
   const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState('');
+
+  const sendReply = useMutation({
+    mutationFn: async (input: { id: string; reply: string }) =>
+      replyFeedback(await getToken(), input.id, input.reply),
+    onSuccess: () => {
+      tapFeedback('success');
+      setReplyText('');
+      void qc.invalidateQueries({ queryKey: ['admin-moderation'] });
+    },
+    onError: (e) => {
+      tapFeedback('error');
+      setError(errorText(e, 'Could not send the reply.'));
+    },
+  });
 
   const query = useQuery({
     queryKey: ['admin-moderation'],
@@ -126,6 +141,7 @@ export default function FeedbackSection({ getToken }: { getToken: TokenGetter })
                   tapFeedback();
                   setError(null);
                   setNote(row.staffNote ?? '');
+                  setReplyText(row.reply ?? '');
                   setOpenId(expanded ? null : row.id);
                 }}
                 accessibilityRole="button"
@@ -150,6 +166,28 @@ export default function FeedbackSection({ getToken }: { getToken: TokenGetter })
               {expanded ? (
                 <View style={{ marginTop: 12 }}>
                   {row.deviceInfo ? <Text style={[ui.small, { marginBottom: 8 }]}>{row.deviceInfo}</Text> : null}
+                  {row.emailed === false ? (
+                    <Text style={[ui.small, { marginBottom: 8, color: Colors.error }]}>
+                      Email not sent yet. It is retried automatically.
+                    </Text>
+                  ) : null}
+                  <Field
+                    label={row.reply ? 'Your reply (the sender sees it under My messages)' : 'Reply (the sender sees it under My messages)'}
+                    value={replyText}
+                    onChangeText={setReplyText}
+                    multiline
+                    maxLength={4000}
+                    style={{ minHeight: 96, textAlignVertical: 'top' }}
+                  />
+                  <View style={{ marginBottom: 14 }}>
+                    <ActionButton
+                      label={row.reply ? 'Update reply' : 'Send reply'}
+                      icon={<CornerDownRight size={18} color={Colors.background} />}
+                      busy={sendReply.isPending && sendReply.variables?.id === row.id}
+                      disabled={replyText.trim().length < 2 || replyText.trim() === (row.reply ?? '').trim()}
+                      onPress={() => sendReply.mutate({ id: row.id, reply: replyText.trim() })}
+                    />
+                  </View>
                   <View style={[ui.rowLine, { flexWrap: 'wrap', gap: 8, marginBottom: 12 }]}>
                     {STATUS.map((s) => (
                       <ActionButton
@@ -183,8 +221,9 @@ export default function FeedbackSection({ getToken }: { getToken: TokenGetter })
                     {row.email ? (
                       <View style={{ flex: 1 }}>
                         <ActionButton
-                          label="Reply"
-                          icon={<Mail size={18} color={Colors.background} />}
+                          label="Email"
+                          tone="quiet"
+                          icon={<Mail size={18} color={Colors.text} />}
                           onPress={() => reply(row)}
                         />
                       </View>

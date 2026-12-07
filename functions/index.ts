@@ -33,6 +33,9 @@ import { flushSignalsNow } from "../expo/backend/verifiedEngine";
  * Voice and photo reading (/api/media/*), Learn progress (/api/learn/progress)
  * and Collections (/api/collections, expo/backend/collectionsRules.ts,
  * backend/sql/collections.sql).
+ * Contact inbox (backend/sql/support-inbox.sql): staff replies at
+ * /api/admin/feedback/reply, and failed contact emails are resent by the
+ * /api/cron/contact-resend timer (rork.json crons, CRON_SECRET).
  * Deploys only notice changes in functions/: touch this note after editing
  * expo/backend so production picks up the new routes.
  */

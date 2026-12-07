@@ -10,6 +10,8 @@ struct AppearanceView: View {
             AppBackground(colors: colors, isDark: colors.isDark)
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
+                    ChristmasPreviewCard()
+
                     sectionTitle(L("Theme"))
                     VStack(spacing: 0) {
                         ForEach(Array(AppThemeID.allCases.enumerated()), id: \.element) { index, item in
@@ -124,5 +126,70 @@ struct AppearanceView: View {
         .frame(width: 48, height: 40)
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.black.opacity(0.08), lineWidth: 1))
         .accessibilityHidden(true)
+    }
+}
+
+/// A live preview of the Christmas look: lights, snow and the tree on pine green,
+/// with one tap to switch to the Christmas theme.
+private struct ChristmasPreviewCard: View {
+    @Environment(ThemeManager.self) private var theme
+
+    private let pine = Color(hex: 0x0E2419)
+    private let pineLight = Color(hex: 0x183A29)
+    private let cream = Color(hex: 0xF6EBD3)
+    private let berry = Color(hex: 0xD23B45)
+
+    var body: some View {
+        let inUse = theme.theme == .christmas && theme.decorations != .off
+        VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                LinearGradient(colors: [pineLight, pine], startPoint: .top, endPoint: .bottom)
+                SnowfallView(flakeCount: 18, onDarkBackdrop: true, contained: true)
+                ChristmasLightsGarland(height: 26, onDarkBackdrop: true)
+                HStack(alignment: .bottom, spacing: 14) {
+                    ChristmasTreeView(size: 58)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(L("Merry Christmas"))
+                            .scaledFont(size: 22, weight: .semibold)
+                            .foregroundStyle(cream)
+                        Text(theme.isChristmasSeason
+                             ? L("Shown from December 1 to January 6.")
+                             : L("Comes back on December 1."))
+                            .scaledFont(size: 13)
+                            .foregroundStyle(cream.opacity(0.75))
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 18)
+                .padding(.bottom, 16)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+            }
+            .frame(height: 150)
+            .clipped()
+
+            Button {
+                Haptics.success()
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    theme.theme = .christmas
+                    if theme.decorations == .off { theme.decorations = .full }
+                }
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: inUse ? "checkmark.circle.fill" : "sparkles")
+                    Text(inUse ? L("Christmas theme is on") : L("Use Christmas theme"))
+                        .scaledFont(size: 16, weight: .semibold)
+                }
+                .foregroundStyle(inUse ? cream.opacity(0.8) : .white)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(inUse ? pineLight : berry)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(inUse)
+        }
+        .clipShape(.rect(cornerRadius: 18))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Color.black.opacity(0.10), lineWidth: 1))
+        .shadow(color: .black.opacity(0.08), radius: 10, y: 4)
+        .accessibilityElement(children: .contain)
     }
 }

@@ -37,5 +37,14 @@
       "path": "functions",
       "framework": "cloudflare"
     }
+  ],
+  "crons": [
+    {
+      "name": "contact-resend",
+      "schedule": "*/15 * * * *",
+      "target": "https://zomilanguage-backend.rork.app/api/cron/contact-resend",
+      "payload": { "job": "contact-resend" },
+      "enabled": true
+    }
   ]
 }

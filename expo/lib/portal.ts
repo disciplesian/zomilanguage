@@ -337,6 +337,9 @@ export interface FeedbackRow {
   email: string;
   name: string | null;
   createdAt: string;
+  reply?: string | null;
+  repliedAt?: string | null;
+  emailed?: boolean;
 }
 
 export interface ReportRow {
@@ -381,6 +384,11 @@ export async function decideSuggestion(
 
 export async function updateFeedback(token: string, id: string, status: FeedbackStatus, note?: string): Promise<void> {
   await portalFetch('/api/admin/feedback/update', token, { method: 'POST', body: JSON.stringify({ id, status, note }) });
+}
+
+/** Staff: a reply the sender sees under My messages. Marks the message resolved. */
+export async function replyFeedback(token: string, id: string, reply: string): Promise<void> {
+  await portalFetch('/api/admin/feedback/reply', token, { method: 'POST', body: JSON.stringify({ id, reply }) });
 }
 
 export async function resolveReport(
@@ -481,6 +489,8 @@ export interface MySubmission {
   status: SubmissionStatus;
   createdAt: string;
   updatedAt: string;
+  reply?: string | null;
+  repliedAt?: string | null;
 }
 
 /** The caller's own suggestions, reports and feedback (signed in, or this device). */

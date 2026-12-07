@@ -101,13 +101,13 @@ const CONTACT_TOPICS: Record<string, { label: string; type: string }> = {
   other: { label: "Other", type: "general" },
 };
 
-/** Lets the owner know a new feedback message arrived (best effort). */
-async function notifyFeedback(type: string, title: string, content: string, email: string): Promise<void> {
+/** Emails the owner about a new message. Returns whether the email went out. */
+async function notifyFeedback(type: string, title: string, content: string, email: string): Promise<boolean> {
   const base = (process.env.EXPO_PUBLIC_TOOLKIT_URL ?? "").replace(/\/$/, "");
   const key = process.env.EXPO_PUBLIC_RORK_TOOLKIT_SECRET_KEY ?? "";
-  if (!base || !key) return;
+  if (!base || !key) return false;
   try {
-    await fetch(`${base}/v2/email/form-submission`, {
+    const res = await fetch(`${base}/v2/email/form-submission`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
       body: JSON.stringify({
@@ -120,9 +120,72 @@ async function notifyFeedback(type: string, title: string, content: string, emai
         ],
       }),
     });
+    if (!res.ok) console.warn("[moderation] feedback email failed:", res.status);
+    return res.ok;
   } catch (err) {
     console.warn("[moderation] feedback email failed:", err instanceof Error ? err.message : err);
+    return false;
   }
+}
+
+/** Emails the owner, then records whether it went out so a retry can follow. */
+async function emailAndMark(id: string | null | undefined, type: string, title: string, content: string, email: string) {
+  const ok = await notifyFeedback(type, title, content, email);
+  if (!id) return;
+  try {
+    const db = await getDB();
+    await db.rpc("feedback_mark_emailed", { p_id: id, p_ok: ok });
+  } catch (err) {
+    console.warn("[moderation] mark emailed failed:", err instanceof Error ? err.message : err);
+  }
+}
+
+const TYPE_LABELS: Record<string, string> = { bug: "Bug", feature: "Partnership or idea", translation: "Translation fix", general: "Message" };
+
+/**
+ * Sends again every message whose email did not go out (up to 6 tries over
+ * 3 days). Runs on the timer and after new messages; one run at a time.
+ */
+let resending: Promise<number> | null = null;
+let lastResend = 0;
+export function resendPendingEmails(force = false): Promise<number> {
+  if (resending) return resending;
+  if (!force && Date.now() - lastResend < 120_000) return Promise.resolve(0);
+  lastResend = Date.now();
+  resending = (async () => {
+    let sent = 0;
+    try {
+      const db = await getDB();
+      const rows =
+        (await db.rpc<{ id: string; type: string; title: string; content: string; email: string }[]>(
+          "feedback_pending_emails"
+        )) ?? [];
+      for (const row of rows) {
+        const ok = await notifyFeedback(`Resent: ${TYPE_LABELS[row.type] ?? "Message"}`, row.title, row.content, row.email);
+        await db.rpc("feedback_mark_emailed", { p_id: row.id, p_ok: ok });
+        if (ok) sent += 1;
+      }
+    } catch (err) {
+      console.warn("[moderation] resend failed:", err instanceof Error ? err.message : err);
+    } finally {
+      resending = null;
+    }
+    return sent;
+  })();
+  return resending;
+}
+
+/** Checks the X-Rork-Cron-Signature header: HMAC-SHA256 of the raw body with CRON_SECRET. */
+export async function verifyCronSignature(raw: string, header: string | undefined, secret: string): Promise<boolean> {
+  if (!secret || !header?.startsWith("sha256=")) return false;
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
+  const expected = Array.from(mac, (b) => b.toString(16).padStart(2, "0")).join("");
+  const given = header.slice(7).toLowerCase();
+  if (given.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ given.charCodeAt(i);
+  return diff === 0;
 }
 
 /** Keeps a best-effort task alive after the response on Workers; plain fire-and-forget elsewhere. */
@@ -249,8 +312,9 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
         p_device_info: str(body.deviceInfo, 300),
         p_app_version: str(body.appVersion, 40),
       });
-      background(c, notifyFeedback(type, title, content, email));
+      background(c, emailAndMark(res?.id, type, title, content, email));
       background(c, notifyStaff("feedback", "New feedback", "A new message is in the feedback inbox.", "feedback"));
+      background(c, resendPendingEmails());
       return c.json({ ok: true, id: res?.id ?? null });
     } catch (err) {
       return errorResponse(c, err, "feedback_failed");
@@ -304,12 +368,22 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
         p_device_info: str(body.deviceInfo, 300),
         p_app_version: str(body.appVersion, 40),
       });
-      background(c, notifyFeedback(`Contact: ${topic.label}`, title, content, email));
+      background(c, emailAndMark(res?.id, `Contact: ${topic.label}`, title, content, email));
       background(c, notifyStaff("feedback", "New message", "A new message is in the contact inbox.", "feedback"));
+      background(c, resendPendingEmails());
       return c.json({ ok: true, id: res?.id ?? null });
     } catch (err) {
       return errorResponse(c, err, "contact_failed");
     }
+  });
+
+  /** Timer (rork.json crons): sends again the contact emails that failed. */
+  app.post("/cron/contact-resend", async (c) => {
+    const raw = await c.req.text();
+    const ok = await verifyCronSignature(raw, c.req.header("x-rork-cron-signature"), process.env.CRON_SECRET ?? "");
+    if (!ok) return c.json({ error: "unauthorized" }, 401);
+    const sent = await resendPendingEmails(true);
+    return c.json({ ok: true, sent });
   });
 
   /** The caller's own suggestions, reports and feedback, with their status. */
@@ -379,6 +453,7 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
     if (!guard.ok) return guard.response;
     try {
       const data = await guard.db.rpc("admin_moderation", { p_admin_user_id: guard.auth.userId });
+      background(c, resendPendingEmails());
       return c.json(data ?? {});
     } catch (err) {
       return errorResponse(c, err, "moderation_failed");
@@ -417,6 +492,26 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
       return c.json({ ok: true });
     } catch (err) {
       return errorResponse(c, err, "decide_failed");
+    }
+  });
+
+  /** Staff reply: saved and shown to the sender under My messages. */
+  app.post("/admin/feedback/reply", async (c) => {
+    const guard = await deps.requireStaff(c, "moderate");
+    if (!guard.ok) return guard.response;
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body || !isUuid(body.id)) return c.json({ error: "invalid_json" }, 400);
+    const reply = str(body.reply, 4000);
+    if (reply.length < 2) return c.json({ error: "missing_value" }, 400);
+    try {
+      const res = await guard.db.rpc<{ status: string; email: string }>("admin_reply_feedback", {
+        p_admin_user_id: guard.auth.userId,
+        p_id: body.id,
+        p_reply: reply,
+      });
+      return c.json({ ok: true, status: res?.status ?? "resolved", email: res?.email ?? "" });
+    } catch (err) {
+      return errorResponse(c, err, "feedback_reply_failed");
     }
   });
 
