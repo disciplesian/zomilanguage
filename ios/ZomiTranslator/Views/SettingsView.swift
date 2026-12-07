@@ -77,14 +77,6 @@ struct SettingsView: View {
                         }
                     }
 
-                    section("Launch Checklist") {
-                        GlassCard(padding: 0, colors: colors, isDark: true) {
-                            NavigationLink { LaunchChecklistView() } label: {
-                                settingsRow(icon: "checklist", tint: colors.accent, background: colors.glassCyan, title: "Launch Checklist")
-                            }
-                        }
-                    }
-
                     section("Data") {
                         VStack(alignment: .leading, spacing: 10) {
                             GlassCard(padding: 0, colors: colors, isDark: true) {

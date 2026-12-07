@@ -22,6 +22,10 @@ struct TranslatorView: View {
     @State private var community: CommunityTarget?
     @State private var saveItem: CollectionsStore.NewItem?
     @State private var exportJob: ExportJobItem?
+    @State private var showVoice = false
+    @State private var showCamera = false
+    @State private var showConversation = false
+    @State private var showDocuments = false
 
     private var colors: ThemeColors { theme.colors }
     private var isWide: Bool { sizeClass == .regular }
@@ -37,6 +41,7 @@ struct TranslatorView: View {
                     header
                     if !network.isOnline { offlineNote }
                     languageSelector
+                    quickActions
                     if isWide {
                         HStack(alignment: .top, spacing: 16) {
                             inputCard
@@ -107,6 +112,37 @@ struct TranslatorView: View {
         }
         .sheet(item: $saveItem) { SaveToCollectionSheet(item: $0) }
         .sheet(item: $exportJob) { ExportSheet(job: $0.job) }
+        .sheet(isPresented: $showVoice) {
+            VoiceInputView(sourceLanguage: viewModel.sourceLanguage) { text in
+                viewModel.inputText = text
+                viewModel.translateNow()
+            }
+        }
+        .sheet(isPresented: $showDocuments) {
+            DocumentsView()
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraTranslateView(isZomiToEnglishInitially: viewModel.isZomiToEnglish) { text in
+                if !text.isEmpty {
+                    viewModel.inputText = text
+                    viewModel.translateNow()
+                }
+            }
+            .environment(theme)
+        }
+        .fullScreenCover(isPresented: $showConversation) {
+            ConversationView(onSaveTurn: { sourceText, translatedText, sourceLang, targetLang, source in
+                translationStore.save(SavedTranslation(
+                    sourceText: sourceText,
+                    translatedText: translatedText,
+                    sourceLanguage: sourceLang,
+                    targetLanguage: targetLang,
+                    confidence: 90,
+                    model: nil
+                ))
+            })
+            .environment(theme)
+        }
         .onChange(of: router.pendingText) { _, _ in consumePendingText() }
         .alert("AI translation notice", isPresented: $showAIConsent) {
             Button("Agree & Continue") { viewModel.grantAIConsent() }
@@ -224,6 +260,41 @@ struct TranslatorView: View {
             .contentTransition(.opacity)
     }
 
+    // MARK: - Ways to translate
+
+    /// Documents, camera and conversation: the bigger jobs, one tap away.
+    private var quickActions: some View {
+        HStack(spacing: 10) {
+            quickTile("doc.richtext", label: "Documents") { showDocuments = true }
+            quickTile("camera.viewfinder", label: "Camera") { showCamera = true }
+            quickTile("person.2.wave.left.fill", label: "Conversation") { showConversation = true }
+        }
+    }
+
+    private func quickTile(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.light()
+            inputFocused = false
+            action()
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.body)
+                    .foregroundStyle(colors.primary)
+                Text(L(label))
+                    .scaledFont(size: 13, weight: .medium)
+                    .foregroundStyle(colors.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(colors.glass, in: .rect(cornerRadius: 14))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(colors.glassBorder, lineWidth: 1) }
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(L(label))
+    }
+
     // MARK: - Input card
 
     private var inputCard: some View {
@@ -234,6 +305,7 @@ struct TranslatorView: View {
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(colors.text)
                     Spacer()
+                    iconButton("mic.fill", label: "Speak") { showVoice = true }
                     iconButton("doc.on.clipboard", label: "Paste") { pasteFromClipboard() }
                     if !viewModel.inputText.isEmpty {
                         iconButton("xmark.circle.fill", label: "Clear text") {

@@ -1369,6 +1369,190 @@
     "“%@” and its %d words will be removed from all your devices.": {
       "zomi": "“%@” leh a kammal %d te na phone khempeuh panin kiphiat ding hi.",
       "status": "pending"
+    },
+    "%d of %d documents left this week": {
+      "zomi": "Ni 7 sung ah laimai %d thei, na vekpi %d",
+      "status": "pending"
+    },
+    "%d of %d parts done": {
+      "zomi": "Hun %d zo, a vekpi %d",
+      "status": "pending"
+    },
+    "%d%% of this document is verified": {
+      "zomi": "Hih laimai ah %d%% kipsak",
+      "status": "pending"
+    },
+    "Add a document": {
+      "zomi": "Laimai beh in",
+      "status": "pending"
+    },
+    "Add a letter, form or photo of a page. You check the text before anything is sent.": {
+      "zomi": "Siksa, form ahih kei leh lim a beh in. Paih nak dingun text na en thei hi.",
+      "status": "pending"
+    },
+    "Add to my library": {
+      "zomi": "Ka laimai bu ah beh in",
+      "status": "pending"
+    },
+    "Choose a file": {
+      "zomi": "File khat teel in",
+      "status": "pending"
+    },
+    "Choose photos": {
+      "zomi": "Limte teel in",
+      "status": "pending"
+    },
+    "Document title": {
+      "zomi": "Laimai min",
+      "status": "pending"
+    },
+    "Documents show which parts are verified and which are AI.": {
+      "zomi": "Laimai ah bang kipsak a, bang AI hiam cih kilang hi.",
+      "status": "pending"
+    },
+    "Documents translate letters, forms and pages up to 7,000 words.": {
+      "zomi": "Laimai in siksa, form leh lim, kammal 7,000 zem thei, let thei hi.",
+      "status": "pending"
+    },
+    "Hold the page flat and fill the frame.": {
+      "zomi": "Lim hoih tak in koih in, frame sungah dim in.",
+      "status": "pending"
+    },
+    "Microphone access is off. Turn it on in Settings.": {
+      "zomi": "Microphone thehpaih a khak hi. Settings ah hong in.",
+      "status": "pending"
+    },
+    "New document": {
+      "zomi": "Laimai thak",
+      "status": "pending"
+    },
+    "No text was found. Move closer and try again.": {
+      "zomi": "Text hong muh nai lo hi. Kha deuh in thak in sin in.",
+      "status": "pending"
+    },
+    "Nothing was heard. Try again, a little closer to the phone.": {
+      "zomi": "Pau na ngaih theilo hi. Phone khen deuh in thak in sin in.",
+      "status": "pending"
+    },
+    "Open Settings": {
+      "zomi": "Settings hong in",
+      "status": "pending"
+    },
+    "Part %d of %d": {
+      "zomi": "Hun %d, a vekpi %d",
+      "status": "pending"
+    },
+    "Reading the photo…": {
+      "zomi": "Lim en lai…",
+      "status": "pending"
+    },
+    "Reading…": {
+      "zomi": "En lai…",
+      "status": "pending"
+    },
+    "Recognised on your phone. Nothing is uploaded.": {
+      "zomi": "Na phone ah ngai thei hi. A dang mun ah paih lo hi.",
+      "status": "pending"
+    },
+    "Retake": {
+      "zomi": "Lim thak la in",
+      "status": "pending"
+    },
+    "Sign in to use documents — 3 a week, kept in your library.": {
+      "zomi": "Laimai zat nadingin lut in — ni 7 sung ah 3, na laimai bu ah kikoih ding.",
+      "status": "pending"
+    },
+    "Some parts couldn't be added. Check your library and try the rest again.": {
+      "zomi": "Hun tawm khat beh thei lo hi. Na laimai bu en in, a dangte thak in sin in.",
+      "status": "pending"
+    },
+    "Some parts couldn't be translated. Tap Translate to try them again.": {
+      "zomi": "Hun tawm khat let thei lo hi. Translate nek in thak in sin in.",
+      "status": "pending"
+    },
+    "Speak in English": {
+      "zomi": "English in pau in",
+      "status": "pending"
+    },
+    "Speak in Zomi": {
+      "zomi": "Zomi in pau in",
+      "status": "pending"
+    },
+    "Speech recognition is off. Turn it on in Settings.": {
+      "zomi": "Pau ngaihna a khak hi. Settings ah hong in.",
+      "status": "pending"
+    },
+    "Stop": {
+      "zomi": "Khak in",
+      "status": "pending"
+    },
+    "That didn't work. Please try again.": {
+      "zomi": "Hih a hoih lo hi. Thak in sin kik in.",
+      "status": "pending"
+    },
+    "That file couldn't be read. Try a PDF or a text file.": {
+      "zomi": "Hih file en thei lo hi. PDF ahih kei leh text file dawng in.",
+      "status": "pending"
+    },
+    "That photo couldn't be read. Try another one.": {
+      "zomi": "Hih lim en thei lo hi. A dang khat dawng in.",
+      "status": "pending"
+    },
+    "The document and its translation are removed from your library on every device.": {
+      "zomi": "Laimai leh a letna te na laimai bu pan in na phone khempeuh ah kiphiat ding hi.",
+      "status": "pending"
+    },
+    "Their words appear here in your language.": {
+      "zomi": "A piak kammalte hong kipan ding hi, na pauhna in.",
+      "status": "pending"
+    },
+    "This device can't use translation right now.": {
+      "zomi": "Tu-in hih phone panin letna theih lo hi.",
+      "status": "pending"
+    },
+    "This document has no text.": {
+      "zomi": "Hih laimai sungah text om hi.",
+      "status": "pending"
+    },
+    "This document is %d words — over the %d-word limit. It can go as %d parts, each with its own document in your library.": {
+      "zomi": "Hih laimai kammal %d — %d a tawp a deuh hi. Hun %d ah paih thei hi, khat in khat in na laimai bu ah om ding.",
+      "status": "pending"
+    },
+    "Translate %d parts": {
+      "zomi": "Hun %d let in",
+      "status": "pending"
+    },
+    "Translate in parts?": {
+      "zomi": "Hun ah let ding hiam?",
+      "status": "pending"
+    },
+    "Translate the document first, then export it.": {
+      "zomi": "Laimai kiher in, ciah in khahkhiat in.",
+      "status": "pending"
+    },
+    "Translate the rest": {
+      "zomi": "A dang te let in",
+      "status": "pending"
+    },
+    "Up to %d words each": {
+      "zomi": "Khat in kammal %d zem thei",
+      "status": "pending"
+    },
+    "Up to 7,000 words": {
+      "zomi": "Kammal 7,000 zem thei",
+      "status": "pending"
+    },
+    "You check the text before anything is sent. Nothing is translated until you tap Translate.": {
+      "zomi": "Paih nak dingun text na en thei hi. Translate na nek nak hang a dang letna om lo hi.",
+      "status": "pending"
+    },
+    "You've tried a lot just now. Please wait a minute.": {
+      "zomi": "Tu-in tampi na sin zo hi. Minute khat zawh in thak in.",
+      "status": "pending"
+    },
+    "Zomi speech is new": {
+      "zomi": "Zomi pau hi thakpi hi",
+      "status": "pending"
     }
   }
 }

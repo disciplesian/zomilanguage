@@ -499,6 +499,9 @@
 				INFOPLIST_FILE = "ZomiTranslator-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Zomi Translator";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads signs, letters and pages so they can be translated.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone lets you speak instead of typing.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Your speech is turned into text so it can be translated. English is recognised on the phone itself.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -535,6 +538,9 @@
 				INFOPLIST_FILE = "ZomiTranslator-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Zomi Translator";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera reads signs, letters and pages so they can be translated.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone lets you speak instead of typing.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Your speech is turned into text so it can be translated. English is recognised on the phone itself.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
