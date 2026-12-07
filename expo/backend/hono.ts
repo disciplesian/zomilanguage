@@ -19,6 +19,7 @@ import {
   translationModelChain,
   recordFirstTokenLatency,
   recordModelFailure,
+  readFileText,
 } from "./geminiDirect";
 import { lookupVerifiedFor } from "./verifiedDictionary";
 import {
@@ -40,7 +41,7 @@ import {
   type Side,
 } from "./verifiedEngine";
 import { parseSyncPush } from "./syncRules";
-import { prepareDocument } from "./documentRules";
+import { checkExtractUpload, prepareDocument } from "./documentRules";
 import { runTranslation } from "./trpc/routes/translation/route";
 import {
   GUEST_MAX_CHARS,
@@ -1111,6 +1112,35 @@ app.get("/documents/allowance", async (c) => {
   } catch (err) {
     console.error("[documents] allowance failed", err);
     return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+/**
+ * Reads a PDF or a photo into text for the preview: { mimeType, data (base64) }.
+ * Uses none of the week's documents; the person checks the text, then creates.
+ */
+app.post("/documents/extract", async (c) => {
+  const guard = await requireMember(c);
+  if (!guard.ok) return guard.response;
+  if (isRateLimited([`docread:${guard.auth.userId}`], 6)) {
+    return c.json({ error: "rate_limited", message: "Please wait a moment." }, 429);
+  }
+  let body: { mimeType?: unknown; data?: unknown } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const upload = checkExtractUpload(body);
+  if (!upload.ok) return c.json({ error: upload.error }, upload.error === "file_too_large" ? 413 : 400);
+  try {
+    const text = await readFileText(upload.mimeType, upload.data);
+    if (!text) return c.json({ error: "no_text" }, 422);
+    return c.json({ text });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[documents] read failed: ${message.slice(0, 160)}`);
+    return c.json({ error: "read_failed" }, 503);
   }
 });
 

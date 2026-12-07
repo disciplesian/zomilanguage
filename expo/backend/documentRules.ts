@@ -156,3 +156,24 @@ export function prepareDocument(body: { title?: unknown; text?: unknown }, maxWo
   }
   return { ok: true, title: sanitizeDocumentTitle(body.title, text), text, words, sections: splitIntoSections(text) };
 }
+
+/** Largest PDF or photo that can be read into text (decoded bytes). */
+export const EXTRACT_MAX_BYTES = 10 * 1024 * 1024;
+const EXTRACT_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"]);
+
+export type ExtractUpload =
+  | { ok: true; mimeType: string; data: string }
+  | { ok: false; error: "missing_file" | "unsupported_file" | "file_too_large" };
+
+/** Validates a base64 PDF or photo sent to be read into text. */
+export function checkExtractUpload(body: { mimeType?: unknown; data?: unknown }): ExtractUpload {
+  const mimeType = typeof body.mimeType === "string" ? body.mimeType.trim().toLowerCase() : "";
+  let data = typeof body.data === "string" ? body.data.trim() : "";
+  const comma = data.startsWith("data:") ? data.indexOf(",") : -1;
+  if (comma !== -1) data = data.slice(comma + 1);
+  data = data.replace(/\s+/g, "");
+  if (!EXTRACT_TYPES.has(mimeType === "image/jpg" ? "image/jpeg" : mimeType)) return { ok: false, error: "unsupported_file" };
+  if (!data || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) return { ok: false, error: "missing_file" };
+  if (Math.floor((data.length * 3) / 4) > EXTRACT_MAX_BYTES) return { ok: false, error: "file_too_large" };
+  return { ok: true, mimeType: mimeType === "image/jpg" ? "image/jpeg" : mimeType, data };
+}

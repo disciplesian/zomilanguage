@@ -97,6 +97,274 @@
     "Translating with Zomi AI...": {
       "zomi": "Zomi AI in letkhiat lai hi",
       "status": "pending"
+    },
+    "Documents": {
+      "zomi": "Laimai",
+      "status": "pending"
+    },
+    "Document": {
+      "zomi": "Laimai",
+      "status": "pending"
+    },
+    "Translate whole documents": {
+      "zomi": "Laimai buppi letkhiatna",
+      "status": "pending"
+    },
+    "PDF, Word, photos of pages or pasted text, up to 7,000 words. 3 documents a week, free. Sign in to start.": {
+      "zomi": "PDF, Word, laimai lim, ahih kei leh kammal 7,000 dong. Kal khat in laimai 3, a man om lo. Kipatna dingin lut in.",
+      "status": "pending"
+    },
+    "Add a letter from school, a form or a notice above. You check it before anything is sent.": {
+      "zomi": "Sangkah lai, form, ahih kei leh thuzakna a tung lamah guang in. Kuama kiang a kikhak ma-in na en masa ding hi.",
+      "status": "pending"
+    },
+    "No documents yet": {
+      "zomi": "Laimai om nai lo",
+      "status": "pending"
+    },
+    "Open a text file": {
+      "zomi": "Text file honin",
+      "status": "pending"
+    },
+    "Opened documents stay readable offline · Download as PDF, Word or text": {
+      "zomi": "Na hon laimaite internet om lo in zong sim thei · PDF, Word, ahih kei leh text in la in",
+      "status": "pending"
+    },
+    "Opening...": {
+      "zomi": "Hong honkhia...",
+      "status": "pending"
+    },
+    "Reading the text...": {
+      "zomi": "Kammalte sim lai...",
+      "status": "pending"
+    },
+    "Photo of a page": {
+      "zomi": "Laimai lim",
+      "status": "pending"
+    },
+    "Take a photo": {
+      "zomi": "Lim la in",
+      "status": "pending"
+    },
+    "Choose from photos": {
+      "zomi": "Lim teelna panin teel in",
+      "status": "pending"
+    },
+    "Could not open": {
+      "zomi": "Hon thei lo",
+      "status": "pending"
+    },
+    "Could not delete": {
+      "zomi": "Phiat thei lo",
+      "status": "pending"
+    },
+    "Could not rename": {
+      "zomi": "Min khek thei lo",
+      "status": "pending"
+    },
+    "Could not export": {
+      "zomi": "Khah thei lo",
+      "status": "pending"
+    },
+    "Delete this document?": {
+      "zomi": "Hih laimai phiat ding maw?",
+      "status": "pending"
+    },
+    "This does not give back a document for this week.": {
+      "zomi": "Hih in tu kal a laimai khat hong pia kik lo hi.",
+      "status": "pending"
+    },
+    "left this week": {
+      "zomi": "tu kal in a om lai",
+      "status": "pending"
+    },
+    "Resets": {
+      "zomi": "A kipat kikna",
+      "status": "pending"
+    },
+    "up to": {
+      "zomi": "dong",
+      "status": "pending"
+    },
+    "words": {
+      "zomi": "kammal",
+      "status": "pending"
+    },
+    "of": {
+      "zomi": "sung panin",
+      "status": "pending"
+    },
+    "Section": {
+      "zomi": "Tawhkhat",
+      "status": "pending"
+    },
+    "Paused": {
+      "zomi": "Khawl",
+      "status": "pending"
+    },
+    "Paused. Open to continue.": {
+      "zomi": "Khawl hi. Zom nawn dingin honin.",
+      "status": "pending"
+    },
+    "Continue translating": {
+      "zomi": "Letkhiat zom in",
+      "status": "pending"
+    },
+    "Translating": {
+      "zomi": "Letkhiat lai",
+      "status": "pending"
+    },
+    "Translating...": {
+      "zomi": "Letkhiat lai...",
+      "status": "pending"
+    },
+    "Waiting": {
+      "zomi": "Ngak lai",
+      "status": "pending"
+    },
+    "Translation done": {
+      "zomi": "Letkhiatna zo",
+      "status": "pending"
+    },
+    "verified words": {
+      "zomi": "kammal kisiansuah",
+      "status": "pending"
+    },
+    "words came from the verified dictionary. The rest is AI.": {
+      "zomi": "kammalte kisiansuah Kammal Bu panin hong pai hi. A dangte AI hi.",
+      "status": "pending"
+    },
+    "You can leave this screen. Translation keeps going while the app is open.": {
+      "zomi": "Hih screen na paisan thei hi. App a kihon sung letkhiatna kizom lai ding hi.",
+      "status": "pending"
+    },
+    "Translation": {
+      "zomi": "Letkhiatna",
+      "status": "pending"
+    },
+    "Side by side": {
+      "zomi": "Kiang tuah",
+      "status": "pending"
+    },
+    "Side by side PDF": {
+      "zomi": "Kiang tuah PDF",
+      "status": "pending"
+    },
+    "Export": {
+      "zomi": "Khahkhiat",
+      "status": "pending"
+    },
+    "Only the finished sections are exported.": {
+      "zomi": "A zo tawhkhatte bek kikhahkhia hi.",
+      "status": "pending"
+    },
+    "Text": {
+      "zomi": "Text",
+      "status": "pending"
+    },
+    "Rename": {
+      "zomi": "Min khek",
+      "status": "pending"
+    },
+    "Offline copy": {
+      "zomi": "Internet om lo a copy",
+      "status": "pending"
+    },
+    "Paste": {
+      "zomi": "Koih",
+      "status": "pending"
+    },
+    "Photo": {
+      "zomi": "Lim",
+      "status": "pending"
+    },
+    "Tap to try again.": {
+      "zomi": "Sin nawn dingin nuai in.",
+      "status": "pending"
+    },
+    "Check before translating": {
+      "zomi": "Letkhiat ma-in en masa in",
+      "status": "pending"
+    },
+    "Document name": {
+      "zomi": "Laimai min",
+      "status": "pending"
+    },
+    "Direction": {
+      "zomi": "Lam",
+      "status": "pending"
+    },
+    "Paste or type the text here": {
+      "zomi": "Kammalte hiah koih in ahih kei leh at in",
+      "status": "pending"
+    },
+    "This is longer than one document. Tap Translate to split it into parts.": {
+      "zomi": "Hih laimai khat sang in a sau zaw hi. Khen dingin Letkhiat nuai in.",
+      "status": "pending"
+    },
+    "This uses one of your documents for this week.": {
+      "zomi": "Hih in tu kal a na laimai khat zang ding hi.",
+      "status": "pending"
+    },
+    "Too long for one document. Pick a part:": {
+      "zomi": "Laimai khat a ding sau lua hi. A tawhkhat teel in:",
+      "status": "pending"
+    },
+    "Translate document": {
+      "zomi": "Laimai letkhia in",
+      "status": "pending"
+    },
+    "Part": {
+      "zomi": "Tawhkhat",
+      "status": "pending"
+    },
+    "Sign in to translate documents.": {
+      "zomi": "Laimai letkhiat dingin lut in.",
+      "status": "pending"
+    },
+    "Something went wrong. Try again.": {
+      "zomi": "Khat peuh a khial hi. Sin nawn in.",
+      "status": "pending"
+    },
+    "Please wait a moment and try again.": {
+      "zomi": "Sawtlo ngak in la sin nawn in.",
+      "status": "pending"
+    },
+    "The translator is busy. Trying again shortly.": {
+      "zomi": "Letkhiatna a buai hi. Sawtlo-in sin nawn ding hi.",
+      "status": "pending"
+    },
+    "Add some text first.": {
+      "zomi": "Kammal khenkhat guang masa in.",
+      "status": "pending"
+    },
+    "This document is longer than the word limit.": {
+      "zomi": "Hih laimai kammal tawpna sang in a sau zaw hi.",
+      "status": "pending"
+    },
+    "This document is too long.": {
+      "zomi": "Hih laimai a sau lua hi.",
+      "status": "pending"
+    },
+    "Pick two different languages.": {
+      "zomi": "Pau tuam nih teel in.",
+      "status": "pending"
+    },
+    "This file is too large. Use a file under 10 MB.": {
+      "zomi": "Hih file a lian lua hi. 10 MB nuai a file zang in.",
+      "status": "pending"
+    },
+    "The file could not be opened.": {
+      "zomi": "File hon thei lo hi.",
+      "status": "pending"
+    },
+    "No text was found in this file.": {
+      "zomi": "Hih file sungah kammal om lo hi.",
+      "status": "pending"
+    },
+    "This document was not found.": {
+      "zomi": "Hih laimai mu lo hi.",
+      "status": "pending"
     }
   }
 }

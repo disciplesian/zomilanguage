@@ -36,6 +36,7 @@ import {
   BookOpen,
   Mic2,
   Lightbulb,
+  FileText as DocumentsIcon,
   BadgeCheck,
   Check,
   CloudOff,
@@ -972,6 +973,7 @@ export default function TranslatorScreen() {
             style={styles.quickMenu}
           >
             {[
+              { id: 'documents', label: 'Documents', Icon: DocumentsIcon, color: '#00F0FF', route: '/documents' },
               { id: 'history', label: 'History', Icon: HistoryIcon, color: '#22D3A3', route: '/(tabs)/history' },
               { id: 'dictionary', label: 'Dictionary', Icon: BookOpen, color: '#FFB547', route: '/(tabs)/dictionary' },
               { id: 'tips', label: 'Tips', Icon: Lightbulb, color: '#FFD166', route: '/translation-tips' },
@@ -994,7 +996,7 @@ export default function TranslatorScreen() {
                 >
                   <Icon size={20} color={color} />
                 </LinearGradient>
-                <Text style={styles.quickLabel}>{label}</Text>
+                <Text style={styles.quickLabel}>{t(label)}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>

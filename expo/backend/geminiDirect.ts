@@ -377,3 +377,56 @@ export async function streamChatCompletionDirect(
   });
   return full;
 }
+
+/** Reading a whole PDF can take a while: allow more time than a translation. */
+const READ_FILE_TIMEOUT_MS = 100_000;
+
+const READ_FILE_INSTRUCTION =
+  "Transcribe every word of text in this file exactly as written, in reading order. " +
+  "Keep the original language and spelling, including Zomi tone marks and accents. Do not translate, summarise, correct or comment. " +
+  "Separate paragraphs, headings and list items with one blank line. Skip page numbers, running headers and footers. " +
+  "If there is no readable text, answer with exactly: NO_TEXT";
+
+/**
+ * Reads the text out of a PDF or a photo (base64) with a Flash model. Tries the
+ * translation chain in order and answers "" when the file has no text.
+ */
+export async function readFileText(mimeType: string, data: string): Promise<string> {
+  if (!geminiConfigured()) throw new Error("Gemini is not configured");
+  const models = (await translationModelChain()).filter((m) => /-flash$/.test(m)).slice(0, 2);
+  let lastError: unknown = null;
+  for (const model of models.length ? models : [...FALLBACK_TRANSLATION_MODELS].slice(0, 2)) {
+    try {
+      const res = await fetch(`${API_BASE}/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": apiKey(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ inline_data: { mime_type: mimeType, data } }, { text: READ_FILE_INSTRUCTION }] }],
+          generationConfig: { maxOutputTokens: 32_000, ...(thinkingOffFor(model) ?? {}) },
+        }),
+        signal: AbortSignal.timeout(READ_FILE_TIMEOUT_MS),
+      });
+      if (!res.ok) {
+        reportUsage({ provider: "gemini", model, promptTokens: 0, outputTokens: 0, ok: false });
+        throw await proxyError(res);
+      }
+      const payload = (await res.json()) as {
+        candidates?: { content?: { parts?: { text?: string }[] } }[];
+        usageMetadata?: GeminiUsageMetadata;
+      };
+      const text = (payload.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+      reportUsage({
+        provider: "gemini",
+        model,
+        promptTokens: payload.usageMetadata?.promptTokenCount ?? 0,
+        outputTokens: payload.usageMetadata?.candidatesTokenCount ?? 0,
+        ok: true,
+      });
+      return text === "NO_TEXT" ? "" : text;
+    } catch (err) {
+      lastError = err;
+      recordModelFailure(model);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Could not read the file");
+}

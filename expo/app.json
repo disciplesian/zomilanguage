@@ -58,6 +58,13 @@
         {
           "color": "#00F0FF"
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Zomi Translator reads the text in photos you choose so it can translate them.",
+          "cameraPermission": "Zomi Translator uses the camera to photograph pages and signs you want translated."
+        }
       ]
     ],
     "experiments": {

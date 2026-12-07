@@ -75,3 +75,17 @@ test("parts without paragraph breaks are cut at the word limit", () => {
   const parts = splitIntoParts(para(250), 100);
   expect(parts.map((p) => p.words)).toEqual([100, 100, 50]);
 });
+
+test("only PDFs and photos of a sensible size can be read into text", async () => {
+  const { checkExtractUpload, EXTRACT_MAX_BYTES } = await import("../../expo/backend/documentRules");
+  const small = "QUJD"; // "ABC"
+  expect(checkExtractUpload({ mimeType: "application/pdf", data: small })).toEqual({ ok: true, mimeType: "application/pdf", data: small });
+  expect(checkExtractUpload({ mimeType: "image/JPEG", data: small })).toMatchObject({ ok: true, mimeType: "image/jpeg" });
+  expect(checkExtractUpload({ mimeType: "image/svg+xml", data: small })).toEqual({ ok: false, error: "unsupported_file" });
+  expect(checkExtractUpload({ mimeType: "application/pdf", data: "" })).toEqual({ ok: false, error: "missing_file" });
+  expect(checkExtractUpload({ mimeType: "application/pdf", data: "not base64!" })).toEqual({ ok: false, error: "missing_file" });
+  const big = "A".repeat(Math.ceil((EXTRACT_MAX_BYTES * 4) / 3) + 8);
+  expect(checkExtractUpload({ mimeType: "application/pdf", data: big })).toEqual({ ok: false, error: "file_too_large" });
+  // A data URL prefix is accepted and removed.
+  expect(checkExtractUpload({ mimeType: "image/png", data: `data:image/png;base64,${small}` })).toMatchObject({ ok: true, data: small });
+});
