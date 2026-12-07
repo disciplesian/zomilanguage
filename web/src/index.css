@@ -47,18 +47,74 @@
   box-shadow: none;
 }
 
-/* Christmas garland: bulbs on a wire that twinkle; steady under reduced motion. */
+/* Christmas lights: a colourful chase blink (delays set per bulb in HolidayDecorations.tsx);
+   steady and lit under reduced motion. */
 .z-garland-bulb {
-  animation: z-twinkle 2.4s ease-in-out infinite;
+  animation-name: z-blink, z-bulb-colors;
+  animation-duration: 1.65s, 8.25s;
+  animation-timing-function: ease-in-out, step-end;
+  animation-iteration-count: infinite, infinite;
   filter: drop-shadow(0 0 3px currentColor);
 }
-@keyframes z-twinkle {
+@keyframes z-blink {
   0%,
+  40%,
   100% {
     opacity: 1;
   }
-  50% {
-    opacity: 0.45;
+  58%,
+  86% {
+    opacity: 0.12;
+  }
+}
+@keyframes z-bulb-colors {
+  0% { color: #c8323f; }
+  20% { color: #d9a441; }
+  40% { color: #2e8556; }
+  60% { color: #ffe7b8; }
+  80% { color: #5e86c9; }
+}
+/* Lights off: the bulbs shine brighter under the moon. */
+[data-moonlit] .z-garland-bulb {
+  filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 7px currentColor);
+}
+[data-moonlit] .z-tree-star {
+  filter: drop-shadow(0 0 3px #f3cd7a);
+}
+
+/* Full moon with a soft halo, rising when the lights go off. */
+.z-moon {
+  animation: z-moon-rise 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.z-moon-halo {
+  background: radial-gradient(circle, rgb(255 246 218 / 0.42) 0%, rgb(233 238 255 / 0.12) 45%, rgb(233 238 255 / 0) 70%);
+  animation: z-moon-shimmer 6s ease-in-out infinite alternate;
+}
+.z-moon-wash {
+  background: radial-gradient(120% 70% at 70% 0%, rgb(221 230 255 / 0.14), rgb(221 230 255 / 0) 60%);
+  animation: z-fade-in 1.4s ease-out both;
+}
+@keyframes z-moon-rise {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes z-moon-shimmer {
+  from {
+    transform: translate(-50%, -50%) scale(0.92);
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes z-fade-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -89,7 +145,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   .zomi-glow,
-  .z-garland-bulb {
+  .z-garland-bulb,
+  .z-moon,
+  .z-moon-halo,
+  .z-moon-wash {
     animation: none;
   }
   .z-snow-layer {

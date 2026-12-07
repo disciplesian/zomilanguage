@@ -24,6 +24,7 @@ const THEME_KEY = 'zomi.theme';
 const DECOR_KEY = 'zomi.decorations';
 const GREETING_KEY = 'zomi.greeting';
 const SPLASH_KEY = 'zomi.splash';
+const LIGHTS_OFF_KEY = 'zomi.lights-off';
 const THEME_IDS = THEMES.map((t) => t.id);
 const CHRISTMAS_IDS: ThemeId[] = ['christmas', 'christmas-night'];
 
@@ -47,9 +48,13 @@ export interface Appearance {
   greeting: boolean;
   /** Shows the festive opening screen during the season. */
   splash: boolean;
+  /** The tree was tapped to turn the room lights off. */
+  lightsOff: boolean;
+  /** Moonlit Christmas night: lights off while the tree is shown to switch them back. */
+  moonlit: boolean;
 }
 
-const SERVER: Appearance = { theme: 'ivory', seasonal: false, decorations: 'off', inSeason: false, greeting: false, splash: false };
+const SERVER: Appearance = { theme: 'ivory', seasonal: false, decorations: 'off', inSeason: false, greeting: false, splash: false, lightsOff: false, moonlit: false };
 let cached: Appearance | null = null;
 const listeners = new Set<() => void>();
 
@@ -59,11 +64,13 @@ function read(): Appearance {
   let storedDecor: string | null = null;
   let storedGreeting: string | null = null;
   let storedSplash: string | null = null;
+  let storedLightsOff: string | null = null;
   try {
     storedTheme = localStorage.getItem(THEME_KEY);
     storedDecor = localStorage.getItem(DECOR_KEY);
     storedGreeting = localStorage.getItem(GREETING_KEY);
     storedSplash = localStorage.getItem(SPLASH_KEY);
+    storedLightsOff = localStorage.getItem(LIGHTS_OFF_KEY);
   } catch {
     // Private mode: use the defaults.
   }
@@ -83,6 +90,8 @@ function read(): Appearance {
     inSeason,
     greeting: storedGreeting !== '0',
     splash: storedSplash !== '0',
+    lightsOff: storedLightsOff === '1',
+    moonlit: storedLightsOff === '1' && decorations === 'full',
   };
 }
 
@@ -93,7 +102,10 @@ function snapshot(): Appearance {
 
 function emit(): void {
   cached = read();
-  document.documentElement.dataset.theme = cached.seasonal ? 'christmas-auto' : cached.theme;
+  const root = document.documentElement;
+  root.dataset.theme = cached.moonlit ? 'christmas-night' : cached.seasonal ? 'christmas-auto' : cached.theme;
+  if (cached.moonlit) root.dataset.moonlit = '';
+  else delete root.dataset.moonlit;
   listeners.forEach((l) => l());
 }
 
@@ -135,10 +147,20 @@ export function setSplashEnabled(enabled: boolean): void {
   emit();
 }
 
+/** Tapping the Christmas tree turns the room lights off, and on again. */
+export function setLightsOff(off: boolean): void {
+  try {
+    localStorage.setItem(LIGHTS_OFF_KEY, off ? '1' : '0');
+  } catch {
+    // ignore
+  }
+  emit();
+}
+
 function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   const onStorage = (e: StorageEvent) => {
-    if (e.key === THEME_KEY || e.key === DECOR_KEY || e.key === GREETING_KEY || e.key === SPLASH_KEY) emit();
+    if (e.key === THEME_KEY || e.key === DECOR_KEY || e.key === GREETING_KEY || e.key === SPLASH_KEY || e.key === LIGHTS_OFF_KEY) emit();
   };
   window.addEventListener('storage', onStorage);
   return () => {
@@ -155,4 +177,4 @@ export function useAppearance(): Appearance {
  * Runs in <head> before the page paints so the chosen theme shows with no flash.
  * Mirrors read() above; keep the two in step.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var d=new Date(),m=d.getMonth(),s=m===11||(m===0&&d.getDate()<=6);var t=localStorage.getItem('${THEME_KEY}');var ok=${JSON.stringify(THEME_IDS)};var v=ok.indexOf(t)>=0;if(v&&!s&&(t==='christmas'||t==='christmas-night'))t='ivory';document.documentElement.dataset.theme=v?t:(s?'christmas-auto':'ivory');}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var d=new Date(),m=d.getMonth(),s=m===11||(m===0&&d.getDate()<=6);var t=localStorage.getItem('${THEME_KEY}');var ok=${JSON.stringify(THEME_IDS)};var v=ok.indexOf(t)>=0;if(v&&!s&&(t==='christmas'||t==='christmas-night'))t='ivory';var r=document.documentElement;var dc=localStorage.getItem('${DECOR_KEY}');var mo=s&&localStorage.getItem('${LIGHTS_OFF_KEY}')==='1'&&(dc===null||dc==='full');r.dataset.theme=mo?'christmas-night':(v?t:(s?'christmas-auto':'ivory'));if(mo)r.dataset.moonlit='';}catch(e){}})();`;

@@ -124,12 +124,25 @@ object ThemeStore {
     private const val KEY_DECORATIONS = "holiday_decorations"
     private const val KEY_GREETING = "holiday_greeting"
     private const val KEY_SPLASH = "holiday_splash"
+    private const val KEY_LIGHTS_OFF = "holiday_lights_off"
 
     private var appContext: Context? = null
     private var chosenTheme by mutableStateOf<AppThemeId?>(null)
     private var chosenDecorations by mutableStateOf<HolidayDecorations?>(null)
     private var chosenGreeting by mutableStateOf<Boolean?>(null)
     private var chosenSplash by mutableStateOf<Boolean?>(null)
+    private var lightsOffState by mutableStateOf(false)
+
+    /** Tapping the Christmas tree turns the room lights off until it is tapped again. */
+    var lightsOff: Boolean
+        get() = lightsOffState
+        set(value) {
+            lightsOffState = value
+            appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)?.edit()?.putBoolean(KEY_LIGHTS_OFF, value)?.apply()
+        }
+
+    /** Moonlit Christmas night, only while the tree is shown to switch it back. */
+    val isMoonlit: Boolean get() = lightsOffState && decorations.showsTreeAndSnow
 
     /** Set by AppTheme from the phone's dark mode. */
     var systemIsDark by mutableStateOf(false)
@@ -142,6 +155,7 @@ object ThemeStore {
         chosenDecorations = prefs.getString(KEY_DECORATIONS, null)?.let { runCatching { HolidayDecorations.valueOf(it) }.getOrNull() }
         chosenGreeting = if (prefs.contains(KEY_GREETING)) prefs.getBoolean(KEY_GREETING, true) else null
         chosenSplash = if (prefs.contains(KEY_SPLASH)) prefs.getBoolean(KEY_SPLASH, true) else null
+        lightsOffState = prefs.getBoolean(KEY_LIGHTS_OFF, false)
     }
 
     val isChristmasSeason: Boolean get() = HolidaySeason.isChristmas()
@@ -187,7 +201,7 @@ object ThemeStore {
         }
 
     val palette: Palette
-        get() = when (theme) {
+        get() = if (isMoonlit) Palettes.ChristmasNight else when (theme) {
             AppThemeId.IVORY -> Palettes.Ivory
             AppThemeId.MIDNIGHT -> Palettes.Midnight
             AppThemeId.INDIGO -> Palettes.Indigo

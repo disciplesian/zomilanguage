@@ -29,10 +29,13 @@ export function AppearanceSettings() {
           <div className="relative bg-z-bg px-5 pb-5 pt-1 text-z-ink">
             <HolidayGarland className="pointer-events-none -mx-5 block h-7 w-[calc(100%+2.5rem)]" />
             <div className="mt-2 flex items-center gap-3">
-              <HolidayTree size={36} />
+              {decorations === 'full' ? <HolidayTree size={36} /> : <HolidayTree size={36} interactive={false} />}
               <div>
                 <p className="text-[17px] font-semibold">{t('Merry Christmas')}</p>
                 <p className="text-[13px] text-z-ink/70">{t('Decorations stay up until January 6.')}</p>
+                {decorations === 'full' && (
+                  <p className="text-[12px] text-z-ink/60">{t('Tap the tree to turn the lights off.')}</p>
+                )}
               </div>
             </div>
           </div>

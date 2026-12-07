@@ -5,7 +5,7 @@ import { Languages, BookOpen, GraduationCap, History, Settings, BadgeCheck, User
 import { cn } from '@/lib/utils';
 import { useUiLanguage } from '@/lib/i18n';
 import { AnnouncementBanner } from '@/components/AnnouncementBanner';
-import { FestiveSplash, HolidayGarland, HolidayTree, Snowfall } from '@/components/HolidayDecorations';
+import { FestiveSplash, HolidayGarland, HolidayTree, Moonlight, Snowfall } from '@/components/HolidayDecorations';
 import { useAppearance } from '@/lib/appearance';
 
 interface NavItem {
@@ -38,7 +38,7 @@ const NAV_ITEMS: NavItem[] = [
 export function SiteLayout({ children }: { children: ReactNode }) {
   const location = useLocation();
   const { t } = useUiLanguage();
-  const { decorations, inSeason, splash } = useAppearance();
+  const { decorations, inSeason, splash, moonlit } = useAppearance();
   const lights = decorations !== 'off';
   const full = decorations === 'full';
 
@@ -61,22 +61,28 @@ export function SiteLayout({ children }: { children: ReactNode }) {
   }, [inSeason, splash, decorations]);
 
   const brand = (compact: boolean) => (
-    <Link to="/" className={cn('flex items-center gap-3', compact ? '' : 'mb-7 px-2')} aria-label="Zomi Translator home">
-      <img src="/zomi-mark.png" alt="" width={40} height={40} className={cn('rounded-[10px] object-cover', compact ? 'h-9 w-9' : 'h-10 w-10')} />
-      <span className="leading-tight">
-        <span className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight text-z-ink">
-          Zomi Translator
-          {full && <HolidayTree size={18} />}
+    <div className={cn('flex items-center gap-1', compact ? 'w-full' : 'mb-7 px-2')}>
+      <Link to="/" className="flex min-w-0 items-center gap-3" aria-label="Zomi Translator home">
+        <img src="/zomi-mark.png" alt="" width={40} height={40} className={cn('rounded-[10px] object-cover', compact ? 'h-9 w-9' : 'h-10 w-10')} />
+        <span className="leading-tight">
+          <span className="block text-[15px] font-semibold tracking-tight text-z-ink">Zomi Translator</span>
+          <span className="block text-[12px] text-z-ink/60">Zomi ⇄ English</span>
         </span>
-        <span className="block text-[12px] text-z-ink/60">Zomi ⇄ English</span>
-      </span>
-    </Link>
+      </Link>
+      {/* Tapping the tree turns the room lights off and on. */}
+      {full && (
+        <span className={compact ? 'ml-auto' : '-my-2'}>
+          <HolidayTree size={compact ? 26 : 22} />
+        </span>
+      )}
+    </div>
   );
 
   return (
     <div className="relative min-h-[100dvh] overflow-x-hidden bg-z-bg text-z-ink">
       <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-z-bg via-z-bg to-z-bg2" />
       {full && <Snowfall />}
+      {moonlit && !showSplash && <Moonlight />}
       {showSplash && <FestiveSplash onDone={() => setShowSplash(false)} />}
 
       <div className="relative flex min-h-[100dvh]">

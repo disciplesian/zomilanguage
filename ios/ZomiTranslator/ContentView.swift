@@ -24,6 +24,12 @@ struct ContentView: View {
                     .transition(.opacity)
             }
 
+            if theme.isMoonlit && !showSplash {
+                MoonlightView()
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
+
             if showSplash {
                 SplashView {
                     withAnimation(.easeOut(duration: 0.3)) { showSplash = false }

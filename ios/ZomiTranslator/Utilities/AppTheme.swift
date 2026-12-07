@@ -284,6 +284,19 @@ final class ThemeManager {
     private static let decorationsKey = "zomi_holiday_decorations"
     private static let greetingKey = "zomi_holiday_greeting"
     private static let splashKey = "zomi_holiday_splash"
+    private static let lightsOffKey = "zomi_holiday_lights_off"
+
+    /// Tapping the Christmas tree turns the room lights off: the app goes to
+    /// Christmas night with a full moon until the tree is tapped again.
+    var lightsOff: Bool {
+        didSet {
+            UserDefaults.standard.set(lightsOff, forKey: Self.lightsOffKey)
+            syncCurrent()
+        }
+    }
+
+    /// The room is dark only while the tree is on screen to switch it back.
+    var isMoonlit: Bool { lightsOff && decorations.showsTreeAndSnow }
 
     /// Shows the Christmas greeting card on Translate during the season.
     var showsGreetingCard: Bool {
@@ -318,6 +331,7 @@ final class ThemeManager {
         chosenDecorations = defaults.string(forKey: Self.decorationsKey).flatMap(HolidayDecorations.init(rawValue:))
         showsGreetingCard = defaults.object(forKey: Self.greetingKey) as? Bool ?? true
         showsFestiveSplash = defaults.object(forKey: Self.splashKey) as? Bool ?? true
+        lightsOff = defaults.bool(forKey: Self.lightsOffKey)
         syncCurrent()
     }
 
@@ -346,7 +360,10 @@ final class ThemeManager {
             guard HolidaySeason.isChristmas() else { return .off }
             return chosenDecorations ?? .full
         }
-        set { chosenDecorations = newValue }
+        set {
+            chosenDecorations = newValue
+            syncCurrent()
+        }
     }
 
     var isChristmasSeason: Bool { HolidaySeason.isChristmas() }
@@ -356,6 +373,7 @@ final class ThemeManager {
     }
 
     var colors: ThemeColors {
+        if isMoonlit { return .christmasNight }
         switch resolved {
         case .ivory, .system: return .ivory
         case .midnight: return .midnight
@@ -369,6 +387,7 @@ final class ThemeManager {
     var isDark: Bool { colors.isDark }
 
     var preferredColorScheme: ColorScheme? {
+        if isMoonlit { return .dark }
         // The seasonal default follows the phone's light or dark mode, like Match system.
         if theme == .system || (usesSeasonalDefault && theme.isChristmas) { return nil }
         return colors.isDark ? .dark : .light

@@ -27,12 +27,31 @@ private enum Festive {
         let s = 0.5 + 0.5 * sin(time * speed + phase)
         return s * s * (3 - 2 * s)
     }
+
+    /// Seconds for one on-off blink of a bulb.
+    static let blinkPeriod = 1.65
+
+    /// Colourful chase: bulbs blink in three groups, one after another, with a
+    /// short smooth fade. Each bulb takes the next colour while it is dark, so
+    /// colours travel along the string. Returns the glow and the colour.
+    static func blink(_ time: Double, bulb index: Int) -> (glow: Double, color: Color) {
+        let group = Double(index % 3)
+        let beat = time / blinkPeriod - group / 3
+        let wave = 0.5 + 0.5 * sin(beat * .pi * 2)
+        let s = min(max((wave - 0.3) * 2.6, 0), 1)
+        let glow = 0.1 + 0.9 * s * s * (3 - 2 * s)
+        // The colour changes at the darkest point of the blink.
+        let cycle = Int(floor(beat + 0.25))
+        let n = bulbs.count
+        let colorIndex = ((index + cycle) % n + n) % n
+        return (glow, bulbs[colorIndex])
+    }
 }
 
 // MARK: - String of lights
 
-/// A fine string of Christmas lights that sags between hooks and slowly
-/// breathes on and off, with a soft bloom around each bulb.
+/// A fine string of Christmas lights that sags between hooks and blinks in
+/// colour, with a soft bloom around each bulb (brighter at night).
 /// With Reduce Motion on, the bulbs stay lit and still.
 struct ChristmasLightsGarland: View {
     var height: CGFloat = 24
@@ -56,6 +75,7 @@ struct ChristmasLightsGarland: View {
 
     private func draw(in context: inout GraphicsContext, size: CGSize, time: Double) {
         let dark = theme.isDark || onDarkBackdrop
+        let moonlit = theme.isMoonlit && !onDarkBackdrop
         let span: CGFloat = 96
         let count = max(Int((size.width / span).rounded()), 2)
         let step = size.width / CGFloat(count)
@@ -81,19 +101,24 @@ struct ChristmasLightsGarland: View {
                 let u = CGFloat(t)
                 let px = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * control.x + u * u * x1
                 let py = (1 - u) * (1 - u) * top + 2 * (1 - u) * u * control.y + u * u * top
-                let color = Festive.bulbs[bulbIndex % Festive.bulbs.count]
-                let phase = Festive.seed(bulbIndex, 1) * .pi * 2
-                let speed = 0.55 + Festive.seed(bulbIndex, 2) * 0.6
-                let glow = reduceMotion ? 1 : 0.45 + 0.55 * Festive.breathe(time, speed: speed, phase: phase)
+                let color: Color
+                let glow: Double
+                if reduceMotion {
+                    color = Festive.bulbs[bulbIndex % Festive.bulbs.count]
+                    glow = 1
+                } else {
+                    (glow, color) = Festive.blink(time, bulb: bulbIndex)
+                }
 
-                // Soft bloom: a radial fade, stronger on dark themes.
-                let bloomRadius: CGFloat = 9
+                // Soft bloom: a radial fade, stronger on dark themes and under the moon.
+                let bloomRadius: CGFloat = moonlit ? 13 : 9
+                let bloomStrength = moonlit ? 0.7 : (dark ? 0.42 : 0.26)
                 let center = CGPoint(x: px, y: py + 6)
                 let bloomRect = CGRect(x: center.x - bloomRadius, y: center.y - bloomRadius, width: bloomRadius * 2, height: bloomRadius * 2)
                 context.fill(
                     Path(ellipseIn: bloomRect),
                     with: .radialGradient(
-                        Gradient(colors: [color.opacity((dark ? 0.42 : 0.26) * glow), color.opacity(0)]),
+                        Gradient(colors: [color.opacity(bloomStrength * glow), color.opacity(0)]),
                         center: center, startRadius: 0, endRadius: bloomRadius
                     )
                 )
@@ -107,7 +132,7 @@ struct ChristmasLightsGarland: View {
                 context.fill(
                     Path(ellipseIn: bulb),
                     with: .linearGradient(
-                        Gradient(colors: [color.opacity(0.55 + 0.45 * glow), color.opacity(0.35 + 0.45 * glow)]),
+                        Gradient(colors: [color.opacity(0.35 + 0.65 * glow), color.opacity(0.2 + 0.6 * glow)]),
                         startPoint: CGPoint(x: px, y: bulb.minY), endPoint: CGPoint(x: px, y: bulb.maxY)
                     )
                 )
@@ -123,23 +148,46 @@ struct ChristmasLightsGarland: View {
 
 /// A small decorated Christmas tree: layered branches with soft shading, a
 /// spiral of tiny lights, ornaments and a gently shining star.
+/// Tapping it turns the room lights off (moonlit Christmas night) and on again.
 struct ChristmasTreeView: View {
     var size: CGFloat = 44
+    /// The Appearance preview tree is only a picture.
+    var interactive: Bool = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(ThemeManager.self) private var theme
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
+        if interactive {
+            Button {
+                if theme.lightsOff { Haptics.light() } else { Haptics.medium() }
+                withAnimation(.easeInOut(duration: 0.6)) { theme.lightsOff.toggle() }
+            } label: {
+                tree
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(PressableButtonStyle())
+            .accessibilityLabel(L("Christmas tree"))
+            .accessibilityHint(theme.lightsOff ? L("Turn the lights on") : L("Turn the lights off"))
+        } else {
+            tree
+                .accessibilityLabel(L("Christmas tree"))
+                .accessibilityAddTraits(.isImage)
+        }
+    }
+
+    private var tree: some View {
+        let moonlit = interactive && theme.isMoonlit
+        return TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: reduceMotion)) { timeline in
             let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
             Canvas { context, canvasSize in
-                draw(in: &context, size: canvasSize, time: time)
+                draw(in: &context, size: canvasSize, time: time, moonlit: moonlit)
             }
         }
         .frame(width: size, height: size * 1.2)
-        .accessibilityLabel(L("Christmas tree"))
-        .accessibilityAddTraits(.isImage)
     }
 
-    private func draw(in context: inout GraphicsContext, size: CGSize, time: Double) {
+    private func draw(in context: inout GraphicsContext, size: CGSize, time: Double, moonlit: Bool) {
         let w = size.width
         let h = size.height
 
@@ -185,22 +233,30 @@ struct ChristmasTreeView: View {
             )
         }
 
-        // Spiral of tiny warm lights.
+        // Spiral of tiny colourful lights, blinking like the string.
         let lights = 14
+        let halo: CGFloat = moonlit ? 3.4 : 2.4
         for i in 0..<lights {
             let f = Double(i) / Double(lights - 1)
             let y = h * (0.22 + 0.60 * f)
             let spread = 0.10 + 0.34 * f
             let x = w * (0.5 + spread * sin(f * .pi * 5.2))
-            let glow = reduceMotion ? 1 : 0.35 + 0.65 * Festive.breathe(time, speed: 0.9 + Festive.seed(i, 9) * 0.5, phase: Double(i) * 0.9)
+            let color: Color
+            let glow: Double
+            if reduceMotion {
+                color = i.isMultiple(of: 2) ? Festive.goldLight : Festive.bulbs[(i / 2) % Festive.bulbs.count]
+                glow = 1
+            } else {
+                (glow, color) = Festive.blink(time + Festive.seed(i, 9) * 0.2, bulb: i)
+            }
             let r = w * 0.022
             context.fill(
-                Path(ellipseIn: CGRect(x: x - r * 2.4, y: y - r * 2.4, width: r * 4.8, height: r * 4.8)),
-                with: .radialGradient(Gradient(colors: [Festive.goldLight.opacity(0.45 * glow), Festive.goldLight.opacity(0)]),
-                                      center: CGPoint(x: x, y: y), startRadius: 0, endRadius: r * 2.4)
+                Path(ellipseIn: CGRect(x: x - r * halo, y: y - r * halo, width: r * halo * 2, height: r * halo * 2)),
+                with: .radialGradient(Gradient(colors: [color.opacity((moonlit ? 0.75 : 0.45) * glow), color.opacity(0)]),
+                                      center: CGPoint(x: x, y: y), startRadius: 0, endRadius: r * halo)
             )
             context.fill(Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)),
-                         with: .color(Festive.goldLight.opacity(0.6 + 0.4 * glow)))
+                         with: .color(color.opacity(0.4 + 0.6 * glow)))
         }
 
         // Ornaments with a small highlight.
@@ -223,10 +279,11 @@ struct ChristmasTreeView: View {
         let pulse = reduceMotion ? 1 : 0.94 + 0.06 * Festive.breathe(time, speed: 1.1, phase: 0)
         let center = CGPoint(x: w * 0.5, y: h * 0.10)
         let outer = w * 0.115 * pulse
+        let starHalo: CGFloat = moonlit ? 3.0 : 2.2
         context.fill(
-            Path(ellipseIn: CGRect(x: center.x - outer * 2.2, y: center.y - outer * 2.2, width: outer * 4.4, height: outer * 4.4)),
-            with: .radialGradient(Gradient(colors: [Festive.goldLight.opacity(0.40), Festive.goldLight.opacity(0)]),
-                                  center: center, startRadius: 0, endRadius: outer * 2.2)
+            Path(ellipseIn: CGRect(x: center.x - outer * starHalo, y: center.y - outer * starHalo, width: outer * starHalo * 2, height: outer * starHalo * 2)),
+            with: .radialGradient(Gradient(colors: [Festive.goldLight.opacity(moonlit ? 0.7 : 0.40), Festive.goldLight.opacity(0)]),
+                                  center: center, startRadius: 0, endRadius: outer * starHalo)
         )
         context.fill(
             starPath(center: center, outer: outer, inner: outer * 0.46),
@@ -308,6 +365,83 @@ struct SnowfallView: View {
             .allowsHitTesting(false)
             .accessibilityHidden(true)
             .ignoresSafeArea(edges: contained ? [] : .all)
+        }
+    }
+}
+
+// MARK: - Moon
+
+/// A full moon that rises over the app when the room lights are off, with a
+/// soft halo and a faint wash of moonlight. Never blocks taps.
+struct MoonlightView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var risen = false
+
+    private let moonSize: CGFloat = 54
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .topLeading) {
+                // Moonlight falling across the top of the screen.
+                RadialGradient(
+                    colors: [Color(hex: 0xDDE6FF).opacity(0.16), Color(hex: 0xDDE6FF).opacity(0)],
+                    center: UnitPoint(x: 0.62, y: 0.02),
+                    startRadius: 0,
+                    endRadius: max(proxy.size.width, proxy.size.height) * 0.6
+                )
+                .ignoresSafeArea()
+
+                TimelineView(.animation(minimumInterval: 1.0 / 20.0, paused: reduceMotion)) { timeline in
+                    let time = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
+                    Canvas { context, size in
+                        drawMoon(in: &context, size: size, time: time)
+                    }
+                }
+                .frame(width: moonSize * 3, height: moonSize * 3)
+                .position(x: proxy.size.width * 0.62, y: moonSize * 0.95)
+                .offset(y: risen ? 0 : 28)
+                .opacity(risen ? 1 : 0)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear {
+            withAnimation(reduceMotion ? .none : .easeOut(duration: 1.4)) { risen = true }
+        }
+    }
+
+    private func drawMoon(in context: inout GraphicsContext, size: CGSize, time: Double) {
+        let center = CGPoint(x: size.width / 2, y: size.height / 2)
+        let r = moonSize / 2
+        let shimmer = reduceMotion ? 1 : 0.9 + 0.1 * Festive.breathe(time, speed: 0.5, phase: 0)
+        let halo = r * 3 * shimmer
+        context.fill(
+            Path(ellipseIn: CGRect(x: center.x - halo, y: center.y - halo, width: halo * 2, height: halo * 2)),
+            with: .radialGradient(
+                Gradient(colors: [Color(hex: 0xFFF6DA).opacity(0.42), Color(hex: 0xE9EEFF).opacity(0.12), Color(hex: 0xE9EEFF).opacity(0)]),
+                center: center, startRadius: r * 0.8, endRadius: halo
+            )
+        )
+        let disc = CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2)
+        context.fill(
+            Path(ellipseIn: disc),
+            with: .radialGradient(
+                Gradient(colors: [Color(hex: 0xFFFCEF), Color(hex: 0xF4EBCB), Color(hex: 0xE2D6AE)]),
+                center: CGPoint(x: center.x - r * 0.3, y: center.y - r * 0.3), startRadius: 0, endRadius: r * 1.5
+            )
+        )
+        // Soft grey seas and craters.
+        let craters: [(x: CGFloat, y: CGFloat, s: CGFloat)] = [
+            (-0.32, -0.18, 0.30), (0.22, -0.34, 0.18), (0.30, 0.18, 0.26),
+            (-0.12, 0.36, 0.16), (-0.42, 0.22, 0.12), (0.05, 0.02, 0.10),
+        ]
+        for c in craters {
+            let cr = r * c.s
+            let cc = CGPoint(x: center.x + r * c.x, y: center.y + r * c.y)
+            context.fill(
+                Path(ellipseIn: CGRect(x: cc.x - cr, y: cc.y - cr, width: cr * 2, height: cr * 2)),
+                with: .color(Color(hex: 0xB9AE8E).opacity(0.32))
+            )
         }
     }
 }

@@ -23,6 +23,7 @@ import com.zomitranslator.app.R
 import com.zomitranslator.app.ui.components.HolidayGarland
 import com.zomitranslator.app.ui.components.HolidayTree
 import com.zomitranslator.app.ui.components.SnowfallOverlay
+import com.zomitranslator.app.ui.components.MoonlightOverlay
 import com.zomitranslator.app.ui.theme.ThemeStore
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -267,6 +268,7 @@ fun AppNavigation(initialRoute: String? = null) {
             }
 
             if (!immersive && decorations.showsTreeAndSnow) SnowfallOverlay()
+            if (!immersive && ThemeStore.isMoonlit) MoonlightOverlay()
         }
     }
 }
@@ -305,10 +307,11 @@ private fun AppTopBar(showTree: Boolean, onLogo: () -> Unit) {
                 fontSize = 16.sp,
                 fontWeight = FontWeight.SemiBold,
             )
-            if (showTree) {
-                Spacer(Modifier.width(6.dp))
-                HolidayTree(size = 20.dp)
-            }
+        }
+        if (showTree) {
+            Spacer(Modifier.width(2.dp))
+            // Tapping the tree turns the room lights off and on.
+            HolidayTree(size = 24.dp)
         }
     }
 }

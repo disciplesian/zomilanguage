@@ -133,6 +133,13 @@ fun AppearanceScreen(onBack: () -> Unit) {
                             color = PortalColors.TextMuted,
                             fontSize = 13.sp,
                         )
+                        if (ThemeStore.decorations.showsTreeAndSnow) {
+                            Text(
+                                tr("Tap the tree to turn the lights off."),
+                                color = PortalColors.TextMuted,
+                                fontSize = 13.sp,
+                            )
+                        }
                     }
                 }
             }

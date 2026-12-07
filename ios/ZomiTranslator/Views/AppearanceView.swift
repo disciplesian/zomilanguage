@@ -37,6 +37,11 @@ struct AppearanceView: View {
                                      : L("Comes back on December 1."))
                                     .scaledFont(size: 13)
                                     .foregroundStyle(colors.textSecondary)
+                                if theme.decorations.showsTreeAndSnow {
+                                    Text(L("Tap the tree to turn the lights off."))
+                                        .scaledFont(size: 13)
+                                        .foregroundStyle(colors.textMuted)
+                                }
                             }
                         }
                         Picker(L("Christmas decorations"), selection: decorationsBinding) {
@@ -197,7 +202,7 @@ private struct ChristmasPreviewCard: View {
                             .foregroundStyle(palette.textSecondary)
                     }
                     Spacer(minLength: 0)
-                    ChristmasTreeView(size: 62)
+                    ChristmasTreeView(size: 62, interactive: false)
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 16)
