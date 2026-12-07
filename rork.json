@@ -1,41 +1,41 @@
 {
+  "$schema": "https://rork.com/schema/rork.json",
   "apps": [
     {
-      "path": "expo",
       "name": "Expo",
+      "path": "expo",
       "framework": "react-native"
     },
     {
+      "name": "Zomi Translator",
       "path": "ios",
+      "framework": "swift",
       "settings": {
         "iosBundleId": "com.zomitranslator.ios"
-      },
-      "name": "Zomi Translator",
-      "framework": "swift"
+      }
     },
     {
-      "path": "web",
       "name": "Zomi Translator",
+      "path": "web",
       "framework": "web"
     },
     {
+      "name": "Zomi Translator",
       "path": "android",
+      "framework": "kotlin",
       "settings": {
         "androidPackage": "com.zomitranslator.app"
-      },
-      "name": "Zomi Language Portal",
-      "framework": "kotlin"
+      }
     },
     {
-      "path": "backend",
       "name": "Backend",
+      "path": "backend",
       "framework": "supabase"
     },
     {
-      "path": "functions",
       "name": "Functions",
+      "path": "functions",
       "framework": "cloudflare"
     }
-  ],
-  "$schema": "https://rork.com/schema/rork.json"
+  ]
 }
