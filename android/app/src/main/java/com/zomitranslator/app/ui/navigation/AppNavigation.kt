@@ -42,6 +42,10 @@ import com.zomitranslator.app.data.tr
 import com.zomitranslator.app.ui.components.PortalBackground
 import com.zomitranslator.app.ui.screens.AboutScreen
 import com.zomitranslator.app.ui.screens.AdminScreen
+import com.zomitranslator.app.ui.screens.CameraTranslateScreen
+import com.zomitranslator.app.ui.screens.ConversationScreen
+import com.zomitranslator.app.ui.screens.DocumentDetailScreen
+import com.zomitranslator.app.ui.screens.DocumentsScreen
 import com.zomitranslator.app.ui.screens.DictionaryScreen
 import com.zomitranslator.app.ui.screens.HelpScreen
 import com.zomitranslator.app.ui.screens.HistoryScreen
@@ -101,12 +105,40 @@ fun AppNavigation(initialRoute: String? = null) {
         else -> if (currentRoute?.startsWith("learn") == true) LearnRoutes.HOME else currentRoute
     }
 
+    // Documents, camera and conversation take the whole screen.
+    val immersive = currentRoute == "documents" || currentRoute?.startsWith("document/") == true ||
+        currentRoute == "camera" || currentRoute == "conversation"
+
     PortalBackground {
         BoxWithConstraints(modifier = Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
             val wide = maxWidth >= 600.dp
             val host: @Composable (Modifier) -> Unit = { m ->
                 NavHost(navController = navController, startDestination = "translate", modifier = m) {
-                    composable("translate") { TranslateScreen(onOpenSettings = { navController.openTab("settings") }) }
+                    composable("translate") {
+                        TranslateScreen(
+                            onOpenSettings = { navController.openTab("settings") },
+                            onOpen = { navController.navigate(it) },
+                        )
+                    }
+                    composable("documents") {
+                        DocumentsScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenDocument = { navController.navigate("document/$it") },
+                            onOpenSettings = { navController.openTab("settings") },
+                        )
+                    }
+                    composable("document/{id}") { entry ->
+                        DocumentDetailScreen(id = entry.arguments?.getString("id").orEmpty(), onBack = { navController.popBackStack() })
+                    }
+                    composable("camera") {
+                        CameraTranslateScreen(
+                            isZomiToEnglishInitially = true,
+                            onClose = { navController.popBackStack() },
+                        )
+                    }
+                    composable("conversation") {
+                        ConversationScreen(onClose = { navController.popBackStack() })
+                    }
                     composable("dictionary") { DictionaryScreen() }
                     composable(LearnRoutes.HOME) { LearnScreen(onOpen = { navController.navigate(it) }) }
                     composable(LearnRoutes.CARDS) { entry ->
@@ -134,7 +166,9 @@ fun AppNavigation(initialRoute: String? = null) {
                 }
             }
 
-            if (wide) {
+            if (immersive) {
+                host(Modifier.fillMaxSize())
+            } else if (wide) {
                 Scaffold(containerColor = Color.Transparent) { padding ->
                     Row(modifier = Modifier.fillMaxSize().padding(padding)) {
                         NavigationRail(containerColor = PortalColors.Canvas.copy(alpha = 0.95f)) {

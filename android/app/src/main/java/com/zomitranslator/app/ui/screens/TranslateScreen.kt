@@ -32,8 +32,10 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -103,6 +105,7 @@ import com.zomitranslator.app.ui.theme.PortalColors
 fun TranslateScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpen: (String) -> Unit = {},
     viewModel: TranslateViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -125,10 +128,6 @@ fun TranslateScreen(
     }
 
     var showVoice by remember { mutableStateOf(false) }
-    var showConversation by remember { mutableStateOf(false) }
-    if (showConversation) {
-        ConversationScreen(onClose = { showConversation = false })
-    }
     if (showVoice) {
         VoiceInputSheet(
             zomi = state.zomiToEnglish,
@@ -192,26 +191,7 @@ fun TranslateScreen(
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.semantics { heading() },
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Zomi \u21C4 English", color = PortalColors.TextMuted, fontSize = 15.sp, modifier = Modifier.weight(1f))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .heightIn(min = 44.dp)
-                            .background(PortalColors.GlassFill, RoundedCornerShape(22.dp))
-                            .border(1.dp, PortalColors.GlassBorder, RoundedCornerShape(22.dp))
-                            .clickable {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                focusManager.clearFocus()
-                                showConversation = true
-                            }
-                            .padding(horizontal = 14.dp),
-                    ) {
-                        Icon(Icons.Filled.RecordVoiceOver, contentDescription = null, tint = PortalColors.Cyan, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.size(8.dp))
-                        Text(tr("Conversation"), color = PortalColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium)
-                    }
-                }
+                Text("Zomi \u21C4 English", color = PortalColors.TextMuted, fontSize = 15.sp)
                 Spacer(Modifier.height(14.dp))
 
                 if (!isOnline) {
@@ -257,6 +237,26 @@ fun TranslateScreen(
                         Icon(Icons.Filled.SwapHoriz, contentDescription = null, tint = Color.White, modifier = Modifier.rotate(rotation))
                     }
                     LanguagePill(state.targetLabel, highlighted = true, modifier = Modifier.weight(1f))
+                }
+
+                // Ways to translate: documents, camera and conversation, one tap away.
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    QuickTile(Icons.Filled.Description, tr("Documents"), Modifier.weight(1f)) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        focusManager.clearFocus()
+                        onOpen("documents")
+                    }
+                    QuickTile(Icons.Filled.CameraAlt, tr("Camera"), Modifier.weight(1f)) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        focusManager.clearFocus()
+                        onOpen("camera")
+                    }
+                    QuickTile(Icons.Filled.RecordVoiceOver, tr("Conversation"), Modifier.weight(1f)) {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        focusManager.clearFocus()
+                        onOpen("conversation")
+                    }
                 }
 
                 Spacer(Modifier.height(12.dp))
@@ -450,6 +450,30 @@ fun TranslateScreen(
     }
 }
 
+/** One of the "ways to translate" tiles: Documents, Camera, Conversation. */
+@Composable
+internal fun QuickTile(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .heightIn(min = 64.dp)
+            .background(PortalColors.GlassFill, RoundedCornerShape(14.dp))
+            .border(1.dp, PortalColors.GlassBorder, RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = PortalColors.Cyan, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.height(6.dp))
+        Text(label, color = PortalColors.TextPrimary, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+    }
+}
+
 @Composable
 private fun LanguagePill(label: String, highlighted: Boolean, modifier: Modifier = Modifier) {
     Box(
@@ -468,9 +492,10 @@ private fun LanguagePill(label: String, highlighted: Boolean, modifier: Modifier
 }
 
 @Composable
-internal fun PillButton(label: String, filled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PillButton(label: String, filled: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     TextButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .heightIn(min = 44.dp)
             .background(if (filled) PortalColors.Cyan else Color.White.copy(alpha = 0.1f), RoundedCornerShape(50)),

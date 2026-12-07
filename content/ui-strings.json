@@ -232,5 +232,17 @@
   "Connecting…": "Kizom lai…",
   "Tap Translate for sentences. Single words appear as you type.": "Kammal tom adingin Translate nek in. Kammal khat na khet ciangin hong kilang pah hi.",
   "Open Zomi Translator to load today's word.": "Tuni kammal et nadingin Zomi Translator hong in.",
-  "Conversation": "Kikum"
+  "Conversation": "Kikum",
+  "Back": "Ciah in",
+  "Type or paste": "Khet in ahih kei leh koih in",
+  "PDF or file": "PDF ahih kei leh file",
+  "A PDF or a text file. Its text is read for your check.": "PDF ahih kei leh text file. A kammalte na en masa dingin kilak hi.",
+  "One or more photos of printed pages. Their text is read for your check.": "Laimai lim khat ahih kei leh tampi. A kammalte na en masa dingin kilak hi.",
+  "This week's documents are used up. The count resets soon — check your allowance at the top of the library.": "Tu kal a na laimaite na zang khin zo hi. A kinhun nawn ding a, na laimai bu a tung ah en in.",
+  "Sign in to use documents.": "Laimai zat nadingin lut in.",
+  "That file is too large.": "Hih file a lian lua hi.",
+  "No text was found in it. Try a PDF, a text file or a clearer photo.": "A sungah kammal kimu lo hi. PDF, text file ahih kei leh lim hoih tak dawng in.",
+  "Camera": "Lim la",
+  "Camera access is off. Turn it on in Settings, or choose a photo from your library.": "Lim la thehpaih a khak hi. Settings ah hong in, ahih kei leh na lim bu panin teel in.",
+  "No camera on this device. Choose a photo from your library instead.": "Hih device ah lim la thei lo hi. Na lim bu panin teel deuh in."
 }

@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- Camera translate. Asked only when the camera screen opens; photos from
+         the library work without it. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+
     <!-- The phone's voice engines: reading English aloud and recognising English speech. -->
     <queries>
         <intent>

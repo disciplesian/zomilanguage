@@ -1633,6 +1633,50 @@
     "Open Zomi Translator to load today's word.": {
       "zomi": "Tuni kammal et nadingin Zomi Translator hong in.",
       "status": "pending"
+    },
+    "Back": {
+      "zomi": "Ciah in",
+      "status": "pending"
+    },
+    "Type or paste": {
+      "zomi": "Khet in ahih kei leh koih in",
+      "status": "pending"
+    },
+    "PDF or file": {
+      "zomi": "PDF ahih kei leh file",
+      "status": "pending"
+    },
+    "A PDF or a text file. Its text is read for your check.": {
+      "zomi": "PDF ahih kei leh text file. A kammalte na en masa dingin kilak hi.",
+      "status": "pending"
+    },
+    "One or more photos of printed pages. Their text is read for your check.": {
+      "zomi": "Laimai lim khat ahih kei leh tampi. A kammalte na en masa dingin kilak hi.",
+      "status": "pending"
+    },
+    "This week's documents are used up. The count resets soon — check your allowance at the top of the library.": {
+      "zomi": "Tu kal a na laimaite na zang khin zo hi. A kinhun nawn ding a, na laimai bu a tung ah en in.",
+      "status": "pending"
+    },
+    "Sign in to use documents.": {
+      "zomi": "Laimai zat nadingin lut in.",
+      "status": "pending"
+    },
+    "That file is too large.": {
+      "zomi": "Hih file a lian lua hi.",
+      "status": "pending"
+    },
+    "No text was found in it. Try a PDF, a text file or a clearer photo.": {
+      "zomi": "A sungah kammal kimu lo hi. PDF, text file ahih kei leh lim hoih tak dawng in.",
+      "status": "pending"
+    },
+    "Camera access is off. Turn it on in Settings, or choose a photo from your library.": {
+      "zomi": "Lim la thehpaih a khak hi. Settings ah hong in, ahih kei leh na lim bu panin teel in.",
+      "status": "pending"
+    },
+    "No camera on this device. Choose a photo from your library instead.": {
+      "zomi": "Hih device ah lim la thei lo hi. Na lim bu panin teel deuh in.",
+      "status": "pending"
     }
   }
 }
