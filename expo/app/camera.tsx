@@ -39,6 +39,7 @@ import { Text } from '@/components/ScaledText';
 import BuddyHornbill from '@/components/media/BuddyHornbill';
 import ScanOverlay from '@/components/media/ScanOverlay';
 import { useSaveSheet } from '@/components/library/SaveToCollectionSheet';
+import { ReportIconButton, useFeedbackSheet, type FeedbackTarget } from '@/components/TranslationFeedback';
 import type { NewItem } from '@/contexts/CollectionsContext';
 import { useTranslationCache } from '@/contexts/TranslationCacheContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -83,6 +84,7 @@ export default function CameraScreen() {
 
   const [from, setFrom] = useState<QuickLanguage>('english');
   const save = useSaveSheet();
+  const feedback = useFeedbackSheet();
   const to: QuickLanguage = from === 'zomi' ? 'english' : 'zomi';
   const [phase, setPhase] = useState<Phase>('aim');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
@@ -383,12 +385,13 @@ export default function CameraScreen() {
               </View>
             )}
             {lines.map((line, i) => (
-              <LineCard key={`${i}-${line.original}`} line={line} index={i} from={from} to={to} onSave={save.open} />
+              <LineCard key={`${i}-${line.original}`} line={line} index={i} from={from} to={to} onSave={save.open} onReport={(target) => feedback.open(target, 'report')} />
             ))}
           </ScrollView>
         </View>
       )}
       {save.sheet}
+      {feedback.sheet}
     </View>
   );
 }
@@ -399,12 +402,14 @@ function LineCard({
   from,
   to,
   onSave,
+  onReport,
 }: {
   line: Line;
   index: number;
   from: QuickLanguage;
   to: QuickLanguage;
   onSave: (item: NewItem) => void;
+  onReport: (target: FeedbackTarget) => void;
 }) {
   const { t } = useUiLanguage();
   const enter = useState(() => new Animated.Value(0))[0];
@@ -504,6 +509,11 @@ function LineCard({
               >
                 <Bookmark size={18} color="#FFFFFF" />
               </Pressable>
+            )}
+            {(line.source === 'ai' || line.source === 'offline') && (
+              <ReportIconButton
+                onPress={() => onReport({ sourceText: line.original, translatedText: line.translation ?? '', sourceLang: from, targetLang: to })}
+              />
             )}
           </View>
         </Animated.View>

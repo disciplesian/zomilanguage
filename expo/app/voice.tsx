@@ -12,6 +12,7 @@ import BuddyHornbill from '@/components/media/BuddyHornbill';
 import MicOrb from '@/components/media/MicOrb';
 import VoiceWave from '@/components/media/VoiceWave';
 import { useSaveSheet } from '@/components/library/SaveToCollectionSheet';
+import { ReportIconButton, useFeedbackSheet, type FeedbackTarget } from '@/components/TranslationFeedback';
 import type { NewItem } from '@/contexts/CollectionsContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUiLanguage } from '@/contexts/UiLanguageContext';
@@ -45,6 +46,7 @@ const formatTime = (ms: number) => {
 /** Speak to translate: tap the orb, speak, and the translation pops in and is read aloud. */
 export default function VoiceScreen() {
   const save = useSaveSheet();
+  const feedback = useFeedbackSheet();
   const { t } = useUiLanguage();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -235,7 +237,7 @@ export default function VoiceScreen() {
         )}
 
         {turns.map((turn, i) => (
-          <TurnCard key={turn.id} turn={turn} fresh={i === 0} onSave={save.open} />
+          <TurnCard key={turn.id} turn={turn} fresh={i === 0} onSave={save.open} onReport={(target) => feedback.open(target, 'report')} />
         ))}
 
         {turns.length === 0 && !notice && (
@@ -248,11 +250,22 @@ export default function VoiceScreen() {
         )}
       </ScrollView>
       {save.sheet}
+      {feedback.sheet}
     </View>
   );
 }
 
-function TurnCard({ turn, fresh, onSave }: { turn: Turn; fresh: boolean; onSave: (item: NewItem) => void }) {
+function TurnCard({
+  turn,
+  fresh,
+  onSave,
+  onReport,
+}: {
+  turn: Turn;
+  fresh: boolean;
+  onSave: (item: NewItem) => void;
+  onReport: (target: FeedbackTarget) => void;
+}) {
   const { t } = useUiLanguage();
   const enter = useState(() => new Animated.Value(fresh ? 0 : 1))[0];
   const [copied, setCopied] = useState(false);
@@ -348,6 +361,13 @@ function TurnCard({ turn, fresh, onSave }: { turn: Turn; fresh: boolean; onSave:
                 <Bookmark size={18} color="#FFFFFF" />
                 <Text style={styles.actionText}>{t('Save')}</Text>
               </Pressable>
+            )}
+            {turn.source !== 'error' && turn.source !== 'verified' && (
+              <ReportIconButton
+                onPress={() =>
+                  onReport({ sourceText: turn.said, translatedText: turn.translation, sourceLang: turn.from, targetLang: turn.to })
+                }
+              />
             )}
           </View>
         </>

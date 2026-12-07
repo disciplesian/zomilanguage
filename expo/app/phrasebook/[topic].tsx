@@ -12,6 +12,7 @@ import { useUiLanguage } from '@/contexts/UiLanguageContext';
 import { usePhraseReveal, type Reveal } from '@/hooks/usePhraseReveal';
 import { speakText } from '@/lib/speak';
 import { TOPIC_ICONS } from '@/components/library/topicIcons';
+import { ReportIconButton, useFeedbackSheet } from '@/components/TranslationFeedback';
 
 export default function PhraseTopicScreen() {
   const { topic: topicId } = useLocalSearchParams<{ topic: string }>();
@@ -21,6 +22,7 @@ export default function PhraseTopicScreen() {
   const insets = useSafeAreaInsets();
   const { reveals, reveal, busy, error } = usePhraseReveal();
   const save = useSaveSheet();
+  const feedback = useFeedbackSheet();
 
   if (!topic) {
     return (
@@ -71,6 +73,9 @@ export default function PhraseTopicScreen() {
             onSave={(zomi, source) =>
               save.open({ front: p.english, back: zomi, from: 'english', to: 'zomi', source })
             }
+            onReport={(zomi) =>
+              feedback.open({ sourceText: p.english, translatedText: zomi, sourceLang: 'english', targetLang: 'zomi' }, 'report')
+            }
           />
         ))}
         <Text style={styles.footnote}>
@@ -78,6 +83,7 @@ export default function PhraseTopicScreen() {
         </Text>
       </ScrollView>
       {save.sheet}
+      {feedback.sheet}
     </View>
   );
 }
@@ -89,6 +95,7 @@ function PhraseCard({
   busy,
   onReveal,
   onSave,
+  onReport,
 }: {
   phrase: Phrase;
   index: number;
@@ -96,6 +103,7 @@ function PhraseCard({
   busy: boolean;
   onReveal: () => void;
   onSave: (zomi: string, source: SourceKind) => void;
+  onReport: (zomi: string) => void;
 }) {
   const { t } = useUiLanguage();
   const reduce = useReduceMotion();
@@ -161,6 +169,7 @@ function PhraseCard({
             >
               <BookmarkPlus size={20} color="#FFFFFF" />
             </Pressable>
+            {source !== 'verified' && <ReportIconButton onPress={() => onReport(zomi)} />}
           </View>
         </Animated.View>
       ) : (

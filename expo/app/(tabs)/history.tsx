@@ -21,6 +21,7 @@ import {
   Type,
   ChevronRight,
   X,
+  Share,
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -30,6 +31,17 @@ import { languageLabel } from '@/constants/languages';
 import { trpc } from '@/lib/trpc';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useUiLanguage } from '@/contexts/UiLanguageContext';
+import { useTranslationCache } from '@/contexts/TranslationCacheContext';
+import { useExportSheet } from '@/components/library/ExportSheet';
+import { sourceFromModel, type ExportRow } from '@/lib/libraryExport';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const HISTORY_RANGES = [
+  { id: 'shown', label: 'What is shown' },
+  { id: '7', label: 'Last 7 days' },
+  { id: '30', label: 'Last 30 days' },
+  { id: 'fav', label: 'Favorites' },
+];
 
 type FilterType = 'all' | 'text' | 'image' | 'document' | 'audio';
 
@@ -40,6 +52,8 @@ export default function HistoryScreen() {
   const [showFilters, setShowFilters] = useState(false);
 
   const { localUser } = useUserProfile();
+  const { entries: cached } = useTranslationCache();
+  const exporter = useExportSheet();
 
   const historyQuery = trpc.history.list.useQuery(
     { deviceId: localUser.id, limit: 100 },
@@ -84,6 +98,40 @@ export default function HistoryScreen() {
 
     return filtered;
   }, [historyQuery.data, filterType, searchQuery]);
+
+  const openExport = () => {
+    const all = historyQuery.data ?? [];
+    // The server history has no source; the device's own cache remembers whether each one was Verified or AI.
+    const models = new Map<string, string | null>();
+    for (const e of cached) models.set(`${e.sourceText.trim().toLowerCase()}|${e.targetLanguage}`, e.model);
+    const toRow = (item: (typeof all)[number]): ExportRow => {
+      const at = new Date(item.createdAt as unknown as string).getTime();
+      return {
+        front: item.sourceText,
+        back: item.translatedText,
+        from: String(item.sourceLanguage),
+        to: String(item.targetLanguage),
+        source: sourceFromModel(models.get(`${item.sourceText.trim().toLowerCase()}|${item.targetLanguage}`)),
+        at: Number.isFinite(at) ? at : undefined,
+      };
+    };
+    exporter.open({
+      title: t('Translation history'),
+      kind: 'history',
+      formats: ['pdf', 'csv', 'txt', 'print'],
+      ranges: HISTORY_RANGES,
+      rows: (range) => {
+        const now = Date.now();
+        const list =
+          range === 'shown'
+            ? filteredHistory
+            : range === 'fav'
+              ? all.filter((i) => i.isFavorite)
+              : all.filter((i) => now - new Date(i.createdAt as unknown as string).getTime() <= Number(range) * DAY_MS);
+        return list.map(toRow);
+      },
+    });
+  };
 
   const handleDelete = (id: string) => {
     Alert.alert(
@@ -145,6 +193,16 @@ export default function HistoryScreen() {
                 {filteredHistory.length} {filteredHistory.length === 1 ? 'translation' : 'translations'}
               </Text>
             </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+            <TouchableOpacity
+              style={styles.filterButton}
+              onPress={openExport}
+              accessibilityRole="button"
+              accessibilityLabel={t('Export')}
+              testID="history-export"
+            >
+              <Share size={20} color={Colors.textSecondary} />
+            </TouchableOpacity>
             <TouchableOpacity
               style={styles.filterButton}
               onPress={() => {
@@ -156,6 +214,7 @@ export default function HistoryScreen() {
             >
               <Filter size={20} color={showFilters ? Colors.accent : Colors.textSecondary} />
             </TouchableOpacity>
+            </View>
           </View>
 
           <GlassCard variant="cyan" style={styles.searchCard}>
@@ -287,6 +346,7 @@ export default function HistoryScreen() {
           </View>
         )}
       </ScrollView>
+      {exporter.sheet}
     </View>
   );
 }

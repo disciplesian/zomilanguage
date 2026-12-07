@@ -1,14 +1,15 @@
-import React, { useEffect, useMemo } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Stack, useRouter, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useQuery } from '@tanstack/react-query';
-import { BookMarked, ChevronRight, FileText, Flame, Languages, MessageSquareHeart, Sparkles } from 'lucide-react-native';
+import { BookMarked, ChevronRight, Download, FileText, Flame, Languages, MessageSquareHeart, Sparkles } from 'lucide-react-native';
 
 import { Text } from '@/components/ScaledText';
 import { MY_SUBMISSIONS_KEY } from '@/components/MySubmissions';
 import { listName } from '@/components/library/ListEditor';
-import { NIGHT, NightBackground, PressScale, native, useReduceMotion } from '@/components/library/ui';
+import { NIGHT, NightBackground, PressScale, native, tap, useReduceMotion } from '@/components/library/ui';
+import { exportMyData, sourceFromModel } from '@/lib/libraryExport';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCollections } from '@/contexts/CollectionsContext';
 import { useLearn } from '@/contexts/LearnContext';
@@ -32,8 +33,10 @@ function localDayKey(ms: number): string {
 
 /** Profile dashboard: everything here is computed from this person's own history, Learn progress, lists, documents and submissions. */
 export default function ProfileDashboard() {
-  const { t } = useUiLanguage();
+  const { t, language } = useUiLanguage();
   const router = useRouter();
+  const [dataBusy, setDataBusy] = useState(false);
+  const [dataNote, setDataNote] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const { user, getAccessToken } = useAuth();
@@ -92,6 +95,50 @@ export default function ProfileDashboard() {
     }
     Animated.timing(fade, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
   }, [fade, reduce]);
+
+  const downloadData = async () => {
+    if (dataBusy) return;
+    tap('light');
+    setDataBusy(true);
+    setDataNote(null);
+    try {
+      await exportMyData({
+        account: user ? { email: user.email, name: user.name ?? null } : null,
+        settings: { interfaceLanguage: language === 'zo' ? 'Zomi' : 'English' },
+        history: entries.map((e) => ({
+          text: e.sourceText,
+          translation: e.translatedText,
+          from: e.sourceLanguage,
+          to: e.targetLanguage,
+          source: sourceFromModel(e.model),
+          favorite: !!e.isFavorite,
+          date: new Date(e.createdAt).toISOString(),
+        })),
+        collections: lists.map((l) => ({
+          name: listName(l.name, t),
+          words: l.list.map((i) => ({ text: i.front, translation: i.back, from: i.from, to: i.to, source: i.source, added: new Date(i.addedAt).toISOString() })),
+        })),
+        learning: { streak, wordsLearned: learnedCount, xp: progress.xp, bestStreak: progress.best, bestQuiz: progress.quizBest, days: progress.days, cards: progress.cards },
+        documents: (docs.data?.documents ?? []).map((d) => ({
+          title: d.title,
+          from: d.source,
+          to: d.target,
+          words: d.wordCount,
+          verifiedWords: `${d.wordsVerified} of ${d.wordsTotal}`,
+          status: d.status,
+          created: d.createdAt,
+        })),
+        contributions: (subs.data ?? []).map((s) => ({ kind: s.kind, title: s.title, detail: s.detail, status: s.status, created: s.createdAt })),
+      });
+      tap('success');
+      setDataNote(t('Your data file is ready.'));
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : '';
+      if (!/cancel/i.test(msg)) setDataNote(t('Export failed. Please try again.'));
+    } finally {
+      setDataBusy(false);
+    }
+  };
 
   const docCount = docs.data?.documents.length ?? 0;
   const allowance = docs.data?.allowance ?? null;
@@ -193,6 +240,25 @@ export default function ProfileDashboard() {
               </View>
             )}
           </View>
+
+          <Pressable
+            onPress={() => void downloadData()}
+            disabled={dataBusy}
+            accessibilityRole="button"
+            accessibilityLabel={t('Download my data')}
+            accessibilityState={{ busy: dataBusy }}
+            testID="download-my-data"
+            style={({ pressed }) => [styles.card, styles.link, pressed && { opacity: 0.8 }]}
+          >
+            {dataBusy ? <ActivityIndicator color={NIGHT.yellow} /> : <Download size={20} color={NIGHT.yellow} />}
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.section}>{t('Download my data')}</Text>
+              <Text style={styles.meta}>
+                {dataNote ?? t('History, collections, learning, documents and settings in one file.')}
+              </Text>
+            </View>
+            <ChevronRight size={20} color={NIGHT.faint} />
+          </Pressable>
         </Animated.View>
       </ScrollView>
     </View>

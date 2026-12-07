@@ -1025,6 +1025,134 @@
     "Forms, letters and appointments": {
       "zomi": "Form, laikhak leh hun khensatna",
       "status": "pending"
+    },
+    "Suggest a better translation": {
+      "zomi": "Letna hoih zaw genkhia in",
+      "status": "pending"
+    },
+    "Suggest a word": {
+      "zomi": "Kammal khat genkhia in",
+      "status": "pending"
+    },
+    "Better Zomi (optional)": {
+      "zomi": "Zomi hoih zaw (deih leh)",
+      "status": "pending"
+    },
+    "Better translation (optional)": {
+      "zomi": "Letna hoih zaw (deih leh)",
+      "status": "pending"
+    },
+    "Type how you would say it": {
+      "zomi": "Na gen ding bang in at in",
+      "status": "pending"
+    },
+    "You can also just tap Send to report it.": {
+      "zomi": "Genkhiat nadingin Khak in bek na nek thei hi.",
+      "status": "pending"
+    },
+    "What is wrong?": {
+      "zomi": "Bang khial hiam?",
+      "status": "pending"
+    },
+    "An editor checks every suggestion before anything changes.": {
+      "zomi": "Bangmah a kikhek ma-in editor in genkhiatna khempeuh en hi.",
+      "status": "pending"
+    },
+    "You can follow it in My contributions.": {
+      "zomi": "Ka panpihnate ah na zui thei hi.",
+      "status": "pending"
+    },
+    "Thank you!": {
+      "zomi": "Ka lungdam hi!",
+      "status": "pending"
+    },
+    "Each item is marked Verified or AI in the file.": {
+      "zomi": "File sungah a khat ciat Kiciamteh ahih kei leh AI ci-in kilim hi.",
+      "status": "pending"
+    },
+    "Nothing to export yet.": {
+      "zomi": "Khahkhiat ding om nai lo hi.",
+      "status": "pending"
+    },
+    "Export failed. Please try again.": {
+      "zomi": "Khahkhiat theih lo hi. Kik sin in.",
+      "status": "pending"
+    },
+    "PDF": {
+      "zomi": "PDF",
+      "status": "pending"
+    },
+    "With the logo, ready to share": {
+      "zomi": "Logo tawh, hawm dingin kiging",
+      "status": "pending"
+    },
+    "Spreadsheet": {
+      "zomi": "Spreadsheet",
+      "status": "pending"
+    },
+    "Opens in Excel or Sheets": {
+      "zomi": "Excel ahih kei leh Sheets ah kihong hi",
+      "status": "pending"
+    },
+    "Import into a flashcard app": {
+      "zomi": "Kammal kaat app ah koih in",
+      "status": "pending"
+    },
+    "Plain text for any app": {
+      "zomi": "App khempeuh adingin text",
+      "status": "pending"
+    },
+    "Print": {
+      "zomi": "Print in",
+      "status": "pending"
+    },
+    "Send to a printer": {
+      "zomi": "Printer ah khak in",
+      "status": "pending"
+    },
+    "Data file": {
+      "zomi": "Data file",
+      "status": "pending"
+    },
+    "Everything, as one file.": {
+      "zomi": "A vekpi, file khat in.",
+      "status": "pending"
+    },
+    "Translation history": {
+      "zomi": "Letna tangthu",
+      "status": "pending"
+    },
+    "What is shown": {
+      "zomi": "A kilangte",
+      "status": "pending"
+    },
+    "Last 7 days": {
+      "zomi": "Ni 7 a beite",
+      "status": "pending"
+    },
+    "Last 30 days": {
+      "zomi": "Ni 30 a beite",
+      "status": "pending"
+    },
+    "Download my data": {
+      "zomi": "Ka data la in",
+      "status": "pending"
+    },
+    "History, collections, learning, documents and settings in one file.": {
+      "zomi": "Tangthu, kemna, sinna, laimai leh setting, file khat in.",
+      "status": "pending"
+    },
+    "Your data file is ready.": {
+      "zomi": "Na data file kiging khin hi.",
+      "status": "pending"
+    },
+    "Person A": {
+      "zomi": "Mi A",
+      "status": "pending"
+    },
+    "Person B": {
+      "zomi": "Mi B",
+      "status": "pending"
     }
   }
 }

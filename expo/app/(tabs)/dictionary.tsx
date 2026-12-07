@@ -24,6 +24,7 @@ import {
 } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
 import { useSaveSheet } from '@/components/library/SaveToCollectionSheet';
+import TranslationFeedback from '@/components/TranslationFeedback';
 import * as Clipboard from 'expo-clipboard';
 
 import GlassCard from '@/components/GlassCard';
@@ -535,6 +536,13 @@ export default function DictionaryScreen() {
                     <Bookmark size={16} color={Colors.textSecondary} />
                   </TouchableOpacity>
                 </View>
+                <TranslationFeedback
+                  sourceText={detail.english}
+                  translatedText={detail.zomi}
+                  sourceLang="english"
+                  targetLang="zomi"
+                  singleWord={false}
+                />
 
                 <Text style={styles.sectionLabel}>Grammatical category</Text>
                 <Text style={styles.detailCategoryTitle}>{detail.category}</Text>

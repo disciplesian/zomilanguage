@@ -2,10 +2,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Animated, Easing, Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Layers, Pencil, RotateCcw, Trash2, Volume2, X } from 'lucide-react-native';
+import { Layers, Pencil, RotateCcw, Share, Trash2, Volume2, X } from 'lucide-react-native';
 
 import { Text } from '@/components/ScaledText';
 import ListEditor, { listName } from '@/components/library/ListEditor';
+import { useExportSheet } from '@/components/library/ExportSheet';
 import { NIGHT, NightBackground, PressScale, SourceBadge, native, tap, useReduceMotion } from '@/components/library/ui';
 import type { CollectionItem } from '@/backend/collectionsRules';
 import { useCollections } from '@/contexts/CollectionsContext';
@@ -32,6 +33,7 @@ export default function CollectionScreen() {
   const list = lists.find((c) => c.id === id);
   const [editing, setEditing] = useState(false);
   const [practising, setPractising] = useState(false);
+  const exporter = useExportSheet();
 
   if (!list) {
     return (
@@ -53,6 +55,23 @@ export default function CollectionScreen() {
           headerTintColor: '#FFFFFF',
           headerRight: () => (
             <View style={styles.headerBtns}>
+              <Pressable
+                onPress={() =>
+                  exporter.open({
+                    title: name,
+                    kind: 'collection',
+                    formats: ['pdf', 'csv', 'cards', 'print'],
+                    rows: () =>
+                      list.list.map((i) => ({ front: i.front, back: i.back, from: i.from, to: i.to, source: i.source, at: i.addedAt })),
+                  })
+                }
+                style={styles.headerBtn}
+                accessibilityRole="button"
+                accessibilityLabel={t('Export')}
+                testID="list-export"
+              >
+                <Share size={20} color="#FFFFFF" />
+              </Pressable>
               <Pressable onPress={() => setEditing(true)} style={styles.headerBtn} accessibilityRole="button" accessibilityLabel={t('Rename')} testID="list-rename">
                 <Pencil size={20} color="#FFFFFF" />
               </Pressable>
@@ -123,6 +142,7 @@ export default function CollectionScreen() {
         }}
       />
       <PracticeCards visible={practising} items={list.list} color={list.color} onClose={() => setPractising(false)} />
+      {exporter.sheet}
     </View>
   );
 }

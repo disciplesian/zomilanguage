@@ -4,12 +4,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { ArrowUpDown, BookmarkCheck, Bookmark, Volume2, VolumeX, X } from 'lucide-react-native';
+import { ArrowUpDown, BookmarkCheck, Bookmark, Share, Volume2, VolumeX, X } from 'lucide-react-native';
 
 import { Text } from '@/components/ScaledText';
 import BuddyHornbill from '@/components/media/BuddyHornbill';
 import MicOrb from '@/components/media/MicOrb';
 import VoiceWave from '@/components/media/VoiceWave';
+import { useExportSheet } from '@/components/library/ExportSheet';
+import { sourceFromString } from '@/lib/libraryExport';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTranslationCache } from '@/contexts/TranslationCacheContext';
 import { useUiLanguage } from '@/contexts/UiLanguageContext';
@@ -60,6 +62,7 @@ export default function ConversationScreen() {
   const [error, setError] = useState<{ side: Side; text: string } | null>(null);
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [saved, setSaved] = useState(false);
+  const exporter = useExportSheet();
   const spin = useState(() => new Animated.Value(0))[0];
 
   const langOf = useCallback((side: Side) => (side === 'bottom' ? bottomLang : topLang), [bottomLang, topLang]);
@@ -202,9 +205,36 @@ export default function ConversationScreen() {
         >
           {saved ? <BookmarkCheck size={20} color={MINT} /> : <Bookmark size={20} color="#FFFFFF" />}
         </Pressable>
+        <Pressable
+          onPress={() =>
+            exporter.open({
+              title: `${t('Conversation')} ${new Date(turns[0]?.at ?? Date.now()).toLocaleDateString()}`,
+              kind: 'conversation',
+              formats: ['pdf', 'txt', 'print'],
+              rows: () =>
+                turns.map((turn) => ({
+                  front: turn.said,
+                  back: turn.translation,
+                  from: turn.saidLang,
+                  to: turn.translationLang,
+                  source: sourceFromString(turn.source),
+                  at: turn.at,
+                  speaker: turn.side === 'top' ? 'Person A' : 'Person B',
+                })),
+            })
+          }
+          disabled={!turns.length}
+          style={[styles.divBtn, !turns.length && { opacity: 0.4 }]}
+          accessibilityRole="button"
+          accessibilityLabel={t('Export')}
+          testID="conv-export"
+        >
+          <Share size={20} color="#FFFFFF" />
+        </Pressable>
       </View>
 
       <View style={[styles.half, { paddingBottom: insets.bottom + 8 }]}>{half('bottom')}</View>
+      {exporter.sheet}
     </View>
   );
 }
