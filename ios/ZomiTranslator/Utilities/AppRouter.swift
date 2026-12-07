@@ -38,7 +38,7 @@ final class AppRouter {
                 type: "translate",
                 localizedTitle: "Translate",
                 localizedSubtitle: "Zomi \u{21C4} English",
-                icon: UIApplicationShortcutIcon(systemImageName: "character.bubble"),
+                icon: UIApplicationShortcutIcon(systemImageName: "translate"),
                 userInfo: nil
             ),
             UIApplicationShortcutItem(

@@ -2,8 +2,28 @@
 import PhotosUI
 import SwiftUI
 
-/// Point at a sign, letter or notice: each line is read from the photo and
-/// translated, one line at a time. Photos from the library work too.
+/// How the camera turns a photo into Zomi or English.
+enum ScanMode: String, CaseIterable, Identifiable {
+    /// Words and labels from the dictionary, sentences in full with the AI.
+    case smart
+    /// Every line translated in full, in the original order.
+    case text
+    /// Tap a word for its verified dictionary meaning. No AI, works offline.
+    case dictionary
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .smart: return "Smart"
+        case .text: return "Text"
+        case .dictionary: return "Dictionary"
+        }
+    }
+}
+
+/// Point at a sign, letter or notice: a laser sweeps while the photo is read,
+/// turns mint when the text is locked in, then each line is translated.
 struct CameraTranslateView: View {
     /// The translator's current direction when the screen opens.
     let isZomiToEnglishInitially: Bool
@@ -14,6 +34,7 @@ struct CameraTranslateView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    @AppStorage("camera_scan_mode") private var modeRaw = ScanMode.smart.rawValue
     @State private var isZomiToEnglish = true
     @State private var camera = CameraController()
     @State private var permissionDenied = false
@@ -24,6 +45,9 @@ struct CameraTranslateView: View {
     @State private var errorText: String?
     @State private var translatingLineId: UUID?
     @State private var cancelTask: Task<Void, Never>?
+    @State private var selectedWord: WordMeaning?
+    @State private var copiedAll = false
+    @State private var shutterFlash = false
 
     struct CameraLine: Identifiable, Equatable {
         let id = UUID()
@@ -32,17 +56,31 @@ struct CameraTranslateView: View {
         var sourceKind: ResultSource?
     }
 
-    private var colors: ThemeColors { theme.colors }
+    struct WordMeaning: Identifiable, Equatable {
+        let id = UUID()
+        let word: String
+        let meanings: [String]
+    }
+
+    private var mode: ScanMode { ScanMode(rawValue: modeRaw) ?? .smart }
+    private var locked: Bool { !lines.isEmpty && !isReading }
+
+    static let mint = Color(hex: 0x5EE6B0)
+    private static let scanBackground = Color(hex: 0x0D1018)
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Self.scanBackground.ignoresSafeArea()
             if let image = capturedImage {
-                translatedView(image)
+                resultView(image)
             } else {
                 viewfinder
             }
+            if shutterFlash {
+                Color.white.ignoresSafeArea().allowsHitTesting(false).transition(.opacity)
+            }
         }
+        .preferredColorScheme(.dark)
         .onAppear {
             isZomiToEnglish = isZomiToEnglishInitially
             camera.onPhoto = { image in
@@ -53,7 +91,7 @@ struct CameraTranslateView: View {
                 }
             }
             camera.start(onReady: { ready in
-                permissionDenied = !ready
+                permissionDenied = !ready && camera.accessDenied
             })
         }
         .onDisappear {
@@ -66,6 +104,11 @@ struct CameraTranslateView: View {
                 if let item { loadLibraryPhoto(item) }
             }
         ), matching: .images)
+        .sheet(item: $selectedWord) { word in
+            wordSheet(word)
+                .presentationDetents([.height(260), .medium])
+        }
+        .sensoryFeedback(.success, trigger: locked) { _, new in new }
     }
 
     // MARK: - Viewfinder
@@ -73,49 +116,57 @@ struct CameraTranslateView: View {
     private var viewfinder: some View {
         VStack(spacing: 0) {
             topBar
-            if permissionDenied || !camera.hasCamera {
-                noCamera
-            } else {
-                CameraPreview(session: camera.session)
-                    .ignoresSafeArea()
+            ZStack {
+                if permissionDenied || !camera.hasCamera {
+                    noCamera
+                } else {
+                    CameraPreview(session: camera.session)
+                    ScanFrame(locked: false, active: true, reduceMotion: reduceMotion, accent: theme.colors.primary)
+                        .padding(28)
+                        .allowsHitTesting(false)
+                }
             }
+            .clipShape(.rect(cornerRadius: 24))
+            .padding(.horizontal, 10)
             shutterBar
         }
-        .preferredColorScheme(.dark)
     }
 
     private var topBar: some View {
-        HStack(spacing: 12) {
-            Button {
-                Haptics.light()
+        HStack(spacing: 10) {
+            circleButton("xmark", label: L("Close")) {
                 dismiss()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(.white.opacity(0.15), in: Circle())
             }
-            .accessibilityLabel(L("Close"))
 
             directionPicker
 
-            Spacer()
+            Spacer(minLength: 0)
 
-            Button {
-                Haptics.light()
-                showPicker = true
-            } label: {
-                Image(systemName: "photo.on.rectangle")
-                    .font(.body)
-                    .foregroundStyle(.white)
-                    .frame(width: 44, height: 44)
-                    .background(.white.opacity(0.15), in: Circle())
+            if capturedImage == nil && camera.hasCamera && !permissionDenied {
+                if camera.hasFlash {
+                    circleButton(camera.flashOn ? "bolt.fill" : "bolt.slash", label: L("Flash"), highlighted: camera.flashOn) {
+                        camera.flashOn.toggle()
+                    }
+                }
             }
-            .accessibilityLabel(L("Choose a photo"))
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
+    }
+
+    private func circleButton(_ icon: String, label: String, highlighted: Bool = false, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.light()
+            action()
+        } label: {
+            Image(systemName: icon)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(highlighted ? Color(hex: 0xF2C14E) : .white)
+                .frame(width: 44, height: 44)
+                .background(.white.opacity(0.14), in: Circle())
+        }
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityLabel(label)
     }
 
     private var directionPicker: some View {
@@ -126,9 +177,9 @@ struct CameraTranslateView: View {
                 .foregroundStyle(.white.opacity(0.7))
             pill("English", selected: !isZomiToEnglish, action: { isZomiToEnglish = false })
         }
-        .background(.white.opacity(0.15), in: Capsule())
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(L("Swap languages"))
+        .background(.white.opacity(0.14), in: Capsule())
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L("Translate from"))
     }
 
     private func pill(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
@@ -138,37 +189,94 @@ struct CameraTranslateView: View {
         } label: {
             Text(title)
                 .scaledFont(size: 13, weight: selected ? .semibold : .regular)
-                .foregroundStyle(selected ? Color(hex: 0x0B1020) : .white)
+                .foregroundStyle(selected ? Self.scanBackground : .white)
                 .padding(.horizontal, 12)
                 .frame(minHeight: 36)
-                .background(selected ? AnyShapeStyle(Color(hex: 0x00F0FF)) : AnyShapeStyle(.clear), in: Capsule())
+                .background(selected ? AnyShapeStyle(Color.white) : AnyShapeStyle(.clear), in: Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var modePicker: some View {
+        HStack(spacing: 4) {
+            ForEach(ScanMode.allCases) { item in
+                let selected = item == mode
+                Button {
+                    Haptics.light()
+                    withAnimation(.snappy) { modeRaw = item.rawValue }
+                } label: {
+                    Text(L(item.label))
+                        .scaledFont(size: 13, weight: selected ? .semibold : .medium)
+                        .foregroundStyle(selected ? Color(hex: 0xF2C14E) : .white.opacity(0.75))
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 34)
+                        .background(selected ? AnyShapeStyle(.white.opacity(0.14)) : AnyShapeStyle(.clear), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(selected ? .isSelected : [])
+            }
+        }
+        .padding(3)
+        .background(.black.opacity(0.35), in: Capsule())
+    }
+
+    private var modeHint: String {
+        switch mode {
+        case .smart: return L("Words use the dictionary. Sentences are translated in full.")
+        case .text: return L("Every line is translated in full, in order.")
+        case .dictionary: return L("Tap any word for its dictionary meaning. Works offline.")
+        }
     }
 
     private var shutterBar: some View {
-        VStack(spacing: 10) {
-            if camera.hasCamera && !permissionDenied {
-                Text(L("Hold the page flat and fill the frame."))
-                    .scaledFont(size: 13)
-                    .foregroundStyle(.white.opacity(0.75))
-            }
-            Button {
-                Haptics.medium()
-                camera.capture()
-            } label: {
-                ZStack {
-                    Circle().strokeBorder(.white, lineWidth: 4).frame(width: 76, height: 76)
-                    Circle().fill(.white).frame(width: 60, height: 60)
+        VStack(spacing: 14) {
+            modePicker
+            Text(modeHint)
+                .scaledFont(size: 12)
+                .foregroundStyle(.white.opacity(0.7))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+            HStack {
+                circleButton("photo.on.rectangle", label: L("Choose a photo")) {
+                    showPicker = true
                 }
+                .frame(maxWidth: .infinity)
+
+                Button {
+                    Haptics.medium()
+                    if !reduceMotion {
+                        withAnimation(.easeOut(duration: 0.08)) { shutterFlash = true }
+                        withAnimation(.easeIn(duration: 0.25).delay(0.08)) { shutterFlash = false }
+                    }
+                    camera.capture()
+                } label: {
+                    ZStack {
+                        Circle().strokeBorder(.white, lineWidth: 4).frame(width: 78, height: 78)
+                        Circle().fill(.white).frame(width: 62, height: 62)
+                    }
+                }
+                .buttonStyle(PressableButtonStyle())
+                .disabled(!camera.hasCamera || permissionDenied)
+                .opacity(!camera.hasCamera || permissionDenied ? 0.4 : 1)
+                .accessibilityLabel(L("Take photo"))
+
+                Group {
+                    if camera.canFlip && !permissionDenied {
+                        circleButton("arrow.triangle.2.circlepath.camera", label: L("Flip camera")) {
+                            camera.flip()
+                        }
+                    } else {
+                        Color.clear.frame(width: 44, height: 44)
+                    }
+                }
+                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(!camera.hasCamera || permissionDenied)
-            .accessibilityLabel(L("Take photo"))
+            .padding(.horizontal, 24)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 20)
-        .background(.black.opacity(0.55))
+        .padding(.top, 16)
+        .padding(.bottom, 12)
     }
 
     private var noCamera: some View {
@@ -176,6 +284,7 @@ struct CameraTranslateView: View {
             Image(systemName: permissionDenied ? "camera.badge.ellipsis" : "camera.on.rectangle")
                 .font(.system(size: 40))
                 .foregroundStyle(.white.opacity(0.6))
+                .accessibilityHidden(true)
             Text(L(permissionDenied
                 ? "Camera access is off. Turn it on in Settings, or choose a photo from your library."
                 : "No camera on this device. Choose a photo from your library instead."))
@@ -183,12 +292,20 @@ struct CameraTranslateView: View {
                 .foregroundStyle(.white.opacity(0.85))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
+            if permissionDenied, let url = URL(string: UIApplication.openSettingsURLString) {
+                Link(L("Open Settings"), destination: url)
+                    .scaledFont(size: 16, weight: .semibold)
+                    .foregroundStyle(Self.scanBackground)
+                    .padding(.horizontal, 20)
+                    .frame(minHeight: 44)
+                    .background(.white, in: Capsule())
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(hex: 0x14172B))
     }
 
-    // MARK: - Reading and translating
+    // MARK: - Result
 
     private func loadLibraryPhoto(_ item: PhotosPickerItem) {
         Task {
@@ -201,44 +318,39 @@ struct CameraTranslateView: View {
         }
     }
 
-    private func translatedView(_ image: UIImage) -> some View {
+    private func resultView(_ image: UIImage) -> some View {
         VStack(spacing: 0) {
             topBar
             ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(maxHeight: 260)
-                        .clipShape(.rect(cornerRadius: 14))
-                        .frame(maxWidth: .infinity)
-                        .opacity(0.9)
+                VStack(alignment: .leading, spacing: 12) {
+                    ZStack {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFit()
+                            .clipShape(.rect(cornerRadius: 16))
+                        ScanFrame(locked: locked, active: isReading, reduceMotion: reduceMotion, accent: theme.colors.primary)
+                            .padding(10)
+                            .allowsHitTesting(false)
+                    }
+                    .frame(maxHeight: 280)
+                    .frame(maxWidth: .infinity)
 
-                    if isReading && lines.isEmpty {
-                        HStack(spacing: 10) {
-                            TypingDotsIndicator(color: Color(hex: 0x00F0FF), dotSize: 8)
-                            Text(L("Reading the photo…"))
-                                .scaledFont(size: 15)
-                                .foregroundStyle(.white.opacity(0.8))
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 80)
-                    } else if let errorText {
+                    statusRow
+
+                    if let errorText {
                         Text(errorText)
                             .scaledFont(size: 15, weight: .medium)
-                            .foregroundStyle(Color(hex: 0xFFD000))
+                            .foregroundStyle(Color(hex: 0xF2C14E))
                             .multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity, minHeight: 60)
                     }
 
                     ForEach(lines) { line in
-                        lineCard(line)
-                    }
-
-                    if !lines.isEmpty && translatingLineId == nil && !isReading && errorText == nil {
-                        Text(L("Exports show which parts are verified and which are AI."))
-                            .scaledFont(size: 12)
-                            .foregroundStyle(.white.opacity(0.55))
-                            .frame(maxWidth: .infinity)
+                        if mode == .dictionary {
+                            wordLine(line)
+                        } else {
+                            lineCard(line)
+                        }
                     }
 
                     if !lines.isEmpty || errorText != nil {
@@ -247,46 +359,96 @@ struct CameraTranslateView: View {
                 }
                 .padding(16)
                 .padding(.bottom, 24)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity)
             }
             .scrollIndicators(.hidden)
         }
-        .background(Color(hex: 0x14172B).ignoresSafeArea())
-        .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder
+    private var statusRow: some View {
+        if isReading {
+            HStack(spacing: 10) {
+                TypingDotsIndicator(color: Self.mint, dotSize: 8)
+                Text(L("Reading the photo…"))
+                    .scaledFont(size: 15)
+                    .foregroundStyle(.white.opacity(0.8))
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+        } else if locked {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundStyle(Self.mint)
+                Text(lines.count == 1 ? L("1 line found") : String(format: L("%d lines found"), lines.count))
+                    .scaledFont(size: 13, weight: .semibold)
+                    .foregroundStyle(Self.mint)
+                Spacer()
+                Text(L(mode.label))
+                    .scaledFont(size: 12, weight: .medium)
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+            .accessibilityElement(children: .combine)
+        }
     }
 
     private var bottomActions: some View {
-        HStack(spacing: 12) {
-            Button {
-                Haptics.light()
-                retake()
-            } label: {
-                Text(L("Retake"))
-                    .scaledFont(size: 16, weight: .semibold)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(.white.opacity(0.14), in: Capsule())
+        VStack(spacing: 10) {
+            if mode != .dictionary && lines.contains(where: { $0.translation != nil }) {
+                Button {
+                    Haptics.success()
+                    UIPasteboard.general.string = joinedResult
+                    copiedAll = true
+                    Task {
+                        try? await Task.sleep(for: .seconds(1.6))
+                        copiedAll = false
+                    }
+                } label: {
+                    Label(copiedAll ? L("Copied") : L("Copy all"), systemImage: copiedAll ? "checkmark" : "doc.on.doc")
+                        .scaledFont(size: 16, weight: .semibold)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(.white.opacity(0.1), in: Capsule())
+                        .overlay(Capsule().strokeBorder(.white.opacity(0.2), lineWidth: 1))
+                }
+                .buttonStyle(PressableButtonStyle())
+                .contentTransition(.symbolEffect(.replace))
             }
-            .buttonStyle(PressableButtonStyle())
+            HStack(spacing: 12) {
+                Button {
+                    Haptics.light()
+                    retake()
+                } label: {
+                    Text(L("Retake"))
+                        .scaledFont(size: 16, weight: .semibold)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(.white.opacity(0.14), in: Capsule())
+                }
+                .buttonStyle(PressableButtonStyle())
 
-            Button {
-                Haptics.success()
-                onFinish?(
-                    lines.compactMap { line -> String? in
-                        line.translation.map { "\(line.source) → \($0)" }
-                    }.joined(separator: "\n")
-                )
-                dismiss()
-            } label: {
-                Text(L("Done"))
-                    .scaledFont(size: 16, weight: .semibold)
-                    .foregroundStyle(Color(hex: 0x0B1020))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(Color(hex: 0x00F0FF), in: Capsule())
+                Button {
+                    Haptics.success()
+                    onFinish?(joinedResult)
+                    dismiss()
+                } label: {
+                    Text(L("Done"))
+                        .scaledFont(size: 16, weight: .semibold)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                        .background(theme.colors.primary, in: Capsule())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .disabled(translatingLineId != nil || isReading)
             }
-            .buttonStyle(PressableButtonStyle())
-            .disabled(translatingLineId != nil || isReading)
         }
         .padding(.top, 6)
+    }
+
+    private var joinedResult: String {
+        lines.compactMap { line -> String? in
+            line.translation.map { "\(line.source) → \($0)" }
+        }.joined(separator: "\n")
     }
 
     private func lineCard(_ line: CameraLine) -> some View {
@@ -298,19 +460,19 @@ struct CameraTranslateView: View {
                     .lineLimit(3)
                 Spacer()
                 if translatingLineId == line.id {
-                    ProgressView().tint(Color(hex: 0x00F0FF))
+                    ProgressView().tint(Self.mint)
                 }
             }
             if let translation = line.translation {
-                HStack(spacing: 8) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(translation)
                         .scaledFont(size: 17, weight: .medium)
                         .foregroundStyle(.white)
                         .textSelection(.enabled)
+                    Spacer(minLength: 0)
                     if let sourceKind = line.sourceKind {
                         SourceBadge(source: sourceKind)
                     }
-                    Spacer()
                     Button {
                         Haptics.light()
                         UIPasteboard.general.string = translation
@@ -322,15 +484,92 @@ struct CameraTranslateView: View {
                     }
                     .accessibilityLabel(L("Copy"))
                 }
-            } else {
-                Text(L("Tap to see the meaning"))
-                    .scaledFont(size: 13)
-                    .foregroundStyle(.white.opacity(0.5))
             }
         }
         .padding(12)
-        .background(.white.opacity(0.08), in: .rect(cornerRadius: 14))
-        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.18), lineWidth: 1) }
+        .background(.white.opacity(0.07), in: .rect(cornerRadius: 14))
+        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(.white.opacity(0.14), lineWidth: 1) }
+        .transition(.opacity.combined(with: .move(edge: .bottom)))
+    }
+
+    /// Dictionary mode: each word on the line is a tappable chip.
+    private func wordLine(_ line: CameraLine) -> some View {
+        FlowRow(spacing: 6) {
+            ForEach(Array(Self.words(in: line.source).enumerated()), id: \.offset) { _, word in
+                let known = Self.meanings(for: word, zomiToEnglish: isZomiToEnglish) != nil
+                Button {
+                    Haptics.light()
+                    selectedWord = WordMeaning(word: word, meanings: Self.meanings(for: word, zomiToEnglish: isZomiToEnglish) ?? [])
+                } label: {
+                    Text(word)
+                        .scaledFont(size: 15, weight: .medium)
+                        .foregroundStyle(known ? .white : .white.opacity(0.55))
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 36)
+                        .background(known ? Self.mint.opacity(0.16) : .white.opacity(0.06), in: .rect(cornerRadius: 10))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 10)
+                                .strokeBorder(known ? Self.mint.opacity(0.5) : .white.opacity(0.12), lineWidth: 1)
+                        }
+                }
+                .buttonStyle(PressableButtonStyle())
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white.opacity(0.05), in: .rect(cornerRadius: 14))
+    }
+
+    private func wordSheet(_ word: WordMeaning) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Text(word.word)
+                    .scaledFont(size: 22, weight: .semibold)
+                    .foregroundStyle(theme.colors.text)
+                Spacer()
+                if !word.meanings.isEmpty {
+                    SourceBadge(source: .verified)
+                }
+            }
+            if word.meanings.isEmpty {
+                Text(L("This word isn't in the dictionary yet. Switch to Smart or Text to translate the whole line."))
+                    .scaledFont(size: 15)
+                    .foregroundStyle(theme.colors.textSecondary)
+            } else {
+                ForEach(word.meanings, id: \.self) { meaning in
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        Circle().fill(theme.colors.primary).frame(width: 6, height: 6)
+                        Text(meaning)
+                            .scaledFont(size: 17)
+                            .foregroundStyle(theme.colors.text)
+                            .textSelection(.enabled)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(theme.colors.background.ignoresSafeArea())
+        .preferredColorScheme(theme.preferredColorScheme)
+    }
+
+    static func words(in line: String) -> [String] {
+        line.split(whereSeparator: { $0.isWhitespace })
+            .map { $0.trimmingCharacters(in: .punctuationCharacters.union(.symbols)) }
+            .filter { !$0.isEmpty }
+    }
+
+    /// Verified dictionary meanings for one word, on the device.
+    static func meanings(for word: String, zomiToEnglish: Bool) -> [String]? {
+        if let hit = DictionaryData.instantTranslation(word, zomiToEnglish: zomiToEnglish) {
+            return [hit.text] + hit.alternatives
+        }
+        // The other direction too: a sign can mix both languages.
+        if let hit = DictionaryData.instantTranslation(word, zomiToEnglish: !zomiToEnglish) {
+            return [hit.text] + hit.alternatives
+        }
+        return nil
     }
 
     // MARK: - Pipeline
@@ -340,6 +579,7 @@ struct CameraTranslateView: View {
         lines = []
         errorText = nil
         capturedImage = nil
+        isReading = false
         translatingLineId = nil
     }
 
@@ -361,9 +601,13 @@ struct CameraTranslateView: View {
                     base64: jpeg.base64EncodedString()
                 )
                 guard !Task.isCancelled else { return }
-                isReading = false
-                lines = result.lines.map { CameraLine(source: $0, translation: nil, sourceKind: nil) }
-                await translateLines()
+                withAnimation(.easeOut(duration: 0.3)) {
+                    isReading = false
+                    lines = result.lines.map { CameraLine(source: $0, translation: nil, sourceKind: nil) }
+                }
+                if mode != .dictionary {
+                    await translateLines()
+                }
             } catch let error as MediaService.MediaError {
                 guard !Task.isCancelled else { return }
                 isReading = false
@@ -397,6 +641,15 @@ struct CameraTranslateView: View {
         let to = isZomiToEnglish ? "english" : "zomi"
         for i in lines.indices {
             if Task.isCancelled { return }
+            // Smart mode: words and short labels come straight from the verified dictionary.
+            if mode == .smart,
+               let hit = DictionaryData.instantTranslation(lines[i].source, zomiToEnglish: isZomiToEnglish) {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    lines[i].translation = hit.text
+                    lines[i].sourceKind = .verified
+                }
+                continue
+            }
             translatingLineId = lines[i].id
             var finished: (text: String, source: ResultSource)? = nil
             for await event in service.stream(
@@ -416,10 +669,113 @@ struct CameraTranslateView: View {
                 }
             }
             if Task.isCancelled { return }
-            lines[i].translation = finished?.text
-            lines[i].sourceKind = finished?.source
+            withAnimation(.easeOut(duration: 0.2)) {
+                lines[i].translation = finished?.text
+                lines[i].sourceKind = finished?.source
+            }
         }
         translatingLineId = nil
+    }
+}
+
+// MARK: - Scan frame
+
+/// Corner brackets with a laser line. The laser sweeps while reading, then
+/// stops and turns mint once text is locked in. Reduce Motion pulses instead.
+struct ScanFrame: View {
+    let locked: Bool
+    let active: Bool
+    let reduceMotion: Bool
+    let accent: Color
+
+    var body: some View {
+        let color = locked ? CameraTranslateView.mint : accent
+        GeometryReader { proxy in
+            let size = proxy.size
+            ZStack {
+                Brackets()
+                    .stroke(color, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    .shadow(color: color.opacity(0.45), radius: 6)
+
+                if locked {
+                    laser(color: color, width: size.width)
+                        .position(x: size.width / 2, y: size.height / 2)
+                        .transition(.opacity)
+                } else if active {
+                    if reduceMotion {
+                        PulsingLaser(color: color, width: size.width)
+                            .position(x: size.width / 2, y: size.height / 2)
+                    } else {
+                        TimelineView(.animation) { context in
+                            let t = context.date.timeIntervalSinceReferenceDate
+                            let phase = (sin(t * 2.2) + 1) / 2
+                            laser(color: color, width: size.width)
+                                .position(x: size.width / 2, y: 14 + phase * (size.height - 28))
+                        }
+                    }
+                }
+            }
+            .animation(.easeOut(duration: 0.3), value: locked)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func laser(color: Color, width: CGFloat) -> some View {
+        ZStack {
+            Capsule()
+                .fill(color.opacity(0.25))
+                .frame(width: width - 24, height: 14)
+                .blur(radius: 6)
+            Capsule()
+                .fill(LinearGradient(colors: [color.opacity(0), color, color.opacity(0)], startPoint: .leading, endPoint: .trailing))
+                .frame(width: width - 24, height: 2.5)
+        }
+    }
+}
+
+private struct PulsingLaser: View {
+    let color: Color
+    let width: CGFloat
+    @State private var on = false
+
+    var body: some View {
+        Capsule()
+            .fill(color)
+            .frame(width: width - 24, height: 2.5)
+            .opacity(on ? 1 : 0.35)
+            .onAppear {
+                withAnimation(.easeInOut(duration: 1.1).repeatForever(autoreverses: true)) { on = true }
+            }
+    }
+}
+
+/// Four rounded corner brackets.
+private struct Brackets: Shape {
+    func path(in rect: CGRect) -> Path {
+        let arm = min(rect.width, rect.height) * 0.14
+        let r: CGFloat = 14
+        var p = Path()
+        // Top left
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY + arm))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
+        p.addQuadCurve(to: CGPoint(x: rect.minX + r, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.minX + arm, y: rect.minY))
+        // Top right
+        p.move(to: CGPoint(x: rect.maxX - arm, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + r), control: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + arm))
+        // Bottom right
+        p.move(to: CGPoint(x: rect.maxX, y: rect.maxY - arm))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
+        p.addQuadCurve(to: CGPoint(x: rect.maxX - r, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.maxX - arm, y: rect.maxY))
+        // Bottom left
+        p.move(to: CGPoint(x: rect.minX + arm, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
+        p.addQuadCurve(to: CGPoint(x: rect.minX, y: rect.maxY - r), control: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - arm))
+        return p
     }
 }
 
@@ -431,16 +787,23 @@ struct CameraTranslateView: View {
 @Observable
 final class CameraController {
     private(set) var hasCamera = true
+    private(set) var accessDenied = false
     private(set) var session = AVCaptureSession()
+    private(set) var hasFlash = false
+    private(set) var canFlip = false
+    var flashOn = false
 
     private let output = AVCapturePhotoOutput()
     private var configured = false
+    private var input: AVCaptureDeviceInput?
+    private var position: AVCaptureDevice.Position = .back
 
     func start(onReady: @escaping (Bool) -> Void) {
         Task {
             let status = AVCaptureDevice.authorizationStatus(for: .video)
             if status == .denied || status == .restricted {
                 hasCamera = false
+                accessDenied = true
                 onReady(false)
                 return
             }
@@ -448,6 +811,7 @@ final class CameraController {
                 let granted = await AVCaptureDevice.requestAccess(for: .video)
                 guard granted else {
                     hasCamera = false
+                    accessDenied = true
                     onReady(false)
                     return
                 }
@@ -477,14 +841,19 @@ final class CameraController {
         }
     }
 
-    private func configureIfNeeded() -> Bool {
-        guard !configured else { return true }
+    private func device(for position: AVCaptureDevice.Position) -> AVCaptureDevice? {
         let discovery = AVCaptureDevice.DiscoverySession(
             deviceTypes: [.builtInWideAngleCamera, .external],
             mediaType: .video,
-            position: .back
+            position: position
         )
-        guard let device = discovery.devices.first else { return false }
+        return discovery.devices.first
+            ?? AVCaptureDevice.DiscoverySession(deviceTypes: [.external], mediaType: .video, position: .unspecified).devices.first
+    }
+
+    private func configureIfNeeded() -> Bool {
+        guard !configured else { return true }
+        guard let device = device(for: position) else { return false }
         do {
             let input = try AVCaptureDeviceInput(device: device)
             session.beginConfiguration()
@@ -492,16 +861,50 @@ final class CameraController {
             if session.canAddInput(input) { session.addInput(input) }
             if session.canAddOutput(output) { session.addOutput(output) }
             session.commitConfiguration()
+            self.input = input
             configured = true
+            hasFlash = device.hasFlash
+            canFlip = AVCaptureDevice.DiscoverySession(
+                deviceTypes: [.builtInWideAngleCamera],
+                mediaType: .video,
+                position: .front
+            ).devices.first != nil && device.position == .back
             return true
         } catch {
             return false
         }
     }
 
+    /// Switches between the back and front cameras.
+    func flip() {
+        guard configured, let current = input else { return }
+        let next: AVCaptureDevice.Position = position == .back ? .front : .back
+        guard let device = AVCaptureDevice.DiscoverySession(
+            deviceTypes: [.builtInWideAngleCamera],
+            mediaType: .video,
+            position: next
+        ).devices.first,
+              let newInput = try? AVCaptureDeviceInput(device: device) else { return }
+        session.beginConfiguration()
+        session.removeInput(current)
+        if session.canAddInput(newInput) {
+            session.addInput(newInput)
+            input = newInput
+            position = next
+            hasFlash = device.hasFlash
+        } else {
+            session.addInput(current)
+        }
+        session.commitConfiguration()
+        canFlip = true
+    }
+
     func capture() {
         guard configured else { return }
         let settings = AVCapturePhotoSettings()
+        if flashOn && hasFlash && output.supportedFlashModes.contains(.on) {
+            settings.flashMode = .on
+        }
         let delegate = PhotoCaptureDelegate { [weak self] image in
             Task { @MainActor in
                 self?.onPhoto?(image)

@@ -38,13 +38,13 @@ const PRONUNCIATION_RULES: PronunciationRule[] = [
   { letter: 'Ng', sound: 'ng', example: 'sing', zomiWord: 'Nga (five)' },
   { letter: 'Kh', sound: 'k + h', example: 'blockhead', zomiWord: 'Khat (one)' },
   { letter: 'Th', sound: 'th', example: 'think', zomiWord: 'Thum (three)' },
-  { letter: 'Z', sound: 'z', example: 'zoo', zomiWord: 'Zuang (go)' },
+  { letter: 'Z', sound: 'z', example: 'zoo', zomiWord: 'Zan (night)' },
   { letter: 'P', sound: 'p', example: 'pen', zomiWord: 'Pa (father)' },
 ];
 
 const TONE_GUIDELINES = [
-  { title: 'High Tone', description: 'Voice rises, like asking a question', example: 'An kidah?' },
-  { title: 'Mid Tone', description: 'Normal speaking pitch', example: 'Maw ka' },
+  { title: 'High Tone', description: 'Voice rises, like asking a question', example: 'Na dam hiam?' },
+  { title: 'Mid Tone', description: 'Normal speaking pitch', example: 'Ka dam hi' },
   { title: 'Low Tone', description: 'Voice drops slightly', example: 'Lungdam' },
   { title: 'Falling Tone', description: 'Start high, end low', example: 'Innkuan' },
 ];

@@ -37,6 +37,14 @@ struct SettingsView: View {
                         }
                     }
 
+                    section("Appearance") {
+                        GlassCard(padding: 0, colors: colors, isDark: true) {
+                            NavigationLink { AppearanceView() } label: {
+                                settingsRow(icon: theme.isChristmasSeason ? "tree" : "paintpalette", tint: colors.primary, background: colors.primary.opacity(0.12), title: "Theme")
+                            }
+                        }
+                    }
+
                     section("Account") {
                         AccountCard()
                     }
@@ -83,7 +91,7 @@ struct SettingsView: View {
                                 Button {
                                     showResetConfirm = true
                                 } label: {
-                                    settingsRow(icon: "trash", tint: Color(hex: 0xFF6B6B), background: Color(hex: 0xFF5A5A, alpha: 0.18), title: "Clear history", chevron: false)
+                                    settingsRow(icon: "trash", tint: ThemeColors.current.error, background: ThemeColors.current.error.opacity(0.18), title: "Clear history", chevron: false)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -135,7 +143,7 @@ struct SettingsView: View {
         HStack(spacing: 14) {
             HeaderIconTile(
                 systemImage: "gearshape",
-                gradient: [Color(hex: 0x6C5CE7, alpha: 0.4), Color(hex: 0x00D9FF, alpha: 0.4)],
+                gradient: [ThemeColors.current.tertiary.opacity(0.4), ThemeColors.current.primary.opacity(0.4)],
                 borderColor: colors.glassBorder
             )
             .accessibilityHidden(true)

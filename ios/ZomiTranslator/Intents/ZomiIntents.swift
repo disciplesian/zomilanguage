@@ -118,7 +118,7 @@ struct ZomiShortcuts: AppShortcutsProvider {
                 "\(.applicationName) translate",
             ],
             shortTitle: "Translate",
-            systemImageName: "character.bubble"
+            systemImageName: "translate"
         )
         AppShortcut(
             intent: WordOfDayIntent(),

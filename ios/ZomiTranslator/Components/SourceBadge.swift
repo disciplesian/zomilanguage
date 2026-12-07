@@ -22,9 +22,9 @@ struct SourceBadge: View {
 
     private var tint: Color {
         switch source {
-        case .verified: Color(hex: 0x4DE8C2)
-        case .ai: Color(hex: 0xFFB547)
-        case .offline: Color(hex: 0xA9B4C8)
+        case .verified: ThemeColors.current.success
+        case .ai: ThemeColors.current.isDark ? Color(hex: 0xE6B34A) : Color(hex: 0x9A6A0E)
+        case .offline: ThemeColors.current.textMuted
         }
     }
 

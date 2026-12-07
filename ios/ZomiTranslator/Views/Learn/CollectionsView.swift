@@ -193,7 +193,7 @@ struct CollectionDetailView: View {
                     } label: {
                         Label(L("Practise"), systemImage: "rectangle.on.rectangle.angled")
                             .scaledFont(size: 16, weight: .semibold)
-                            .foregroundStyle(Color(hex: 0x0B1020))
+                            .foregroundStyle(ThemeColors.current.onPrimary)
                             .frame(maxWidth: .infinity, minHeight: 50)
                             .background(tint, in: .rect(cornerRadius: 14))
                     }

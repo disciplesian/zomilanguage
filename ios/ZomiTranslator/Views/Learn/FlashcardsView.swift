@@ -40,7 +40,7 @@ struct FlashcardsView: View {
 
     private var tint: Color {
         switch deck {
-        case .review: Color(hex: 0x00F0FF)
+        case .review: ThemeColors.current.primary
         case .topic(let id): Color(hexString: LearnLibrary.topic(id)?.color ?? "#00F0FF")
         }
     }
@@ -206,7 +206,7 @@ struct CardDeckView: View {
         } label: {
             Label(title, systemImage: symbol)
                 .scaledFont(size: 16, weight: .semibold)
-                .foregroundStyle(Color(hex: 0x0B1020))
+                .foregroundStyle(ThemeColors.current.onPrimary)
                 .frame(maxWidth: .infinity, minHeight: 50)
                 .background(fill, in: .rect(cornerRadius: 14))
         }

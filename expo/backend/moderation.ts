@@ -75,6 +75,32 @@ async function submitter(c: Context, bodyAnonymousId: unknown, deps: ModerationD
   return { blocked: false as const, auth, id };
 }
 
+/** Contact form: at most 5 messages an hour per person, and no repeats. */
+const CONTACT_PER_HOUR = 5;
+const contactHits = new Map<string, { at: number; hash: string }[]>();
+
+function contactCheck(keys: string[], message: string): "ok" | "rate_limited" | "duplicate" {
+  const now = Date.now();
+  const hash = message.toLowerCase().replace(/\s+/g, " ").trim();
+  const active = keys.filter(Boolean);
+  for (const key of active) {
+    const list = (contactHits.get(key) ?? []).filter((h) => now - h.at < 3_600_000);
+    contactHits.set(key, list);
+    if (list.length >= CONTACT_PER_HOUR) return "rate_limited";
+    if (list.some((h) => h.hash === hash)) return "duplicate";
+  }
+  for (const key of active) contactHits.get(key)?.push({ at: now, hash });
+  return "ok";
+}
+
+const CONTACT_TOPICS: Record<string, { label: string; type: string }> = {
+  translation_fix: { label: "Translation fix", type: "translation" },
+  question: { label: "Question", type: "general" },
+  bug: { label: "Bug", type: "bug" },
+  partnership: { label: "Church or school partnership", type: "feature" },
+  other: { label: "Other", type: "general" },
+};
+
 /** Lets the owner know a new feedback message arrived (best effort). */
 async function notifyFeedback(type: string, title: string, content: string, email: string): Promise<void> {
   const base = (process.env.EXPO_PUBLIC_TOOLKIT_URL ?? "").replace(/\/$/, "");
@@ -228,6 +254,61 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
       return c.json({ ok: true, id: res?.id ?? null });
     } catch (err) {
       return errorResponse(c, err, "feedback_failed");
+    }
+  });
+
+  /**
+   * Built-in contact form. Saved to the feedback inbox first, then emailed to
+   * the owner. A hidden field traps bots; links and repeats are refused.
+   */
+  app.post("/contact", async (c) => {
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body) return c.json({ error: "invalid_json" }, 400);
+    // Bots fill every field: answer as if it worked and keep nothing.
+    if (str(body.website, 200)) return c.json({ ok: true, id: null });
+    const who = await submitter(c, body.anonymousId, deps);
+    if (who.blocked) return c.json({ error: "blocked" }, 403);
+    if (!who.id) return c.json({ error: "missing_device" }, 400);
+
+    const topic = CONTACT_TOPICS[String(body.topic)] ?? CONTACT_TOPICS.other;
+    const message = str(body.message, 4000);
+    if (message.length < 5) return c.json({ error: "missing_value" }, 400);
+    if ((message.match(/https?:\/\/|www\./gi) ?? []).length > 2) return c.json({ error: "too_many_links" }, 400);
+    const name = str(body.name, 120);
+    const email = who.auth?.email ?? str(body.email, 200);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return c.json({ error: "invalid_email" }, 400);
+
+    const networkId =
+      (c.req.header("cf-connecting-ip") ?? "").trim() ||
+      (c.req.header("x-forwarded-for") ?? "").split(",")[0].trim();
+    const check = contactCheck([`c:${who.id}`, networkId ? `cn:${networkId}` : ""], message);
+    if (check !== "ok") return c.json({ error: check }, check === "rate_limited" ? 429 : 409);
+
+    const sourceText = str(body.sourceText, 1000);
+    const translatedText = str(body.translatedText, 1000);
+    const parts = [message];
+    if (sourceText || translatedText) {
+      parts.push("", `From the screen: ${sourceText || "(none)"}`, `Current translation: ${translatedText || "(none)"}`);
+    }
+    if (name) parts.push("", `Name: ${name}`);
+    const content = parts.join("\n");
+    const title = `${topic.label}${name ? ` from ${name}` : ""}`.slice(0, 200);
+    try {
+      const db = await getDB();
+      const res = await db.rpc<{ id: string }>("submit_feedback", {
+        p_user_id: who.id,
+        p_contact_email: email,
+        p_type: topic.type,
+        p_title: title,
+        p_content: content,
+        p_device_info: str(body.deviceInfo, 300),
+        p_app_version: str(body.appVersion, 40),
+      });
+      background(c, notifyFeedback(`Contact: ${topic.label}`, title, content, email));
+      background(c, notifyStaff("feedback", "New message", "A new message is in the contact inbox.", "feedback"));
+      return c.json({ ok: true, id: res?.id ?? null });
+    } catch (err) {
+      return errorResponse(c, err, "contact_failed");
     }
   });
 

@@ -72,7 +72,7 @@ struct DocumentsView: View {
         VStack(spacing: 18) {
             HeaderIconTile(
                 systemImage: "doc.richtext",
-                gradient: [Color(hex: 0x00F0FF, alpha: 0.4), Color(hex: 0x8C5CFF, alpha: 0.4)],
+                gradient: [ThemeColors.current.primary.opacity(0.4), ThemeColors.current.tertiary.opacity(0.4)],
                 borderColor: colors.glassBorder
             )
             .accessibilityHidden(true)
@@ -175,7 +175,7 @@ struct DocumentsView: View {
                 } label: {
                     Text(L("Add a document"))
                         .scaledFont(size: 16, weight: .semibold)
-                        .foregroundStyle(Color(hex: 0x0B1020))
+                        .foregroundStyle(ThemeColors.current.onPrimary)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .background(colors.primary, in: Capsule())
                 }
@@ -207,7 +207,7 @@ struct DocumentsView: View {
                         if document.sectionsDone < document.sectionCount {
                             Text(L("Translate"))
                                 .scaledFont(size: 12, weight: .semibold)
-                                .foregroundStyle(Color(hex: 0x0B1020))
+                                .foregroundStyle(ThemeColors.current.onPrimary)
                                 .padding(.horizontal, 10)
                                 .padding(.vertical, 4)
                                 .background(colors.primary, in: Capsule())
@@ -232,7 +232,7 @@ struct DocumentsView: View {
                     }
                     if document.sectionCount > 0 {
                         ProgressView(value: Double(document.sectionsDone), total: Double(document.sectionCount))
-                            .tint(Color(hex: 0x4DE8C2))
+                            .tint(ThemeColors.current.success)
                             .accessibilityHidden(true)
                     }
                 }
@@ -402,7 +402,7 @@ struct NewDocumentSheet: View {
         } label: {
             Text(title)
                 .scaledFont(size: 15, weight: selected ? .semibold : .regular)
-                .foregroundStyle(selected ? Color(hex: 0x0B1020) : colors.text)
+                .foregroundStyle(selected ? ThemeColors.current.onPrimary : colors.text)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(selected ? AnyShapeStyle(colors.primary) : AnyShapeStyle(.clear), in: Capsule())
         }
@@ -429,7 +429,7 @@ struct NewDocumentSheet: View {
                             .scaledFont(size: 12, weight: .medium)
                             .multilineTextAlignment(.center)
                     }
-                    .foregroundStyle(source == tab ? Color(hex: 0x0B1020) : colors.text)
+                    .foregroundStyle(source == tab ? ThemeColors.current.onPrimary : colors.text)
                     .frame(maxWidth: .infinity, minHeight: 72)
                     .background(source == tab ? colors.primary.opacity(0.85) : colors.surface, in: .rect(cornerRadius: 14))
                     .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(colors.glassBorder, lineWidth: 1) }
@@ -480,7 +480,7 @@ struct NewDocumentSheet: View {
                     ) {
                         Text(L("Choose photos"))
                             .scaledFont(size: 16, weight: .semibold)
-                            .foregroundStyle(Color(hex: 0x0B1020))
+                            .foregroundStyle(ThemeColors.current.onPrimary)
                             .frame(minWidth: 160, minHeight: 48)
                             .background(colors.primary, in: Capsule())
                     }
@@ -491,7 +491,7 @@ struct NewDocumentSheet: View {
                     } label: {
                         Text(L("Choose a file"))
                             .scaledFont(size: 16, weight: .semibold)
-                            .foregroundStyle(Color(hex: 0x0B1020))
+                            .foregroundStyle(ThemeColors.current.onPrimary)
                             .frame(minWidth: 160, minHeight: 48)
                             .background(colors.primary, in: Capsule())
                     }
@@ -541,11 +541,11 @@ struct NewDocumentSheet: View {
         } label: {
             HStack(spacing: 8) {
                 if isCreating {
-                    ProgressView().tint(Color(hex: 0x0B1020))
+                    ProgressView().tint(ThemeColors.current.onPrimary)
                 }
                 Text(L("Add to my library"))
                     .scaledFont(size: 16, weight: .semibold)
-                    .foregroundStyle(Color(hex: 0x0B1020))
+                    .foregroundStyle(ThemeColors.current.onPrimary)
             }
             .frame(maxWidth: .infinity, minHeight: 48)
             .background(canCreate ? colors.primary : colors.surface, in: Capsule())

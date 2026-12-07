@@ -1,6 +1,8 @@
 import SwiftUI
 
-/// Card color variants matching the Expo GlassCard component.
+/// Card tint variants. Names are kept from the original design; each one maps
+/// to a theme color: cyan → primary, pink → hibiscus, yellow → gold,
+/// purple → tertiary, green → verified green.
 enum GlassVariant {
     case standard
     case cyan
@@ -9,22 +11,14 @@ enum GlassVariant {
     case purple
     case green
 
-    func gradientColors(_ isDark: Bool) -> [Color] {
+    func fill(_ colors: ThemeColors) -> Color {
         switch self {
-        case .cyan:
-            return [Color(hex: 0x00E5FF, alpha: 0.25), Color(hex: 0x00E5FF, alpha: 0.08)]
-        case .pink:
-            return [Color(hex: 0xFF4081, alpha: 0.25), Color(hex: 0xFF4081, alpha: 0.08)]
-        case .yellow:
-            return [Color(hex: 0xFFEA00, alpha: 0.25), Color(hex: 0xFFEA00, alpha: 0.08)]
-        case .purple:
-            return [Color(hex: 0x7C4DFF, alpha: 0.25), Color(hex: 0x7C4DFF, alpha: 0.08)]
-        case .green:
-            return [Color(hex: 0x00E676, alpha: 0.25), Color(hex: 0x00E676, alpha: 0.08)]
-        case .standard:
-            return isDark
-                ? [Color.white.opacity(0.15), Color.white.opacity(0.06)]
-                : [Color.white.opacity(0.75), Color.white.opacity(0.45)]
+        case .cyan: return colors.glassCyan
+        case .pink: return colors.glassPink
+        case .yellow: return colors.glassYellow
+        case .purple: return colors.glassPurple
+        case .green: return colors.glassGreen
+        case .standard: return .clear
         }
     }
 
@@ -38,27 +32,15 @@ enum GlassVariant {
         case .standard: return colors.glassBorder
         }
     }
-
-    func glowColor(_ colors: ThemeColors) -> Color {
-        switch self {
-        case .cyan: return colors.primary.opacity(0.5)
-        case .pink: return colors.secondary.opacity(0.5)
-        case .yellow: return colors.accent.opacity(0.5)
-        case .purple: return colors.tertiary.opacity(0.5)
-        case .green: return colors.success.opacity(0.5)
-        case .standard: return Color.white.opacity(0.1)
-        }
-    }
 }
 
-/// Frosted glass card with gradient tint, hairline border, and top highlight —
-/// visual clone of the Expo GlassCard.
+/// Solid card with a hairline border and a soft shadow. No blur, no glow.
+/// `isDark` is accepted for older call sites and ignored: the palette decides.
 struct GlassCard<Content: View>: View {
     let variant: GlassVariant
     let glow: Bool
     let padding: CGFloat
     let colors: ThemeColors
-    let isDark: Bool
     @ViewBuilder let content: () -> Content
 
     init(
@@ -73,7 +55,6 @@ struct GlassCard<Content: View>: View {
         self.glow = glow
         self.padding = padding
         self.colors = colors
-        self.isDark = isDark
         self.content = content
     }
 
@@ -82,70 +63,50 @@ struct GlassCard<Content: View>: View {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                LinearGradient(
-                    colors: variant.gradientColors(isDark),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                .background(.ultraThinMaterial.opacity(isDark ? 0.4 : 0.7))
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(colors.card)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(variant.fill(colors))
+                    }
             }
-            .overlay(alignment: .top) {
-                Rectangle()
-                    .fill(Color.white.opacity(isDark ? 0.2 : 0.6))
-                    .frame(height: 1)
-                    .padding(.horizontal, 20)
-            }
-            .clipShape(.rect(cornerRadius: 20))
             .overlay {
-                RoundedRectangle(cornerRadius: 20)
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
                     .strokeBorder(variant.borderColor(colors), lineWidth: 1)
             }
             .shadow(
-                color: glow ? variant.glowColor(colors).opacity(0.3) : .clear,
-                radius: glow ? 12 : 0,
-                y: glow ? 4 : 0
+                color: Color.black.opacity(colors.isDark ? 0.22 : (glow ? 0.08 : 0.05)),
+                radius: glow ? 14 : 8,
+                y: glow ? 6 : 3
             )
     }
 }
 
-/// Diagonal navy gradient background matching the Expo screens.
+/// Calm screen background: the theme canvas with a very soft vertical wash.
+/// `isDark` and `showOrbs` are accepted for older call sites and ignored.
 struct AppBackground: View {
     let colors: ThemeColors
     let isDark: Bool
     var showOrbs: Bool = false
 
-    var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: isDark
-                    ? [Color(hex: 0x2A2F45), Color(hex: 0x363D5A), Color(hex: 0x323854), Color(hex: 0x2A2F45)]
-                    : [colors.background, colors.backgroundSecondary, colors.background],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+    init(colors: ThemeColors, isDark: Bool = true, showOrbs: Bool = false) {
+        self.colors = colors
+        self.isDark = isDark
+        self.showOrbs = showOrbs
+    }
 
-            if showOrbs {
-                GeometryReader { geo in
-                    Circle()
-                        .fill(colors.tertiary)
-                        .frame(width: 350, height: 350)
-                        .opacity(0.15)
-                        .blur(radius: 40)
-                        .position(x: geo.size.width + 20, y: -40)
-                    Circle()
-                        .fill(colors.primary)
-                        .frame(width: 350, height: 350)
-                        .opacity(0.15)
-                        .blur(radius: 40)
-                        .position(x: -60, y: geo.size.height - 120)
-                }
-            }
-        }
+    var body: some View {
+        LinearGradient(
+            colors: [colors.background, colors.background, colors.backgroundSecondary],
+            startPoint: .top,
+            endPoint: .bottom
+        )
         .ignoresSafeArea()
     }
 }
 
-/// Reusable gradient icon tile used in screen headers.
+/// Small tinted icon tile used in screen headers.
+/// `gradient` is accepted for older call sites; the tile uses the theme.
 struct HeaderIconTile: View {
     let systemImage: String
     let gradient: [Color]
@@ -153,19 +114,25 @@ struct HeaderIconTile: View {
     var size: CGFloat = 54
 
     var body: some View {
-        LinearGradient(colors: gradient, startPoint: .topLeading, endPoint: .bottomTrailing)
+        let colors = ThemeColors.current
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .fill(colors.card)
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(colors.glassPink)
+            }
             .frame(width: size, height: size)
             .overlay {
                 Image(systemName: systemImage)
-                    .scaledFont(size: size * 0.45, weight: .semibold)
-                    .foregroundStyle(.white)
+                    .scaledFont(size: size * 0.42, weight: .semibold)
+                    .foregroundStyle(colors.secondary)
                     .allowsHitTesting(false)
             }
-            .clipShape(.rect(cornerRadius: 16))
             .overlay {
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(borderColor, lineWidth: 1)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(colors.glassBorder, lineWidth: 1)
             }
+            .accessibilityHidden(true)
     }
 }
 
@@ -174,9 +141,9 @@ struct PressableButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .contentShape(.rect)
-            .scaleEffect(configuration.isPressed ? 0.88 : 1)
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.94 : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
     }
 }
 

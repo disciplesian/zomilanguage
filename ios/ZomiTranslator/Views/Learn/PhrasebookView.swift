@@ -141,7 +141,7 @@ struct PhraseTopicView: View {
                     Haptics.light()
                     reveal(phrase)
                 } label: {
-                    Label(failed.contains(phrase.id) ? L("Try again") : L("Show in Zomi"), systemImage: "character.bubble")
+                    Label(failed.contains(phrase.id) ? L("Try again") : L("Show in Zomi"), systemImage: "translate")
                         .scaledFont(size: 15, weight: .semibold)
                         .foregroundStyle(colors.primary)
                         .padding(.horizontal, 14)

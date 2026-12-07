@@ -169,7 +169,7 @@ struct HistoryView: View {
                 } label: {
                     Text(L("Start translating"))
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color(hex: 0x0B1020))
+                        .foregroundStyle(ThemeColors.current.onPrimary)
                         .padding(.horizontal, 20)
                         .frame(minHeight: 44)
                         .background(colors.primary, in: Capsule())

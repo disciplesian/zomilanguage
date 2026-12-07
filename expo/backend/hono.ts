@@ -17,6 +17,7 @@ import {
   chatCompletionDirect,
   geminiConfigured,
   translationModelChain,
+  accurateTranslationModel,
   recordFirstTokenLatency,
   recordModelFailure,
   readFileText,
@@ -42,6 +43,7 @@ import {
   type Coverage,
   type Side,
 } from "./verifiedEngine";
+import { buildZomiRewritePrompt, checkZomiOutput, looksTruncated } from "./zomiGuard";
 import { parseSyncPush } from "./syncRules";
 import { checkExtractUpload, prepareDocument } from "./documentRules";
 import { mergeLearnProgress, sanitizeLearnProgress } from "./learnRules";
@@ -302,6 +304,8 @@ app.post("/translate/stream", async (c) => {
     targetLanguage?: string;
     extraGlossary?: Record<string, string>;
     anonymousId?: string;
+    /** Where the text is used ("church", "doctor"…); sanitized in the prompt builder. */
+    context?: string;
   } = {};
   try {
     body = await c.req.json();
@@ -448,7 +452,14 @@ app.post("/translate/stream", async (c) => {
     : verified && !verifiedFastPath
       ? verified.matches
       : groundingWithRoots(text, sourceSide ?? (source === "zomi" ? "zomi" : "english"));
-  const prompt = buildUserPrompt(text, source, target, extraGlossary, grounding);
+  const prompt = buildUserPrompt(
+    text,
+    source,
+    target,
+    extraGlossary,
+    grounding,
+    typeof body.context === "string" ? body.context : undefined
+  );
 
   // Concurrency guard: a person translates one thing at a time; a script
   // firing many parallel requests is turned away (shared wifi gets room).
@@ -593,18 +604,31 @@ app.post("/translate/stream", async (c) => {
     // Model chain: the newest stable Gemini Flash leads (accuracy), the
     // other stable Flash models follow fastest-first (see geminiDirect).
     const primaryModels = (await translationModelChain()).slice(0, 3);
+    // Accuracy first: Zomi sentences (3+ words) are answered by the most
+    // accurate Gemini with deep reasoning. A fast model still streams an
+    // instant draft, which the accurate answer replaces when it arrives.
+    const deepMode = involvesZomi && tokenize(text).length >= 3 && geminiConfigured();
+    const accurateModel = deepMode ? await accurateTranslationModel() : null;
     // Output cap sized to the input so a runaway generation never stalls the
     // stream; tighter when the text tries to steer the model off-task.
     const maxTokens = looksLikeInjection(text)
       ? Math.min(2048, 160 + Math.ceil(text.length * 1.2))
-      : Math.min(8192, Math.max(512, 256 + Math.ceil(text.length * 1.5)));
+      : Math.min(8192, Math.max(768, 384 + Math.ceil(text.length * 2)));
     type Attempt = {
       model: string;
       run: (req: ChatRequest, onDelta: (piece: string) => void | Promise<void>) => Promise<string>;
+      /** Reasoning models need longer before their first word. */
+      firstTokenMs?: number;
     };
-    const geminiAttempts: Attempt[] = geminiConfigured()
-      ? primaryModels.map((m) => ({ model: m, run: streamChatCompletionDirect }))
-      : [];
+    const deepRun: Attempt["run"] = (req, onDelta) => streamChatCompletionDirect({ ...req, thinking: "deep" }, onDelta);
+    const geminiAttempts: Attempt[] = !geminiConfigured()
+      ? []
+      : accurateModel
+        ? [
+            { model: accurateModel, run: deepRun, firstTokenMs: 40_000 },
+            ...primaryModels.filter((m) => m !== accurateModel).map((m) => ({ model: m, run: streamChatCompletionDirect })),
+          ]
+        : primaryModels.map((m) => ({ model: m, run: streamChatCompletionDirect }));
     const proxyAttempts: Attempt[] = aiProxyConfigured()
       ? primaryModels.slice(0, 2).map((m) => ({ model: `google/${m}`, run: streamChatCompletion }))
       : [];
@@ -668,7 +692,7 @@ app.post("/translate/stream", async (c) => {
         const launchNext = () => {
           if (settled || launched >= group.length || clientSignal?.aborted) return;
           const index = launched++;
-          const { model, run } = group[index];
+          const { model, run, firstTokenMs } = group[index];
           const controller = new AbortController();
           controllers[index] = controller;
           status[index] = "running";
@@ -678,7 +702,7 @@ app.post("/translate/stream", async (c) => {
           timers.push(
             setTimeout(() => {
               if (!gotFirstToken) controller.abort();
-            }, opts.firstTokenMs)
+            }, firstTokenMs ?? opts.firstTokenMs)
           );
           timers.push(
             setTimeout(() => {
@@ -751,7 +775,12 @@ app.post("/translate/stream", async (c) => {
     // together (draft about 1 s, refined answer within 7 s), then the backup
     // AI service with the same models.
     const outcome =
-      (await race(geminiAttempts, { parallelDraft: true, hedgeMs: 1_500, firstTokenMs: 7_000, refineMs: 7_000 })) ??
+      (await race(geminiAttempts, {
+        parallelDraft: true,
+        hedgeMs: 1_500,
+        firstTokenMs: 7_000,
+        refineMs: deepMode ? 40_000 : 7_000,
+      })) ??
       (clientSignal?.aborted
         ? null
         : await race(proxyAttempts, { parallelDraft: false, hedgeMs: 2_000, firstTokenMs: 8_000, refineMs: 8_000 }));
@@ -809,6 +838,56 @@ app.post("/translate/stream", async (c) => {
         }
       }
 
+      // 6. Zomi guard: no words from other varieties, no made-up words, no
+      // cut-off answers. One rewrite pass with the accurate model; when it
+      // still fails, the answer is marked "needs review" and not remembered.
+      let needsReview = false;
+      if (target === "zomi" && !clientSignal?.aborted) {
+        let check = checkZomiOutput(trimmed, text);
+        let truncated = looksTruncated(raw, trimmed, text);
+        const suspicious = (c: typeof check) => c.forbidden.length > 0 || (c.untraced.length >= 2 && c.tracedShare < 0.6);
+        if (suspicious(check) || truncated) {
+          const fixModel = accurateModel ?? primaryModels[0];
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 30_000);
+          try {
+            if (fixModel && geminiConfigured()) {
+              const fixRaw = await chatCompletionDirect({
+                model: fixModel,
+                maxTokens,
+                thinking: "deep",
+                messages: [
+                  { role: "system", content: systemInstruction },
+                  { role: "user", content: buildZomiRewritePrompt(text, trimmed, check, truncated) },
+                ],
+                signal: clientSignal ? AbortSignal.any([clientSignal, ctrl.signal]) : ctrl.signal,
+              });
+              const fixed = stripWrapQuotes(extractDisplayText(fixRaw) || "");
+              if (fixed) {
+                const recheck = checkZomiOutput(fixed, text);
+                const stillTruncated = looksTruncated(fixRaw, fixed, text);
+                if (
+                  recheck.forbidden.length <= check.forbidden.length &&
+                  (!stillTruncated || truncated) &&
+                  recheck.untraced.length <= check.untraced.length + 1
+                ) {
+                  trimmed = fixed;
+                  check = recheck;
+                  truncated = stillTruncated;
+                }
+              }
+            }
+          } catch {
+            // keep the best answer so far
+          } finally {
+            clearTimeout(timer);
+          }
+          needsReview = suspicious(check) || truncated;
+          console.log(`[zomi-guard] forbidden=${check.forbidden.length} untraced=${check.untraced.length} truncated=${truncated} review=${needsReview}`);
+        }
+        if (needsReview) confidence = Math.min(confidence, 60);
+      }
+
       await stream.writeSSE({ event: "confidence", data: JSON.stringify({ confidence }) });
       await stream.writeSSE({
         event: "done",
@@ -820,10 +899,11 @@ app.post("/translate/stream", async (c) => {
           source: "ai" satisfies AnswerSource,
           coverage: publicCoverage(coverage),
           ...(fixedTerms.length > 0 ? { fixedTerms } : {}),
+          ...(target === "zomi" ? { review: needsReview ? "needs_review" : "checked" } : {}),
         }),
       });
       recordSignals("ai", coverage, sourceSide);
-      rememberTranslation(text, source, target, { text: trimmed, model, confidence, alternatives });
+      if (!needsReview) rememberTranslation(text, source, target, { text: trimmed, model, confidence, alternatives });
       await reportUsageAndLog(trimmed, model, confidence);
       return;
     }

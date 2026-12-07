@@ -16,7 +16,15 @@ export interface ChatRequest {
   temperature?: number;
   /** Optional caller-side cancellation signal (streaming client disconnects). */
   signal?: AbortSignal;
+  /**
+   * "deep" turns on full reasoning for accuracy-critical work (Zomi
+   * sentences). Default keeps Flash thinking off for speed.
+   */
+  thinking?: "off" | "deep";
 }
+
+/** Reasoning budget for accuracy-critical translations. */
+export const DEEP_THINKING_BUDGET = 4096;
 
 const API_BASE = "https://generativelanguage.googleapis.com/v1beta";
 
@@ -89,13 +97,18 @@ function toPayload(req: ChatRequest): GeminiPayload {
   const system = req.messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
   const contents = req.messages
     .filter((m) => m.role !== "system")
-    .map((m) => ({ role: m.role, parts: [{ text: m.content }] }));
+    .map((m) => ({ role: m.role === "assistant" ? "model" : m.role, parts: [{ text: m.content }] }));
+  const deep = req.thinking === "deep";
+  // Thinking tokens count against maxOutputTokens: reserve room for them so
+  // the answer itself is never cut off.
   return {
     ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
     contents,
     generationConfig: {
-      maxOutputTokens: req.maxTokens ?? 8192,
-      ...(thinkingOffFor(req.model) ?? {}),
+      maxOutputTokens: (req.maxTokens ?? 8192) + (deep ? DEEP_THINKING_BUDGET : 0),
+      ...(deep
+        ? { thinkingConfig: { thinkingBudget: DEEP_THINKING_BUDGET } }
+        : (thinkingOffFor(req.model) ?? {})),
     },
   };
 }
@@ -185,7 +198,7 @@ export function orderForTranslation(models: string[]): string[] {
 }
 
 /** Hard ceiling on a single model call, so one hung request never stalls the SSE stream. */
-const MODEL_CALL_TIMEOUT_MS = 30_000;
+const MODEL_CALL_TIMEOUT_MS = 60_000;
 
 /** Auto-discovery must resolve almost instantly or we proceed with the cached/static chain. */
 const DISCOVERY_TIMEOUT_MS = 3_000;
@@ -228,6 +241,23 @@ function rankModels(models: string[]): string[] {
 
 const MODEL_LIST_TTL_MS = 60 * 60 * 1000; // re-discover hourly
 let modelListCache: { models: string[]; fetchedAt: number } | null = null;
+/** Every stable model the key can call, newest first (Pro included). */
+let allStableModels: string[] = [];
+
+function generation(id: string): number {
+  return Number(id.match(/^gemini-(\d+(?:\.\d+)?)/)?.[1] ?? 0);
+}
+
+/**
+ * The most accurate model for Zomi sentences: the newest stable Pro release,
+ * or the newest Flash when no Pro is available. Used with deep thinking.
+ */
+export async function accurateTranslationModel(): Promise<string> {
+  const chain = await discoveredModelChain();
+  const pros = allStableModels.filter((m) => /-pro$/.test(m)).sort((a, b) => generation(b) - generation(a));
+  const newestFlash = [...chain].filter((m) => /-flash$/.test(m)).sort((a, b) => generation(b) - generation(a))[0];
+  return pros[0] ?? newestFlash ?? FALLBACK_TRANSLATION_MODELS[0];
+}
 let modelListPromise: Promise<string[]> | null = null;
 
 /**
@@ -250,7 +280,9 @@ async function discoveredModelChain(): Promise<string[]> {
   if (!modelListPromise) {
     modelListPromise = (async () => {
       try {
-        const ranked = rankModels(await listAvailableModels()).slice(0, 4);
+        const all = rankModels(await listAvailableModels());
+        allStableModels = all;
+        const ranked = all.slice(0, 4);
         if (ranked.length > 0) {
           modelListCache = { models: ranked, fetchedAt: Date.now() };
           return ranked;

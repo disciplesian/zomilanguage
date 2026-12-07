@@ -25,13 +25,13 @@ struct PronunciationGuideView: View {
         Rule(letter: "Ng", sound: "ng", example: "sing", zomiWord: "Nga (five)"),
         Rule(letter: "Kh", sound: "k + h", example: "blockhead", zomiWord: "Khat (one)"),
         Rule(letter: "Th", sound: "th", example: "think", zomiWord: "Thum (three)"),
-        Rule(letter: "Z", sound: "z", example: "zoo", zomiWord: "Zuang (go)"),
+        Rule(letter: "Z", sound: "z", example: "zoo", zomiWord: "Zan (night)"),
         Rule(letter: "P", sound: "p", example: "pen", zomiWord: "Pa (father)"),
     ]
 
     private let tones: [(title: String, description: String, example: String)] = [
-        ("High Tone", "Voice rises, like asking a question", "An kidah?"),
-        ("Mid Tone", "Normal speaking pitch", "Maw ka"),
+        ("High Tone", "Voice rises, like asking a question", "Na dam hiam?"),
+        ("Mid Tone", "Normal speaking pitch", "Ka dam hi"),
         ("Low Tone", "Voice drops slightly", "Lungdam"),
         ("Falling Tone", "Start high, end low", "Innkuan"),
     ]
@@ -62,7 +62,7 @@ struct PronunciationGuideView: View {
                     VStack(spacing: 8) {
                         HeaderIconTile(
                             systemImage: "mic",
-                            gradient: [Color(hex: 0x00F0FF, alpha: 0.4), Color(hex: 0x8C5CFF, alpha: 0.4)],
+                            gradient: [ThemeColors.current.primary.opacity(0.4), ThemeColors.current.tertiary.opacity(0.4)],
                             borderColor: colors.glassBorder,
                             size: 72
                         )

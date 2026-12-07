@@ -18,7 +18,6 @@ struct TranslatorView: View {
     @State private var toast: String?
     @State private var swapTurns = 0.0
     @State private var shareItems: ShareItems?
-    @State private var showAIConsent = false
     @State private var community: CommunityTarget?
     @State private var saveItem: CollectionsStore.NewItem?
     @State private var exportJob: ExportJobItem?
@@ -67,7 +66,7 @@ struct TranslatorView: View {
                     Spacer()
                     Text(toast)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Color(hex: 0x0B1020))
+                        .foregroundStyle(ThemeColors.current.onPrimary)
                         .padding(.horizontal, 18)
                         .padding(.vertical, 10)
                         .background(colors.success, in: Capsule())
@@ -90,7 +89,6 @@ struct TranslatorView: View {
         }
         .onAppear {
             viewModel.translationStore = translationStore
-            if !viewModel.aiConsentGiven { showAIConsent = true }
             if ScreenshotDemo.isActive && viewModel.inputText.isEmpty {
                 // Demo sentence; its saved translation answers instantly, with no network.
                 viewModel.isZomiToEnglish = false
@@ -144,12 +142,6 @@ struct TranslatorView: View {
             .environment(theme)
         }
         .onChange(of: router.pendingText) { _, _ in consumePendingText() }
-        .alert("AI translation notice", isPresented: $showAIConsent) {
-            Button("Agree & Continue") { viewModel.grantAIConsent() }
-            Button("Not now", role: .cancel) {}
-        } message: {
-            Text("Dictionary words are translated on your device. Sentences are sent securely to the Zomi AI translation service, which uses a third-party AI provider, with a secure backup AI service. Your text is not used to identify you. By continuing, you agree to this processing.")
-        }
     }
 
     /// Text sent by the widget, Siri or a link: fill the box and translate.
@@ -164,30 +156,7 @@ struct TranslatorView: View {
     // MARK: - Header
 
     private var header: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "character.bubble.fill")
-                .font(.title2)
-                .foregroundStyle(
-                    LinearGradient(colors: [Color(hex: 0x00F0FF), Color(hex: 0x8C5CFF)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                )
-                .frame(width: 48, height: 48)
-                .background(Color.white.opacity(0.08), in: .rect(cornerRadius: 14))
-                .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(colors.glassBorder, lineWidth: 1) }
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 1) {
-                Text("ZOMI TRANSLATOR")
-                    .font(.headline.weight(.heavy))
-                    .tracking(0.6)
-                    .foregroundStyle(Color(hex: 0x00D9FF))
-                Text("Zomi \u{21C4} English")
-                    .font(.subheadline)
-                    .foregroundStyle(colors.textSecondary)
-            }
-            .accessibilityElement(children: .combine)
-            Spacer()
-        }
-        .padding(.top, 8)
+        BrandHeader(title: L("Zomi Translator"), subtitle: "Zomi \u{21C4} English")
     }
 
     private var offlineNote: some View {
@@ -232,13 +201,10 @@ struct TranslatorView: View {
                 } label: {
                     Image(systemName: "arrow.left.arrow.right")
                         .font(.body.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(colors.onPrimary)
                         .rotationEffect(.degrees(swapTurns))
                         .frame(width: 48, height: 48)
-                        .background(
-                            LinearGradient(colors: [Color(hex: 0x00F0FF, alpha: 0.85), Color(hex: 0x8C5CFF, alpha: 0.85)], startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: Circle()
-                        )
+                        .background(colors.primary, in: Circle())
                 }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel(L("Swap languages"))
@@ -252,11 +218,11 @@ struct TranslatorView: View {
     private func languagePill(_ title: String, highlighted: Bool) -> some View {
         Text(title)
             .font(.headline)
-            .foregroundStyle(highlighted ? Color(hex: 0x00F0FF) : colors.text)
+            .foregroundStyle(highlighted ? ThemeColors.current.primary : colors.text)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity, minHeight: 48)
-            .background(Color(hex: 0x00F0FF, alpha: highlighted ? 0.22 : 0.10), in: .rect(cornerRadius: 12))
+            .background(colors.primary.opacity(highlighted ? 0.14 : 0.06), in: .rect(cornerRadius: 12))
             .contentTransition(.opacity)
     }
 
@@ -429,7 +395,7 @@ struct TranslatorView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 ProgressView(value: Double(coverage.verified), total: Double(max(coverage.total, 1)))
-                    .tint(Color(hex: 0x4DE8C2))
+                    .tint(ThemeColors.current.success)
                     .frame(width: 64)
                     .accessibilityHidden(true)
                 Text(String(format: L("Verified words: %d of %d"), coverage.verified, coverage.total))
@@ -452,8 +418,8 @@ struct TranslatorView: View {
                                 .foregroundStyle(colors.text)
                                 .padding(.horizontal, 12)
                                 .frame(minHeight: 36)
-                                .background(Color(hex: 0xFFB547, alpha: 0.14), in: Capsule())
-                                .overlay { Capsule().strokeBorder(Color(hex: 0xFFB547, alpha: 0.4), lineWidth: 1) }
+                                .background(ThemeColors.current.accent.opacity(0.14), in: Capsule())
+                                .overlay { Capsule().strokeBorder(ThemeColors.current.accent.opacity(0.4), lineWidth: 1) }
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel("\(L("Suggest a word")): \(word)")
@@ -491,8 +457,6 @@ struct TranslatorView: View {
                 HStack(spacing: 10) {
                     if viewModel.isLimitNotice {
                         pillButton("Sign in", filled: true) { router.open(.settings) }
-                    } else if !viewModel.aiConsentGiven {
-                        pillButton("Review notice", filled: true) { showAIConsent = true }
                     } else {
                         pillButton("Try again", filled: false) { viewModel.retry() }
                     }
@@ -564,7 +528,7 @@ struct TranslatorView: View {
         Button(action: action) {
             Text(L(title))
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(filled ? Color(hex: 0x0B1020) : colors.text)
+                .foregroundStyle(filled ? ThemeColors.current.onPrimary : colors.text)
                 .padding(.horizontal, 20)
                 .frame(minHeight: 44)
                 .background(filled ? AnyShapeStyle(colors.primary) : AnyShapeStyle(colors.surface), in: Capsule())
@@ -657,40 +621,37 @@ struct TranslationShareCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            HStack(spacing: 8) {
-                Image(systemName: "character.bubble.fill")
-                    .foregroundStyle(Color(hex: 0x00F0FF))
+            HStack(spacing: 10) {
+                BrandMark(size: 34)
                 Text("ZOMI TRANSLATOR")
                     .scaledFont(size: 15, weight: .heavy)
                     .tracking(1)
-                    .foregroundStyle(Color(hex: 0x00D9FF))
+                    .foregroundStyle(Color(hex: 0x1D2848))
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text(sourceLabel.uppercased())
                     .scaledFont(size: 12, weight: .bold)
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(Color(hex: 0x1D2848).opacity(0.55))
                 Text(sourceText)
                     .scaledFont(size: 20)
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(Color(hex: 0x1D2848).opacity(0.85))
             }
-            Rectangle().fill(.white.opacity(0.15)).frame(height: 1)
+            Rectangle().fill(Color(hex: 0xE6DED0)).frame(height: 1)
             VStack(alignment: .leading, spacing: 6) {
                 Text(targetLabel.uppercased())
                     .scaledFont(size: 12, weight: .bold)
-                    .foregroundStyle(Color(hex: 0x00FF88))
+                    .foregroundStyle(Color(hex: 0xC7303E))
                 Text(translatedText)
                     .scaledFont(size: 26, weight: .semibold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Color(hex: 0x1D2848))
             }
             Text("zomitranslator.com")
                 .scaledFont(size: 12, weight: .medium)
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(Color(hex: 0xD99A2B))
         }
         .padding(28)
         .frame(width: 400, alignment: .leading)
-        .background(
-            LinearGradient(colors: [Color(hex: 0x2A2F45), Color(hex: 0x363D5A), Color(hex: 0x1E2236)], startPoint: .topLeading, endPoint: .bottomTrailing)
-        )
+        .background(Color(hex: 0xF6F1E8))
     }
 }
 

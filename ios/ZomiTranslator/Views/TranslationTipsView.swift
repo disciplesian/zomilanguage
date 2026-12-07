@@ -209,7 +209,7 @@ struct TranslationTipsView: View {
         HStack(spacing: 14) {
             HeaderIconTile(
                 systemImage: "lightbulb",
-                gradient: [Color(hex: 0xFFF200, alpha: 0.5), Color(hex: 0x00F0FF, alpha: 0.5)],
+                gradient: [ThemeColors.current.accent.opacity(0.5), ThemeColors.current.primary.opacity(0.5)],
                 borderColor: colors.glassBorder
             )
             VStack(alignment: .leading, spacing: 2) {
@@ -255,7 +255,7 @@ struct TranslationTipsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             LinearGradient(
-                colors: [Color(hex: 0x00F0FF, alpha: 0.2), Color(hex: 0x8C5CFF, alpha: 0.2)],
+                colors: [ThemeColors.current.primary.opacity(0.2), ThemeColors.current.tertiary.opacity(0.2)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )

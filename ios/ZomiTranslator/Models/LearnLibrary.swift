@@ -86,6 +86,10 @@ nonisolated enum LearnLibrary {
             for w in same + rest {
                 if options.count >= 4 { break }
                 let v = direction == .toEnglish ? w.english : w.zomi
+                // A word that shares the prompt ("lungdam" is thank, happy and glad)
+                // would be a second right answer, so it is never a wrong choice.
+                let shared = direction == .toEnglish ? w.zomi : w.english
+                if shared.lowercased() == prompt.lowercased() { continue }
                 if used.contains(v.lowercased()) { continue }
                 used.insert(v.lowercased())
                 options.append(v)

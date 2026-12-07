@@ -108,6 +108,9 @@ object LearnLibrary {
             for (w in same + rest) {
                 if (options.size >= 4) break
                 val v = side(w)
+                // A word sharing the prompt ("lungdam" is thank, happy and glad) would be a second right answer.
+                val shared = if (direction == QuizDirection.TO_ENGLISH) w.zomi else w.english
+                if (shared.equals(prompt, ignoreCase = true)) continue
                 if (!used.add(v.lowercase())) continue
                 options += v
             }

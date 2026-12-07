@@ -8,14 +8,61 @@ struct ContentView: View {
     @AppStorage("whats_new_seen_v12") private var whatsNewSeen = false
     @State private var showWhatsNew = false
     @AppStorage(UiLanguage.storageKey) private var uiLanguage: String = UiLanguage.english.rawValue
+    @AppStorage("ai_consent_given") private var welcomeDone = false
+    @Environment(\.colorScheme) private var systemScheme
+    @State private var showSplash = !ScreenshotDemo.isActive
 
     var body: some View {
+        ZStack {
+            tabs
+                .id("\(uiLanguage)-\(theme.theme.rawValue)-\(theme.colors.isDark)")
+
+            if theme.decorations.showsTreeAndSnow && !showSplash {
+                SnowfallView(flakeCount: 26)
+                    .allowsHitTesting(false)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+            }
+
+            if showSplash {
+                SplashView {
+                    withAnimation(.easeOut(duration: 0.3)) { showSplash = false }
+                }
+                .transition(.opacity)
+                .zIndex(2)
+            }
+        }
+        .tint(theme.colors.primary)
+        .preferredColorScheme(theme.preferredColorScheme)
+        .onAppear {
+            theme.systemIsDark = systemScheme == .dark
+            applyTabBarAppearance()
+        }
+        .onChange(of: systemScheme) { _, scheme in
+            theme.systemIsDark = scheme == .dark
+            applyTabBarAppearance()
+        }
+        .onChange(of: theme.theme) { _, _ in applyTabBarAppearance() }
+        .fullScreenCover(isPresented: Binding(
+            get: { !welcomeDone && !showSplash && !ScreenshotDemo.isActive },
+            set: { _ in }
+        )) {
+            WelcomeView {
+                UserDefaults.standard.set(true, forKey: "dictionary_ai_consent_given")
+                welcomeDone = true
+            }
+            .preferredColorScheme(theme.preferredColorScheme)
+        }
+    }
+
+    private var tabs: some View {
         @Bindable var router = router
-        TabView(selection: $router.selectedTab) {
-            Tab(L("Translate"), systemImage: "character.bubble", value: AppTab.translate) {
+        return TabView(selection: $router.selectedTab) {
+            Tab(L("Translate"), systemImage: "translate", value: AppTab.translate) {
                 NavigationStack {
                     TranslatorView()
                         .toolbar(.hidden, for: .navigationBar)
+                        .holidayGarland()
                         .screenshotScreen("translate", scenario: ScreenshotDemo.scenario)
                 }
             }
@@ -25,6 +72,8 @@ struct ContentView: View {
                     DictionaryView()
                         .navigationTitle(L("Dictionary"))
                         .navigationBarTitleDisplayMode(.inline)
+                        .brandLogoToolbar()
+                        .holidayGarland()
                         .screenshotScreen("dictionary", scenario: ScreenshotDemo.scenario)
                 }
             }
@@ -32,12 +81,15 @@ struct ContentView: View {
             Tab(L("Learn"), systemImage: "graduationcap", value: AppTab.learn) {
                 // Learn owns its NavigationStack (flashcards, quiz, phrasebook, lists).
                 LearnView()
+                    .holidayGarland()
                     .screenshotScreen("learn", scenario: ScreenshotDemo.scenario)
             }
 
             Tab(L("History"), systemImage: "clock.arrow.circlepath", value: AppTab.history) {
                 NavigationStack {
                     HistoryView()
+                        .brandLogoToolbar()
+                        .holidayGarland()
                         .screenshotScreen("history", scenario: ScreenshotDemo.scenario)
                 }
             }
@@ -47,21 +99,18 @@ struct ContentView: View {
                     SettingsView()
                         .navigationTitle(L("Settings"))
                         .navigationBarTitleDisplayMode(.inline)
+                        .brandLogoToolbar()
+                        .holidayGarland()
                         .screenshotScreen("settings", scenario: ScreenshotDemo.scenario)
                 }
             }
         }
         .tabViewStyle(.sidebarAdaptable)
-        // Rebuilds every screen when the interface language changes.
-        .id(uiLanguage)
-        .tint(theme.colors.primary)
-        .preferredColorScheme(.dark)
         .onChange(of: router.selectedTab) { _, _ in
             // Switching tabs always closes the keyboard.
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
         .onAppear {
-            applyTabBarAppearance()
             if !whatsNewSeen && UserDefaults.standard.object(forKey: "ai_consent_given") != nil {
                 showWhatsNew = true
             }
@@ -73,12 +122,12 @@ struct ContentView: View {
         }
     }
 
-    /// Dark navy translucent bar with a hairline top border.
+    /// Tab bar in the theme's surface colour with a hairline top border.
     private func applyTabBarAppearance() {
         let appearance = UITabBarAppearance()
         appearance.configureWithTransparentBackground()
-        appearance.backgroundColor = UIColor(red: 0x2A / 255, green: 0x2F / 255, blue: 0x45 / 255, alpha: 0.95)
-        appearance.shadowColor = UIColor.white.withAlphaComponent(0.2)
+        appearance.backgroundColor = theme.colors.tabBarUI
+        appearance.shadowColor = theme.colors.hairlineUI
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
     }
@@ -87,11 +136,11 @@ struct ContentView: View {
 /// One-time note shown after updating to this version.
 struct WhatsNewView: View {
     @Environment(\.dismiss) private var dismiss
-    private let colors = ThemeColors.dark
+    private var colors: ThemeColors { ThemeColors.current }
 
     var body: some View {
         ZStack {
-            AppBackground(colors: colors, isDark: true)
+            AppBackground(colors: colors, isDark: colors.isDark)
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("What's new")
@@ -108,7 +157,7 @@ struct WhatsNewView: View {
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
-                            .foregroundStyle(Color(hex: 0x0B1020))
+                            .foregroundStyle(ThemeColors.current.onPrimary)
                             .background(colors.primary)
                             .clipShape(.rect(cornerRadius: 14))
                     }

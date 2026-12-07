@@ -73,16 +73,7 @@ struct LearnView: View {
     // MARK: Sections
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(L("Learn"))
-                .scaledFont(size: 22, weight: .semibold)
-                .foregroundStyle(colors.text)
-                .accessibilityAddTraits(.isHeader)
-            Text(L("A few minutes a day builds your Zomi."))
-                .scaledFont(size: 15)
-                .foregroundStyle(colors.textSecondary)
-        }
-        .padding(.top, 8)
+        BrandHeader(title: L("Learn"), subtitle: L("A few minutes a day builds your Zomi."))
     }
 
     private func wordOfDay(_ word: LearnWord) -> some View {
@@ -273,7 +264,7 @@ struct LearnTile: View {
             HStack(spacing: 12) {
                 Image(systemName: symbol)
                     .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(Color(hex: 0x0B1020))
+                    .foregroundStyle(ThemeColors.current.onPrimary)
                     .frame(width: 44, height: 44)
                     .background(tint, in: .rect(cornerRadius: 12))
                 VStack(alignment: .leading, spacing: 2) {
@@ -334,7 +325,7 @@ struct LearnPrimaryButton: View {
                 Text(title)
             }
             .scaledFont(size: 16, weight: .semibold)
-            .foregroundStyle(Color(hex: 0x0B1020))
+            .foregroundStyle(ThemeColors.current.onPrimary)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(tint, in: .rect(cornerRadius: 14))
         }

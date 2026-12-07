@@ -288,10 +288,10 @@ struct AccountCard: View {
                         Text("Delete Account")
                             .scaledFont(size: 14, weight: .semibold)
                     }
-                    .foregroundStyle(Color(hex: 0xFF5A5A))
+                    .foregroundStyle(ThemeColors.current.error)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Color(hex: 0xFF5A5A, alpha: 0.12))
+                    .background(ThemeColors.current.error.opacity(0.12))
                     .clipShape(.rect(cornerRadius: 12))
                 }
                 .buttonStyle(PressableButtonStyle())

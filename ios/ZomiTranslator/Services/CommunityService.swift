@@ -45,6 +45,33 @@ nonisolated enum CommunityService {
         try await post("/api/suggestions", body: body)
     }
 
+    /// Built-in contact form: saved to the support inbox, then emailed to support.
+    static func contact(
+        topic: String,
+        name: String,
+        email: String,
+        message: String,
+        trap: String,
+        sourceText: String?,
+        translatedText: String?,
+        deviceInfo: String,
+        appVersion: String
+    ) async throws {
+        var body: [String: Any] = [
+            "topic": topic,
+            "name": String(name.prefix(120)),
+            "email": String(email.prefix(200)),
+            "message": String(message.prefix(4000)),
+            "website": trap,
+            "deviceInfo": deviceInfo,
+            "appVersion": appVersion,
+            "anonymousId": TranslationService.shared.anonymousId,
+        ]
+        if let sourceText, !sourceText.isEmpty { body["sourceText"] = String(sourceText.prefix(1000)) }
+        if let translatedText, !translatedText.isEmpty { body["translatedText"] = String(translatedText.prefix(1000)) }
+        try await post("/api/contact", body: body)
+    }
+
     private static func post(_ path: String, body: [String: Any]) async throws {
         guard let url = URL(string: baseURL + path) else { throw SendError.failed(L("Could not send. Please try again.")) }
         var request = URLRequest(url: url)
@@ -65,6 +92,14 @@ nonisolated enum CommunityService {
                 throw SendError.failed(L("You've sent a lot just now. Please try again in a few minutes."))
             case "blocked":
                 throw SendError.failed(L("Sending isn't available on this device right now."))
+            case "duplicate":
+                throw SendError.failed(L("You already sent this message. We'll reply soon."))
+            case "too_many_links":
+                throw SendError.failed(L("Please include no more than two links."))
+            case "invalid_email":
+                throw SendError.failed(L("Please enter a valid email address."))
+            case "missing_value":
+                throw SendError.failed(L("Please write a short message."))
             default:
                 throw SendError.failed(L("Could not send. Please try again."))
             }

@@ -80,9 +80,9 @@ struct ConversationView: View {
             } label: {
                 Image(systemName: "arrow.left.arrow.right")
                     .font(.body.weight(.bold))
-                    .foregroundStyle(Color(hex: 0x0B1020))
+                    .foregroundStyle(ThemeColors.current.onPrimary)
                     .frame(width: 44, height: 44)
-                    .background(Color(hex: 0x00F0FF), in: Circle())
+                    .background(ThemeColors.current.primary, in: Circle())
             }
             .buttonStyle(PressableButtonStyle())
             .accessibilityLabel(L("Swap languages"))
@@ -102,7 +102,7 @@ struct ConversationView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(Color(hex: 0x0D1020))
+        .background(ThemeColors.current.onPrimary)
     }
 
     private var savedNote: some View {
@@ -110,7 +110,7 @@ struct ConversationView: View {
             Spacer()
             Text(L("Saved to history"))
                 .scaledFont(size: 15, weight: .semibold)
-                .foregroundStyle(Color(hex: 0x0B1020))
+                .foregroundStyle(ThemeColors.current.onPrimary)
                 .padding(.horizontal, 18)
                 .padding(.vertical, 10)
                 .background(colors.success, in: Capsule())
@@ -140,11 +140,11 @@ struct ConversationView: View {
                         .scaledFont(size: 13, weight: .semibold)
                         .tracking(0.5)
                         .textCase(.uppercase)
-                        .foregroundStyle(isZomi ? Color(hex: 0x00F0FF) : Color(hex: 0x70FFB8))
+                        .foregroundStyle(isZomi ? ThemeColors.current.primary : ThemeColors.current.successLight)
                     if isZomi {
                         Text("Beta")
                             .scaledFont(size: 12, weight: .semibold)
-                            .foregroundStyle(Color(hex: 0x0B1020))
+                            .foregroundStyle(ThemeColors.current.onPrimary)
                             .padding(.horizontal, 7)
                             .padding(.vertical, 2)
                             .background(colors.warning, in: Capsule())
@@ -157,7 +157,7 @@ struct ConversationView: View {
                     if let error = state.error {
                         Text(error)
                             .scaledFont(size: 15, weight: .medium)
-                            .foregroundStyle(Color(hex: 0xFFD000))
+                            .foregroundStyle(ThemeColors.current.accent)
                             .multilineTextAlignment(.center)
                     } else if !state.translation.isEmpty {
                         HStack(spacing: 8) {
@@ -207,17 +207,17 @@ struct ConversationView: View {
         } label: {
             ZStack {
                 Circle()
-                    .fill(listening ? Color(hex: 0xFF5E5E) : Color(hex: 0x00F0FF))
+                    .fill(listening ? ThemeColors.current.error : ThemeColors.current.primary)
                     .frame(width: 72, height: 72)
                     .opacity(listening ? 0.9 : 1)
                 if listening {
                     Circle()
-                        .strokeBorder(Color(hex: 0xFF5E5E).opacity(0.5), lineWidth: 2)
+                        .strokeBorder(ThemeColors.current.error.opacity(0.5), lineWidth: 2)
                         .frame(width: 72 + CGFloat(recorder.level) * 26, height: 72 + CGFloat(recorder.level) * 26)
                 }
                 Image(systemName: listening ? "stop.fill" : "mic.fill")
                     .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color(hex: 0x0B1020))
+                    .foregroundStyle(ThemeColors.current.onPrimary)
             }
             .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: recorder.level)
         }

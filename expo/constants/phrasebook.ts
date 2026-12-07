@@ -61,11 +61,13 @@ const numberWords: Record<string, string> = {};
     ['Two', 'nih'],
     ['Three', 'thum'],
     ['Four', 'li'],
-    ['Five', 'ngaa'],
-    ['Six', 'ruk'],
-    ['Seven', 'sari'],
-    ['Eight', 'riat'],
-    ['Nine', 'gua'],
+    ['Five', 'nga'],
+    ['Six', 'guk'],
+    ['Seven', 'sagih'],
+    ['Eight', 'giat'],
+    ['Nine', 'kua'],
+    ['Ten', 'sawm khat'],
+    ['One hundred', 'za khat'],
   ] as const
 ).forEach(([en, zo]) => {
   const w = glossaryWord(zo);

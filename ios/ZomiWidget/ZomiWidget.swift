@@ -195,7 +195,7 @@ struct QuickTranslateView: View {
     var body: some View {
         if family == .systemSmall {
             VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: "character.bubble.fill")
+                Image(systemName: "translate")
                     .font(.title2)
                     .foregroundStyle(Palette.cyan)
                 Spacer(minLength: 0)
@@ -225,7 +225,7 @@ struct QuickTranslateView: View {
                     .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.cyan.opacity(0.35), lineWidth: 1) }
                 }
                 HStack(spacing: 8) {
-                    tile("Translate", systemImage: "character.bubble.fill", url: "zomitranslator://translate")
+                    tile("Translate", systemImage: "translate", url: "zomitranslator://translate")
                     tile("Dictionary", systemImage: "book.fill", url: "zomitranslator://dictionary")
                 }
             }

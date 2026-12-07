@@ -158,11 +158,11 @@ struct CommunitySheet: View {
             Task { await send() }
         } label: {
             HStack(spacing: 8) {
-                if sending { ProgressView().tint(Color(hex: 0x0B1020)) }
+                if sending { ProgressView().tint(ThemeColors.current.onPrimary) }
                 Text(L("Send"))
                     .font(.body.weight(.semibold))
             }
-            .foregroundStyle(Color(hex: 0x0B1020))
+            .foregroundStyle(ThemeColors.current.onPrimary)
             .frame(maxWidth: .infinity, minHeight: 50)
             .background(colors.primary.opacity(canSend ? 1 : 0.4), in: .rect(cornerRadius: 14))
         }

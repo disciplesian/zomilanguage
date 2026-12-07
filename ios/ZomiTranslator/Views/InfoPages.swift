@@ -136,7 +136,7 @@ private struct MissingContent: View {
     var body: some View {
         Text("This page is unavailable. Please reinstall the app or visit zomitranslator.com.")
             .font(.body)
-            .foregroundStyle(.white.opacity(0.8))
+            .foregroundStyle(ThemeColors.current.textSecondary)
     }
 }
 
@@ -148,13 +148,12 @@ struct AboutView: View {
     var body: some View {
         InfoPageScaffold(title: "About") { colors in
             VStack(spacing: 8) {
-                HeaderIconTile(
-                    systemImage: "character.bubble",
-                    gradient: [Color(hex: 0x00F0FF, alpha: 0.5), Color(hex: 0x8C5CFF, alpha: 0.5)],
-                    borderColor: colors.glassBorder,
-                    size: 72
-                )
-                .accessibilityHidden(true)
+                Image("ZomiLogoFull")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 150, height: 150)
+                    .clipShape(.rect(cornerRadius: 24))
+                    .accessibilityHidden(true)
                 Text("Zomi Translator")
                     .font(.title2.bold())
                     .foregroundStyle(colors.text)
@@ -248,17 +247,22 @@ struct HelpView: View {
                     .font(.body)
                     .foregroundStyle(colors.textSecondary)
 
-                Button {
-                    emailSupport(to: content.supportEmail)
+                NavigationLink {
+                    ContactView()
                 } label: {
-                    Label("Email support", systemImage: "envelope.fill")
+                    Label(L("Contact us"), systemImage: "envelope.fill")
                         .font(.headline)
-                        .foregroundStyle(Color(hex: 0x0B1020))
+                        .foregroundStyle(ThemeColors.current.onPrimary)
                         .frame(maxWidth: .infinity, minHeight: 50)
                         .background(colors.primary, in: .rect(cornerRadius: 14))
                 }
                 .buttonStyle(PressableButtonStyle())
-                .accessibilityHint("Opens a message to \(content.supportEmail)")
+                .accessibilityHint(L("Opens the contact form"))
+                Text(content.supportEmail)
+                    .font(.footnote)
+                    .foregroundStyle(colors.textMuted)
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity)
 
                 Text("Frequently asked questions")
                     .font(.title3.bold())
@@ -314,26 +318,4 @@ struct HelpView: View {
         }
     }
 
-    private func emailSupport(to email: String) {
-        let device = UIDevice.current
-        let body = "\n\n\u{2014}\nApp: Zomi Translator \(AppInfo.version)\nDevice: \(device.model), \(device.systemName) \(device.systemVersion)"
-        var components = URLComponents()
-        components.scheme = "mailto"
-        components.path = email
-        components.queryItems = [
-            URLQueryItem(name: "subject", value: "Zomi Translator support"),
-            URLQueryItem(name: "body", value: body),
-        ]
-        if let url = components.url {
-            UIApplication.shared.open(url) { opened in
-                if !opened {
-                    UIPasteboard.general.string = email
-                }
-            }
-            Haptics.light()
-        }
-    }
 }
-
-/// Kept for older navigation links: Contact now opens Help & Support.
-typealias ContactView = HelpView

@@ -45,7 +45,7 @@ struct VoiceInputView: View {
                         .foregroundStyle(colors.warning)
                     Text("Beta")
                         .scaledFont(size: 12, weight: .semibold)
-                        .foregroundStyle(Color(hex: 0x0B1020))
+                        .foregroundStyle(ThemeColors.current.onPrimary)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)
                         .background(colors.warning, in: Capsule())
@@ -92,7 +92,7 @@ struct VoiceInputView: View {
                             }
                         }
                         .scaledFont(size: 16, weight: .semibold)
-                        .foregroundStyle(Color(hex: 0x0B1020))
+                        .foregroundStyle(ThemeColors.current.onPrimary)
                         .padding(.horizontal, 22)
                         .frame(minHeight: 44)
                         .background(colors.primary, in: Capsule())
@@ -144,11 +144,11 @@ struct VoiceInputView: View {
             } label: {
                 Image(systemName: isListening ? "stop.fill" : "mic.fill")
                     .font(.title2.weight(.semibold))
-                    .foregroundStyle(Color(hex: 0x0B1020))
+                    .foregroundStyle(ThemeColors.current.onPrimary)
                     .frame(width: 72, height: 72)
                     .background(
                         LinearGradient(
-                            colors: [Color(hex: 0x00F0FF), Color(hex: 0x8C5CFF)],
+                            colors: [ThemeColors.current.primary, ThemeColors.current.tertiary],
                             startPoint: .topLeading, endPoint: .bottomTrailing
                         ),
                         in: Circle()

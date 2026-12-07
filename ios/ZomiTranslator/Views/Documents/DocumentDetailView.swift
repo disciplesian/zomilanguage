@@ -110,7 +110,7 @@ struct DocumentDetailView: View {
                 }
                 HStack(spacing: 8) {
                     ProgressView(value: Double(document.sectionsDone), total: Double(max(document.sectionCount, 1)))
-                        .tint(Color(hex: 0x4DE8C2))
+                        .tint(ThemeColors.current.success)
                         .accessibilityHidden(true)
                     Text(String(format: L("%d of %d parts done"), document.sectionsDone, document.sectionCount))
                         .scaledFont(size: 13, weight: .medium)
@@ -120,7 +120,7 @@ struct DocumentDetailView: View {
                 if let verifiedShare, document.sectionsDone > 0 {
                     HStack(spacing: 8) {
                         Image(systemName: "checkmark.seal")
-                            .foregroundStyle(Color(hex: 0x4DE8C2))
+                            .foregroundStyle(ThemeColors.current.success)
                             .accessibilityHidden(true)
                         Text(String(format: L("%d%% of this document is verified"), verifiedShare))
                             .scaledFont(size: 13, weight: .medium)
@@ -139,11 +139,11 @@ struct DocumentDetailView: View {
             } label: {
                 HStack(spacing: 8) {
                     if isTranslating {
-                        ProgressView().tint(Color(hex: 0x0B1020))
+                        ProgressView().tint(ThemeColors.current.onPrimary)
                     }
                     Text(isTranslating ? progressLine : (document.sectionsDone == 0 ? L("Translate") : L("Translate the rest")))
                         .scaledFont(size: 16, weight: .semibold)
-                        .foregroundStyle(Color(hex: 0x0B1020))
+                        .foregroundStyle(ThemeColors.current.onPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }
