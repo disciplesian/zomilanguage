@@ -589,30 +589,39 @@ struct TranslatorView: View {
 
     private var alternativesSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Also")
-                .font(.caption.weight(.bold))
-                .textCase(.uppercase)
-                .tracking(0.5)
-                .foregroundStyle(colors.textMuted)
-            FlowRow(spacing: 8) {
-                ForEach(viewModel.alternatives, id: \.self) { alternative in
+            Text(L("Other ways to say it"))
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(colors.text)
+            VStack(spacing: 0) {
+                ForEach(Array(viewModel.alternatives.enumerated()), id: \.offset) { index, alternative in
+                    if index > 0 {
+                        Divider().overlay(colors.glassBorder)
+                    }
                     Button {
                         Haptics.light()
                         viewModel.promoteAlternative(alternative)
                     } label: {
-                        Text(alternative)
-                            .font(.subheadline)
-                            .foregroundStyle(colors.text)
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 8)
-                            .frame(minHeight: 36)
-                            .background(colors.surface, in: Capsule())
-                            .overlay { Capsule().strokeBorder(colors.glassBorder, lineWidth: 1) }
+                        HStack(spacing: 12) {
+                            Text(alternative)
+                                .font(.system(size: 15))
+                                .foregroundStyle(colors.text)
+                                .multilineTextAlignment(.leading)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.right")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(colors.textMuted)
+                                .accessibilityHidden(true)
+                        }
+                        .padding(.horizontal, 14)
+                        .frame(minHeight: 48)
+                        .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityHint("Use this translation")
+                    .buttonStyle(PressableButtonStyle())
+                    .accessibilityHint(L("Use this translation"))
                 }
             }
+            .background(colors.surface, in: .rect(cornerRadius: 14))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(colors.glassBorder, lineWidth: 1) }
         }
     }
 

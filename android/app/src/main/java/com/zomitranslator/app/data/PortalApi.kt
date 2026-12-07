@@ -154,6 +154,8 @@ data class TranslationResult(
     val source: ResultSource = ResultSource.AI,
     /** How many words of the text the verified dictionary covered. */
     val coverage: Coverage? = null,
+    /** The Zomi check could not confirm this answer ("needs_review"). */
+    val needsReview: Boolean = false,
 )
 
 /** Badge for every result, the same on every platform. */
@@ -394,6 +396,7 @@ object PortalApi {
                                         alternatives = alternatives,
                                         source = ResultSource.from(sourceField, model),
                                         coverage = coverage,
+                                        needsReview = (payload["review"] as? JsonPrimitive)?.contentOrNull == "needs_review",
                                     )
                                 }
                             }

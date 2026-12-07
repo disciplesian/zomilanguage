@@ -203,6 +203,20 @@ object DictionaryRepository {
         return first to unique.drop(1).take(2)
     }
 
+    private val plainWords = setOf(
+        "the", "and", "for", "are", "was", "but", "not", "you", "all", "this", "that", "with",
+        "from", "have", "has", "his", "her", "its", "our", "they", "them", "their", "will",
+    )
+
+    /** True when one word of a translation is a headword of the verified
+     *  dictionary in that language. Used to underline checked words. */
+    fun isVerifiedWord(word: String, zomi: Boolean): Boolean {
+        val idx = buildIndex() ?: return false
+        val w = fold(word).trim { !it.isLetterOrDigit() }
+        if (w.length < 3 || w in plainWords) return false
+        return if (zomi) idx.exactZomi.containsKey(w) else idx.exactEnglish.containsKey(w)
+    }
+
     /** Best guess whether shared text is Zomi (true), English (false) or
      *  unclear (null), from words only one language's dictionary side knows. */
     fun guessIsZomi(text: String): Boolean? {

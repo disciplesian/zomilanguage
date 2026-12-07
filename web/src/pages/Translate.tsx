@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import {
   ArrowLeftRight,
-  BadgeCheck,
   Check,
   ClipboardPaste,
   Copy,
+  MessageSquarePlus,
   Image as ImageIcon,
   ScanText,
   Loader2,
@@ -28,6 +28,16 @@ import { streamTranslation, WORD_LIMIT_ERROR } from '@/lib/portalApi';
 import { useOnline } from '@/hooks/use-online';
 import { shareTranslationImage } from '@/lib/shareImage';
 import { useUiLanguage } from '@/lib/i18n';
+import {
+  ConfidencePill,
+  LowConfidenceNote,
+  OtherWaysList,
+  SuggestTranslationDialog,
+  UnderlinedResult,
+  VerifiedWordsLine,
+  confidenceLevelFor,
+  verifiedWordsIn,
+} from '@/components/TranslationQuality';
 
 const GUEST_MAX_CHARS = 500;
 const MEMBER_MAX_CHARS = 5000;
@@ -55,15 +65,6 @@ const BANNER_KEY = 'zomi_get_app_dismissed';
 const WHATS_NEW_KEY = 'zomi_whats_new_dismissed';
 const WHATS_NEW_ID = '2026-12-favorites-confidence';
 
-type ConfidenceLevel = { label: string; color: string; hint: string };
-
-/** Maps the translator's 0–100 score to a small, plain-language level. */
-function confidenceLevel(score: number): ConfidenceLevel {
-  if (score >= 85) return { label: 'High', color: 'rgb(var(--z-green))', hint: 'Very likely accurate.' };
-  if (score >= 60) return { label: 'Medium', color: 'rgb(var(--z-gold))', hint: 'Probably right — double-check important text.' };
-  return { label: 'Low', color: 'rgb(var(--z-danger))', hint: 'Unsure — check with a fluent Zomi speaker.' };
-}
-
 type Lang = 'zomi' | 'english';
 
 const Translate = () => {
@@ -79,6 +80,13 @@ const Translate = () => {
   const [isVerified, setIsVerified] = useState<boolean>(false);
   /** AI confidence 0–100 for the current result; null when unknown (e.g. shown from history). */
   const [confidence, setConfidence] = useState<number | null>(null);
+  /** The server's Zomi check could not confirm the answer. */
+  const [needsReview, setNeedsReview] = useState<boolean>(false);
+  /** Shown from this browser's saved history while the network answer is pending or failed. */
+  const [isSaved, setIsSaved] = useState<boolean>(false);
+  const [verifiedSourceWords, setVerifiedSourceWords] = useState<number>(0);
+  const [suggestOpen, setSuggestOpen] = useState<boolean>(false);
+  const navigate = useNavigate();
   const [isTranslating, setIsTranslating] = useState<boolean>(false);
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -123,6 +131,9 @@ const Translate = () => {
     setAlternatives([]);
     setIsVerified(false);
     setConfidence(null);
+    setNeedsReview(false);
+    setIsSaved(false);
+    setVerifiedSourceWords(0);
     setError(null);
     setIsLimit(false);
     setIsTranslating(false);
@@ -139,6 +150,9 @@ const Translate = () => {
       setAlternatives(hit.alternatives);
       setIsVerified(true);
       setConfidence(100);
+      setNeedsReview(false);
+      setIsSaved(false);
+      setVerifiedSourceWords(0);
       setError(null);
       setIsLimit(false);
       setIsTranslating(false);
@@ -178,6 +192,9 @@ const Translate = () => {
       setAlternatives([]);
       setIsVerified(false);
       setConfidence(null);
+      setNeedsReview(false);
+      setIsSaved(Boolean(cached));
+      setVerifiedSourceWords(0);
       setError(null);
       setIsLimit(false);
       setIsTranslating(!cached);
@@ -192,6 +209,7 @@ const Translate = () => {
             streamed += chunk;
             setIsConnecting(false);
             setIsTranslating(false);
+            setIsSaved(false);
             setOutput(streamed);
           },
           controller.signal,
@@ -200,8 +218,11 @@ const Translate = () => {
         if (controller.signal.aborted) return;
         setOutput(result.text);
         setAlternatives(result.alternatives);
-        setIsVerified(result.model === 'verified-dictionary');
+        setIsVerified(result.model === 'verified-dictionary' || result.source === 'verified' || result.source === 'correction');
         setConfidence(result.confidence > 0 ? Math.min(100, Math.round(result.confidence)) : null);
+        setNeedsReview(result.needsReview === true);
+        setIsSaved(false);
+        setVerifiedSourceWords(result.coverage?.verified ?? 0);
         if (result.usage) {
           const u = result.usage;
           if (u.authed || u.wordsUsed < 0 || u.wordLimit <= 0) setFreeLeft(u.authed ? null : freeLeft);
@@ -319,6 +340,9 @@ const Translate = () => {
   };
 
   const hasResult = output.length > 0 && !error && !isTranslating;
+  const qualityLevel = hasResult
+    ? confidenceLevelFor({ isVerified, isSaved, confidence, needsReview, verifiedSourceWords })
+    : null;
   const words = input.trim() ? input.trim().split(/\s+/).length : 0;
 
   return (
@@ -479,29 +503,24 @@ const Translate = () => {
           <GlassCard tint="green" className="flex flex-col">
             <div className="mb-2 flex items-center gap-2">
               <span className="text-[15px] font-semibold">{targetLabel}</span>
-              {isVerified && output && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-z-tertiary/20 px-2 py-0.5 text-[12px] font-semibold text-z-tertiary">
-                  <BadgeCheck className="h-3 w-3" aria-hidden="true" />
-                  {t('Verified')}
+              {hasResult && !isVerified && !isSaved && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-z-gold/15 px-2 py-0.5 text-[12px] font-semibold text-z-gold">
+                  <Sparkles className="h-3 w-3" aria-hidden="true" />
+                  {t('AI')}
                 </span>
               )}
-              {!isVerified && hasResult && confidence !== null && (() => {
-                const level = confidenceLevel(confidence);
-                return (
-                  <span
-                    title={`Translation confidence: ${confidence}%. ${level.hint}`}
-                    aria-label={`Confidence ${level.label}, ${confidence} percent. ${level.hint}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[12px] font-semibold tabular-nums"
-                    style={{ color: level.color, borderColor: `color-mix(in srgb, ${level.color} 33%, transparent)`, backgroundColor: `color-mix(in srgb, ${level.color} 10%, transparent)` }}
-                  >
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: level.color }} aria-hidden="true" />
-                    {level.label} · {confidence}%
-                  </span>
-                );
-              })()}
               <span className="flex-1" />
               {hasResult && (
                 <>
+                  <button
+                    type="button"
+                    onClick={() => setSuggestOpen(true)}
+                    aria-label={t('Suggest a better translation')}
+                    title={t('Suggest a better translation')}
+                    className="flex h-11 w-11 items-center justify-center rounded-full text-z-ink/80 hover:bg-z-ink/[0.05]"
+                  >
+                    <MessageSquarePlus className="h-5 w-5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() =>
@@ -554,7 +573,24 @@ const Translate = () => {
                   )}
                 </div>
               ) : output ? (
-                <p className="whitespace-pre-wrap text-[20px] leading-relaxed text-z-ink">{output}</p>
+                <>
+                  {qualityLevel && (
+                    <div className="mb-3">
+                      <ConfidencePill level={qualityLevel} t={t} />
+                    </div>
+                  )}
+                  {hasResult ? (
+                    <UnderlinedResult
+                      text={output}
+                      zomi={target === 'zomi'}
+                      onWord={(word) => void navigate({ href: `/dictionary?q=${encodeURIComponent(word)}` })}
+                    />
+                  ) : (
+                    <p className="whitespace-pre-wrap text-[20px] leading-relaxed text-z-ink">{output}</p>
+                  )}
+                  {hasResult && <VerifiedWordsLine count={verifiedWordsIn(output, target === 'zomi').length} t={t} />}
+                  {qualityLevel === 'low' && <LowConfidenceNote t={t} />}
+                </>
               ) : isTranslating ? (
                 <div className="flex items-center gap-2 text-z-ink/75">
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -565,26 +601,27 @@ const Translate = () => {
               )}
             </div>
             {alternatives.length > 0 && hasResult && (
-              <div className="mt-3">
-                <p className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-z-ink/60">Also</p>
-                <div className="flex flex-wrap gap-2">
-                  {alternatives.map((alt, i) => (
-                    <button
-                      key={`${alt}-${i}`}
-                      type="button"
-                      onClick={() => {
-                        const previous = output;
-                        setOutput(alt);
-                        setAlternatives(alternatives.map((a, j) => (j === i ? previous : a)));
-                      }}
-                      className="min-h-9 rounded-full border border-z-border bg-z-ink/[0.05] px-3.5 text-[15px] transition-colors hover:border-z-primary/50"
-                    >
-                      {alt}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <OtherWaysList
+                alternatives={alternatives}
+                t={t}
+                onPick={(i) => {
+                  const previous = output;
+                  setOutput(alternatives[i]);
+                  setAlternatives(alternatives.map((a, j) => (j === i ? previous : a)));
+                }}
+              />
             )}
+            <SuggestTranslationDialog
+              open={suggestOpen}
+              onOpenChange={setSuggestOpen}
+              sourceText={input.trim()}
+              translatedText={output}
+              sourceLang={source}
+              targetLang={target}
+              getToken={async () => (user ? await getAccessToken() : null)}
+              anonymousId={getAnonymousId}
+              t={t}
+            />
           </GlassCard>
         </div>
 

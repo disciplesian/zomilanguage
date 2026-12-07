@@ -772,6 +772,12 @@ export interface TranslationResult {
   model: string | null;
   confidence: number;
   alternatives: string[];
+  /** verified | correction | memory | ai, when the server says. */
+  source?: string;
+  /** Verified words in the source text, for AI results. */
+  coverage?: { total: number; verified: number; missing: string[] };
+  /** The Zomi check could not confirm this answer. */
+  needsReview?: boolean;
   usage?: UsageInfo;
 }
 
@@ -905,6 +911,9 @@ export async function streamTranslation(
         model: (payload.model as string | null) ?? null,
         confidence: Number(payload.confidence ?? 0),
         alternatives: [...new Set(alternatives)],
+        source: typeof payload.source === 'string' ? payload.source : undefined,
+        coverage: parseCoverage(payload.coverage),
+        needsReview: payload.review === 'needs_review',
       };
     } else if (eventName === 'usage') {
       result = {
@@ -1022,4 +1031,52 @@ export async function readPhotoText(input: {
   if (body.error === 'unsupported_photo') throw new Error('Use a JPEG, PNG or WebP photo.');
   if (res.status === 429) throw new Error('Too many photos at once. Wait a minute and try again.');
   throw new Error("Couldn't read the photo right now. Please try again.");
+}
+
+function parseCoverage(raw: unknown): TranslationResult['coverage'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const c = raw as Record<string, unknown>;
+  const total = Number(c.total);
+  const verified = Number(c.verified);
+  if (!Number.isFinite(total) || !Number.isFinite(verified)) return undefined;
+  const missing = Array.isArray(c.missing) ? c.missing.filter((w): w is string => typeof w === 'string').slice(0, 8) : [];
+  return { total, verified, missing };
+}
+
+/** "Suggest a better translation": goes to the same review queue as the phone apps. */
+export async function sendTranslationSuggestion(input: {
+  sourceText: string;
+  translatedText: string;
+  sourceLang: string;
+  targetLang: string;
+  better: string;
+  note: string;
+  token: string | null;
+  anonymousId: string;
+}): Promise<void> {
+  const reason = [input.better.trim() ? `Better translation: ${input.better.trim()}` : '', input.note.trim()]
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, 500);
+  const res = await fetch(`${API_BASE_URL}/api/reports`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Anonymous-Id': input.anonymousId,
+      ...(input.token ? { Authorization: `Bearer ${input.token}` } : {}),
+    },
+    body: JSON.stringify({
+      sourceText: input.sourceText.slice(0, 2000),
+      translatedText: input.translatedText.slice(0, 2000),
+      sourceLang: input.sourceLang,
+      targetLang: input.targetLang,
+      reason,
+      anonymousId: input.anonymousId,
+    }),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    if (body.error === 'rate_limited') throw new Error("You've sent a lot just now. Please try again in a few minutes.");
+    throw new Error("Couldn't send your suggestion. Please try again.");
+  }
 }

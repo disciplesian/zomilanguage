@@ -40,6 +40,10 @@ data class TranslateUiState(
     val resultFor: String = "",
     /** Alternative renderings for words with several common senses. */
     val alternatives: List<String> = emptyList(),
+    /** Server confidence (0–100) of an AI result. */
+    val confidence: Int = 0,
+    /** The server's Zomi check could not confirm the answer. */
+    val needsReview: Boolean = false,
     val error: String? = null,
     /** True when [error] is the friendly daily-allowance note. */
     val isLimitNotice: Boolean = false,
@@ -51,6 +55,22 @@ data class TranslateUiState(
     val sourceLabel: String get() = if (zomiToEnglish) "Zomi" else "English"
     val targetLabel: String get() = if (zomiToEnglish) "English" else "Zomi"
     val isVerifiedWord: Boolean get() = source == ResultSource.VERIFIED
+
+    /** How sure the app is about the shown result, for the label above it. */
+    val confidenceLevel: ConfidenceLevel? get() {
+        if (output.isEmpty() || error != null || isTranslating || isStale) return null
+        return when (source) {
+            null -> null
+            ResultSource.VERIFIED -> ConfidenceLevel.VERIFIED
+            ResultSource.OFFLINE -> ConfidenceLevel.SAVED
+            ResultSource.AI -> when {
+                confidence <= 0 -> null
+                needsReview || confidence < 65 -> ConfidenceLevel.LOW
+                confidence >= 85 -> if ((coverage?.verified ?: 0) > 0) ConfidenceLevel.HIGH_CHECKED else ConfidenceLevel.HIGH
+                else -> ConfidenceLevel.MEDIUM
+            }
+        }
+    }
 
     /** The result no longer matches the text (the user kept editing). */
     val isStale: Boolean get() = output.isNotEmpty() && resultFor.isNotEmpty() && resultFor != input.trim()
@@ -67,6 +87,16 @@ data class TranslateUiState(
  * - sentences translate only with the Translate button or the keyboard's Go key;
  * - pasted text translates at once, because it's already complete.
  */
+/** The label shown above a translation result, the same on every platform. */
+enum class ConfidenceLevel(val title: String) {
+    VERIFIED("Verified · from the Zomi dictionary"),
+    HIGH_CHECKED("High confidence · checked with the Zomi dictionary"),
+    HIGH("High confidence"),
+    MEDIUM("Medium confidence"),
+    LOW("Low confidence"),
+    SAVED("Saved on this device"),
+}
+
 class TranslateViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(TranslateUiState(zomiToEnglish = TranslatePrefs.zomiToEnglish))
@@ -125,7 +155,7 @@ class TranslateViewModel : ViewModel() {
                 resultFor = if (canReverse) state.output.trim() else "",
                 alternatives = emptyList(),
                 source = if (canReverse) state.source else null,
-                coverage = null,
+                coverage = null, confidence = 0, needsReview = false,
                 error = null,
                 isLimitNotice = false,
             )
@@ -155,7 +185,7 @@ class TranslateViewModel : ViewModel() {
         _uiState.update {
             it.copy(
                 output = "", alternatives = emptyList(), error = null, isLimitNotice = false,
-                isTranslating = false, isConnecting = false, source = null, coverage = null, resultFor = "",
+                isTranslating = false, isConnecting = false, source = null, coverage = null, confidence = 0, needsReview = false, resultFor = "",
             )
         }
     }
@@ -178,7 +208,7 @@ class TranslateViewModel : ViewModel() {
                 output = hit.first,
                 alternatives = hit.second,
                 source = ResultSource.VERIFIED,
-                coverage = null,
+                coverage = null, confidence = 0, needsReview = false,
                 resultFor = text,
                 isTranslating = false,
                 isConnecting = false,
@@ -227,7 +257,7 @@ class TranslateViewModel : ViewModel() {
                     resultFor = if (cached != null) text else "",
                     alternatives = emptyList(),
                     source = if (cached != null) ResultSource.OFFLINE else null,
-                    coverage = null,
+                    coverage = null, confidence = 0, needsReview = false,
                 )
             }
             try {
@@ -264,6 +294,8 @@ class TranslateViewModel : ViewModel() {
                         alternatives = result.alternatives,
                         source = result.source,
                         coverage = result.coverage?.takeIf { c -> result.source == ResultSource.AI && c.isUseful },
+                        confidence = result.confidence,
+                        needsReview = result.needsReview,
                         isTranslating = false,
                         isConnecting = false,
                     )

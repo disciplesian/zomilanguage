@@ -96,6 +96,12 @@ import com.zomitranslator.app.data.TranslateInbox
 import com.zomitranslator.app.ui.components.CoverageLine
 import com.zomitranslator.app.ui.components.GlassCard
 import com.zomitranslator.app.ui.components.SourceBadge
+import com.zomitranslator.app.ui.components.ConfidencePill
+import com.zomitranslator.app.ui.components.LowConfidenceNote
+import com.zomitranslator.app.ui.components.OtherWaysList
+import com.zomitranslator.app.ui.components.VerifiedWordsLine
+import com.zomitranslator.app.ui.components.underlinedResult
+import com.zomitranslator.app.ui.components.verifiedWordsIn
 import com.zomitranslator.app.ui.components.TranslateButton
 import com.zomitranslator.app.ui.components.rememberIsOnline
 import com.zomitranslator.app.ui.theme.PortalColors
@@ -109,6 +115,7 @@ fun TranslateScreen(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onOpen: (String) -> Unit = {},
+    onLookup: (String) -> Unit = {},
     viewModel: TranslateViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -353,7 +360,7 @@ fun TranslateScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(state.targetLabel, color = PortalColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                                 val shownSource = state.source
-                                if (shownSource != null && state.output.isNotEmpty() && state.error == null) {
+                                if (shownSource == com.zomitranslator.app.data.ResultSource.AI && state.output.isNotEmpty() && state.error == null) {
                                     Spacer(Modifier.size(8.dp))
                                     SourceBadge(shownSource)
                                 }
@@ -398,16 +405,37 @@ fun TranslateScreen(
                                         }
                                     }
                                     state.output.isNotEmpty() -> Column {
+                                        val settled = !state.isStale && !state.isTranslating
+                                        val zomiOut = !state.zomiToEnglish
+                                        state.confidenceLevel?.let {
+                                            ConfidencePill(it)
+                                            Spacer(Modifier.height(10.dp))
+                                        }
                                         Text(
-                                            state.output,
+                                            if (settled) {
+                                                underlinedResult(state.output, zomiOut) { word ->
+                                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    focusManager.clearFocus()
+                                                    onLookup(word)
+                                                }
+                                            } else {
+                                                AnnotatedString(state.output)
+                                            },
                                             color = PortalColors.TextPrimary.copy(alpha = if (state.isStale) 0.5f else 1f),
                                             fontSize = 20.sp,
                                             lineHeight = 28.sp,
                                             fontWeight = FontWeight.Medium,
                                         )
-                                        state.coverage?.takeIf { !state.isStale }?.let {
+                                        if (settled) {
+                                            val verifiedCount = remember(state.output, zomiOut) { verifiedWordsIn(state.output, zomiOut).size }
+                                            if (verifiedCount > 0) {
+                                                Spacer(Modifier.height(10.dp))
+                                                VerifiedWordsLine(verifiedCount)
+                                            }
+                                        }
+                                        if (state.confidenceLevel == ConfidenceLevel.LOW) {
                                             Spacer(Modifier.height(10.dp))
-                                            CoverageLine(it)
+                                            LowConfidenceNote()
                                         }
                                     }
                                     state.isTranslating -> Row(verticalAlignment = Alignment.CenterVertically) {
@@ -421,23 +449,8 @@ fun TranslateScreen(
                             }
                             AnimatedVisibility(state.alternatives.isNotEmpty() && state.error == null && !state.isTranslating) {
                                 Column {
-                                    Spacer(Modifier.height(10.dp))
-                                    Text(tr("Also"), color = PortalColors.TextFaint, fontSize = 12.sp, fontWeight = FontWeight.Medium)
-                                    Spacer(Modifier.height(6.dp))
-                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        state.alternatives.forEach { alternative ->
-                                            Text(
-                                                alternative,
-                                                color = PortalColors.TextPrimary,
-                                                fontSize = 15.sp,
-                                                modifier = Modifier
-                                                    .background(PortalColors.Cyan.copy(alpha = 0.08f), RoundedCornerShape(50))
-                                                    .border(1.dp, PortalColors.Cyan.copy(alpha = 0.25f), RoundedCornerShape(50))
-                                                    .clickable { viewModel.promoteAlternative(alternative) }
-                                                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                                            )
-                                        }
-                                    }
+                                    Spacer(Modifier.height(14.dp))
+                                    OtherWaysList(state.alternatives, onPick = { viewModel.promoteAlternative(it) })
                                 }
                             }
                         }

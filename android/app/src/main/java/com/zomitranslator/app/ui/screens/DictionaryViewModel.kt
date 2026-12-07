@@ -317,3 +317,8 @@ class DictionaryViewModel(application: Application) : AndroidViewModel(applicati
         super.onCleared()
     }
 }
+
+/** A word to look up, sent from an underlined word on Translate. */
+object DictionaryLookup {
+    val pending = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+}

@@ -103,6 +103,15 @@ const OFFLINE_MESSAGE =
 export default function Dictionary() {
   const { t } = useUiLanguage();
   const [query, setQuery] = useState<string>('');
+  // An underlined word on Translate opens here as /dictionary?q=word.
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search).get('q');
+      if (q) setQuery(q.slice(0, 80));
+    } catch {
+      // no query
+    }
+  }, []);
   const [direction, setDirection] = useState<Direction>('en-zo');
   const [isAskingAI, setIsAskingAI] = useState<boolean>(false);
   const [aiResult, setAiResult] = useState<string | null>(null);

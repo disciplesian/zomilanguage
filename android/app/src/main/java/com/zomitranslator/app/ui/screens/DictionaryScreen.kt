@@ -104,6 +104,12 @@ private fun categoryColor(category: String): Color = when (category) {
 @Composable
 fun DictionaryScreen(viewModel: DictionaryViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val pendingLookup by DictionaryLookup.pending.collectAsStateWithLifecycle()
+    androidx.compose.runtime.LaunchedEffect(pendingLookup) {
+        val word = pendingLookup ?: return@LaunchedEffect
+        DictionaryLookup.pending.value = null
+        viewModel.onQueryChange(word)
+    }
     val clipboard = LocalClipboardManager.current
     val haptics = LocalHapticFeedback.current
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current

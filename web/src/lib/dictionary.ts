@@ -97,6 +97,20 @@ export function fold(s: string): string {
   return s.trim().toLowerCase().normalize('NFD').replace(/\p{M}+/gu, '').replace(/[\u2018\u2019\u02BC`]/g, "'");
 }
 
+const PLAIN_WORDS = new Set([
+  'the', 'and', 'for', 'are', 'was', 'but', 'not', 'you', 'all', 'this', 'that', 'with',
+  'from', 'have', 'has', 'his', 'her', 'its', 'our', 'they', 'them', 'their', 'will',
+]);
+
+/** True when one word of a translation is a headword of the verified dictionary
+ *  in that language. Used to underline checked words. */
+export function isVerifiedWord(word: string, zomi: boolean): boolean {
+  const w = fold(word).replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  if (w.length < 3 || PLAIN_WORDS.has(w)) return false;
+  const idx = index();
+  return zomi ? idx.exactZomi.has(w) : idx.exactEnglish.has(w);
+}
+
 /** Individual Zomi renderings of an entry ("khial, dik lo" → ["khial", "dik lo"]). */
 export function zomiParts(zomi: string): string[] {
   return zomi

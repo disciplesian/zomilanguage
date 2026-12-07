@@ -143,6 +143,10 @@ fun AppNavigation(initialRoute: String? = null) {
                         TranslateScreen(
                             onOpenSettings = { navController.openTab("settings") },
                             onOpen = { navController.navigate(it) },
+                            onLookup = { word ->
+                                com.zomitranslator.app.ui.screens.DictionaryLookup.pending.value = word
+                                navController.openTab("dictionary")
+                            },
                         )
                     }
                     composable("documents") {
