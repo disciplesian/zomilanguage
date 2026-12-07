@@ -60,7 +60,7 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle,
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: '600' as const,
           marginTop: 2,
         },

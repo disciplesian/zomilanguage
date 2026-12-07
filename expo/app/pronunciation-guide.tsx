@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   ScrollView,
   TouchableOpacity,
   Platform,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { Stack } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { 
@@ -265,8 +265,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.glassBorder,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700' as const,
+    fontSize: 22,
+    fontWeight: '600' as const,
     color: Colors.text,
     marginBottom: 4,
   },
@@ -295,8 +295,8 @@ const styles = StyleSheet.create({
     lineHeight: 22,
   },
   sectionTitle: {
-    fontSize: 20,
-    fontWeight: '700' as const,
+    fontSize: 17,
+    fontWeight: '600' as const,
     color: Colors.text,
     marginBottom: 16,
     marginTop: 8,
@@ -318,8 +318,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   ruleLetter: {
-    fontSize: 24,
-    fontWeight: '700' as const,
+    fontSize: 22,
+    fontWeight: '600' as const,
     color: Colors.text,
   },
   playButton: {
@@ -342,7 +342,7 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.glassBorder,
   },
   ruleZomiLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
     marginBottom: 2,
   },

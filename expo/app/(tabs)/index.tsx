@@ -1,9 +1,7 @@
 import React, { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
-  TextInput,
   ScrollView,
   TouchableOpacity,
   Platform,
@@ -15,6 +13,7 @@ import {
   Share,
   Modal,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { 
@@ -1336,7 +1335,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#00D9FF',
   },
   headerSubtitle: {
@@ -1415,8 +1414,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   pickerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: 17,
+    fontWeight: '600',
     color: Colors.text,
   },
   pickerSubtitle: {
@@ -1453,8 +1452,8 @@ const styles = StyleSheet.create({
     flexGrow: 0,
   },
   pickerSectionLabel: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: Colors.textMuted,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
@@ -1517,7 +1516,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     fontSize: 14,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   inputCard: {
@@ -1545,7 +1544,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   quickLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textSecondary,
     fontWeight: '600' as const,
     textAlign: 'center' as const,
@@ -1606,7 +1605,8 @@ const styles = StyleSheet.create({
   },
   textInput: {
     minHeight: 120,
-    fontSize: 17,
+    fontSize: 18,
+    lineHeight: 25,
     color: Colors.text,
     backgroundColor: Colors.surface,
     borderRadius: 14,
@@ -1669,8 +1669,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(29, 155, 240, 0.35)',
   },
   officialBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: '#63C0FF',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -1687,8 +1687,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 184, 77, 0.35)',
   },
   offlineBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: '#FFB84D',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -1707,7 +1707,7 @@ const styles = StyleSheet.create({
   },
   offlineNoticeText: {
     flex: 1,
-    fontSize: 11,
+    fontSize: 12,
     lineHeight: 16,
     color: Colors.textSecondary,
   },
@@ -1772,7 +1772,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   exportOptionText: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textSecondary,
     fontWeight: '500',
   },
@@ -1808,7 +1808,7 @@ const styles = StyleSheet.create({
   glossaryHighlight: {
     backgroundColor: 'rgba(255, 181, 71, 0.18)',
     color: '#FFB547',
-    fontWeight: '700',
+    fontWeight: '600',
   },
   glossaryLegend: {
     flexDirection: 'row',
@@ -1823,7 +1823,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 181, 71, 0.35)',
   },
   glossaryLegendText: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
     flex: 1,
   },
@@ -1854,9 +1854,10 @@ const styles = StyleSheet.create({
     color: Colors.error,
   },
   outputText: {
-    fontSize: 17,
+    fontSize: 20,
+    fontWeight: '500',
     color: Colors.text,
-    lineHeight: 26,
+    lineHeight: 28,
   },
   qualitySection: {
     marginTop: 14,
@@ -1868,8 +1869,8 @@ const styles = StyleSheet.create({
     borderTopColor: Colors.surface,
   },
   alternativesLabel: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.5,
     color: Colors.textSecondary,
@@ -1905,7 +1906,7 @@ const styles = StyleSheet.create({
   },
   qualityValue: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   qualityBar: {
     height: 8,
@@ -1938,7 +1939,7 @@ const styles = StyleSheet.create({
   streamCursor: {
     fontSize: 17,
     color: Colors.accent,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   shareModalBackdrop: {
     flex: 1,
@@ -1957,7 +1958,7 @@ const styles = StyleSheet.create({
   },
   shareSheetTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
     textAlign: 'center',
     marginBottom: 14,
@@ -1985,7 +1986,7 @@ const styles = StyleSheet.create({
   },
   shareSheetPrimaryText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#10131F',
   },
   shareSheetCancel: {

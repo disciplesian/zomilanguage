@@ -1,14 +1,14 @@
 import React from 'react';
-import { 
-  StyleSheet, 
-  Text, 
-  TouchableOpacity, 
-  ViewStyle, 
-  TextStyle, 
+import {
+  StyleSheet,
+  TouchableOpacity,
+  ViewStyle,
+  TextStyle,
   ActivityIndicator,
   Platform,
   View,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import Colors from '@/constants/colors';
 

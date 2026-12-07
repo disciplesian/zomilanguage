@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
-  TextInput,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ScaledText';
 import { BadgeCheck, Shield, ShieldCheck, LayoutDashboard, Send } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -251,7 +250,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   badgeRow: {
@@ -271,7 +270,7 @@ const styles = StyleSheet.create({
   },
   roleText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   verifiedChip: {
     flexDirection: 'row',
@@ -286,7 +285,7 @@ const styles = StyleSheet.create({
   },
   verifiedText: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: '#1D9BF0',
   },
   statRow: {
@@ -303,11 +302,11 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   statLabel: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
     marginTop: 2,
   },

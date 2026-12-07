@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   View,
-  Text,
   TouchableOpacity,
   ActivityIndicator,
   StyleSheet,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { Chrome, Apple, Facebook, LogOut, RefreshCw, Cloud } from 'lucide-react-native';
 import GlassCard from './GlassCard';
 import Colors from '@/constants/colors';
@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
     marginBottom: 6,
   },
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   },
   avatarText: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.accent,
   },
   accountInfo: {
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   },
   accountName: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   accountEmail: {

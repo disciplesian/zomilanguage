@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   ScrollView,
   TouchableOpacity,
@@ -9,6 +8,7 @@ import {
   Animated,
   Alert,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { 
@@ -437,8 +437,8 @@ const createStyles = (colors: any) => StyleSheet.create({
     borderWidth: 1,
   },
   headerTitle: {
-    fontSize: 26,
-    fontWeight: '700' as const,
+    fontSize: 22,
+    fontWeight: '600' as const,
   },
   headerSubtitle: {
     fontSize: 14,
@@ -448,7 +448,7 @@ const createStyles = (colors: any) => StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: '700' as const,
+    fontWeight: '600' as const,
     marginBottom: 12,
   },
   settingDivider: {

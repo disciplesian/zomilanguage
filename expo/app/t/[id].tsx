@@ -1,13 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   ScrollView,
   TouchableOpacity,
   Platform,
   Share as NativeShare,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { Stack, useLocalSearchParams, Link } from 'expo-router';
 import Head from 'expo-router/head';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -243,8 +243,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.glassBorder,
   },
   title: {
-    fontSize: 26,
-    fontWeight: '700' as const,
+    fontSize: 22,
+    fontWeight: '600' as const,
     color: Colors.text,
   },
   subtitle: {

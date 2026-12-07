@@ -1,16 +1,15 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   FlatList,
   TouchableOpacity,
-  TextInput,
   Platform,
   ScrollView,
   Modal,
   RefreshControl,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
   Search,
@@ -615,8 +614,8 @@ const styles = StyleSheet.create({
   },
   detailHeadword: {
     flexShrink: 1,
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '600',
     color: Colors.text,
   },
   modalChipRow: {
@@ -627,8 +626,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
   },
   sectionLabel: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: Colors.textMuted,
     letterSpacing: 1,
     textTransform: 'uppercase',
@@ -738,15 +737,15 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   offlineBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: Colors.warning,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   headerTitle: {
-    fontSize: 28,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '600',
     color: Colors.text,
   },
   headerSubtitle: {
@@ -851,11 +850,11 @@ const styles = StyleSheet.create({
   },
   english: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   englishMatch: {
-    fontWeight: '800',
+    fontWeight: '600',
     color: Colors.primary,
   },
   posChip: {
@@ -865,8 +864,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   posChipText: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
@@ -882,8 +881,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0, 255, 136, 0.35)',
   },
   verifiedText: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: Colors.success,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
@@ -894,7 +893,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   zomiMatch: {
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   copyIcon: {
@@ -953,8 +952,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 242, 0, 0.35)',
   },
   aiBadgeText: {
-    fontSize: 10,
-    fontWeight: '700',
+    fontSize: 12,
+    fontWeight: '600',
     color: Colors.accent,
     textTransform: 'uppercase',
     letterSpacing: 0.4,

@@ -33,6 +33,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   superadmin_only: 'Only the super admin can make or remove admins.',
   own_role: 'You cannot change your own role.',
   not_found: 'That account was not found.',
+  missing_value: 'Fill in both fields first.',
+  same_language: 'Pick two different languages.',
+  invalid_weekly_limit: 'Weekly limit must be a whole number from 0 to 1000.',
+  invalid_max_words: 'Word limit must be a whole number from 100 to 100,000.',
 };
 export type VerificationStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
@@ -183,6 +187,122 @@ export async function decideAdminVerification(
     method: 'POST',
     body: JSON.stringify({ userId, decision }),
   });
+}
+
+export interface MissingWordRow {
+  word: string;
+  source: 'english' | 'zomi';
+  hits: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export interface VerifiedSummary {
+  /** Answers in the window, split by where they came from. */
+  answers: { correction: number; verified: number; memory: number; ai: number };
+  missing: MissingWordRow[];
+  corrections: number;
+}
+
+/** Staff: answer sources over the last `days` days and the missing-word queue. */
+export async function fetchVerifiedSummary(token: string, days = 7): Promise<VerifiedSummary> {
+  const body = await portalFetch(`/api/admin/verified?days=${days}`, token);
+  const answers = { correction: 0, verified: 0, memory: 0, ai: 0 };
+  if (Array.isArray(body.days)) {
+    for (const row of body.days as { kind?: string; count?: number }[]) {
+      const k = row.kind as keyof typeof answers;
+      if (k in answers) answers[k] += Number(row.count ?? 0);
+    }
+  }
+  return {
+    answers,
+    missing: Array.isArray(body.missing) ? (body.missing as MissingWordRow[]) : [],
+    corrections: Number(body.corrections ?? 0),
+  };
+}
+
+/**
+ * Editor: saves an exact answer that wins over the dictionary and the AI on
+ * every app within a minute. Used by "Add to dictionary" for missing words.
+ */
+export async function saveCorrection(
+  token: string,
+  input: { text: string; source: 'english' | 'zomi'; target: 'english' | 'zomi'; translation: string; note?: string }
+): Promise<void> {
+  await portalFetch('/api/admin/corrections', token, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export async function dismissMissingWord(token: string, word: string, source: string): Promise<void> {
+  await portalFetch('/api/admin/missing-words/dismiss', token, {
+    method: 'POST',
+    body: JSON.stringify({ word, source }),
+  });
+}
+
+export interface DocumentOverview {
+  settings: { weeklyLimit: number; maxWords: number; updatedAt: string } | null;
+  week: { start: string; documents: number; words: number; people: number };
+  totals: { documents: number; done: number; translating: number; failed: number; wordsTotal: number; wordsVerified: number };
+  userLimits: { userId: string; weeklyLimit: number; email: string | null; updatedAt: string }[];
+}
+
+export async function fetchDocumentOverview(token: string): Promise<DocumentOverview> {
+  const body = await portalFetch('/api/admin/documents', token);
+  return {
+    settings: (body.settings as DocumentOverview['settings']) ?? null,
+    week: (body.week as DocumentOverview['week']) ?? { start: '', documents: 0, words: 0, people: 0 },
+    totals: (body.totals as DocumentOverview['totals']) ?? {
+      documents: 0, done: 0, translating: 0, failed: 0, wordsTotal: 0, wordsVerified: 0,
+    },
+    userLimits: Array.isArray(body.userLimits) ? (body.userLimits as DocumentOverview['userLimits']) : [],
+  };
+}
+
+export async function saveDocumentSettings(token: string, weeklyLimit: number, maxWords: number): Promise<void> {
+  await portalFetch('/api/admin/documents/settings', token, {
+    method: 'POST',
+    body: JSON.stringify({ weeklyLimit, maxWords }),
+  });
+}
+
+export async function setUserDocumentLimit(token: string, userId: string, weeklyLimit: number | null): Promise<void> {
+  await portalFetch('/api/admin/documents/user-limit', token, {
+    method: 'POST',
+    body: JSON.stringify({ userId, weeklyLimit }),
+  });
+}
+
+export interface BlockEntry {
+  value: string;
+  kind: 'device' | 'network';
+  note: string;
+  createdAt: string;
+}
+
+export interface GuardStatus {
+  blocks: BlockEntry[];
+  guestCallsLast10Min: number;
+  brakeThreshold: number;
+  brakeEngaged: boolean;
+}
+
+/** Moderator: the block list and the guest safety brake. */
+export async function fetchGuardStatus(token: string): Promise<GuardStatus> {
+  const body = await portalFetch('/api/admin/guard', token);
+  return {
+    blocks: Array.isArray(body.blocks) ? (body.blocks as BlockEntry[]) : [],
+    guestCallsLast10Min: Number(body.guestCallsLast10Min ?? 0),
+    brakeThreshold: Number(body.brakeThreshold ?? 0),
+    brakeEngaged: body.brakeEngaged === true,
+  };
+}
+
+export async function blockClient(token: string, value: string, kind: 'device' | 'network', note: string): Promise<void> {
+  await portalFetch('/api/admin/block', token, { method: 'POST', body: JSON.stringify({ value, kind, note }) });
+}
+
+export async function unblockClient(token: string, value: string): Promise<void> {
+  await portalFetch('/api/admin/block', token, { method: 'DELETE', body: JSON.stringify({ value }) });
 }
 
 export interface EntryExample {

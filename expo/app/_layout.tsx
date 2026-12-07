@@ -2,7 +2,14 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import React, { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import { StatusBar } from "expo-status-bar";
-import { View, ActivityIndicator, StyleSheet, Platform, LogBox, Text } from "react-native";
+import {
+  View,
+  ActivityIndicator,
+  StyleSheet,
+  Platform,
+  LogBox,
+} from 'react-native';
+import { Text } from '@/components/ScaledText';
 import Colors from "@/constants/colors";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { ThemeProvider, useTheme } from "@/contexts/ThemeContext";
@@ -130,13 +137,6 @@ function RootLayoutNav() {
             title: "Feedback",
             presentation: "card",
           }} 
-        />
-        <Stack.Screen
-          name="release"
-          options={{
-            title: "Store Release",
-            presentation: "card",
-          }}
         />
         <Stack.Screen 
           name="pronunciation-guide" 

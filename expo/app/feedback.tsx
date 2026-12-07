@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
-  TextInput,
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
@@ -11,6 +9,7 @@ import {
   KeyboardAvoidingView,
   Alert,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MessageSquare, Send, AlertCircle, ArrowLeft } from 'lucide-react-native';
 import * as Haptics from 'expo-haptics';
@@ -252,8 +251,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.glassBorder,
   },
   headerTitle: {
-    fontSize: 28,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '600',
     color: Colors.text,
     marginBottom: 8,
   },

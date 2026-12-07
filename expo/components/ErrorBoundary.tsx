@@ -1,5 +1,16 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Platform, Dimensions, SafeAreaView, AppState, AppStateStatus } from 'react-native';
+import {
+  View,
+  TouchableOpacity,
+  StyleSheet,
+  ScrollView,
+  Platform,
+  Dimensions,
+  SafeAreaView,
+  AppState,
+  AppStateStatus,
+} from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { AlertTriangle, RefreshCw, WifiOff, Home } from 'lucide-react-native';
 import Colors from '@/constants/colors';
 import { isNativeModuleError, isNetworkError, isRecoverableError, isTextNodeError, isDomReconciliationError, getUserFriendlyMessage } from '@/lib/errorHandler';
@@ -341,14 +352,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255, 200, 0, 0.1)',
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700' as const,
+    fontSize: 22,
+    fontWeight: '600' as const,
     color: Colors.text,
     marginBottom: 12,
     textAlign: 'center' as const,
   },
   titleTablet: {
-    fontSize: 28,
+    fontSize: 22,
   },
   message: {
     fontSize: 16,
@@ -428,13 +439,13 @@ const styles = StyleSheet.create({
     fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
   },
   errorStack: {
-    fontSize: 10,
+    fontSize: 12,
     color: Colors.textMuted,
     fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
     marginTop: 8,
   },
   platformInfo: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.textMuted,
     marginTop: 16,
     textAlign: 'center' as const,

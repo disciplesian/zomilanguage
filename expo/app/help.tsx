@@ -1,12 +1,12 @@
 import React from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   ScrollView,
   TouchableOpacity,
   Platform,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { Stack, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { LifeBuoy, MessageCircle, Wrench } from 'lucide-react-native';
@@ -169,8 +169,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.glassBorder,
   },
   title: {
-    fontSize: 28,
-    fontWeight: '700' as const,
+    fontSize: 22,
+    fontWeight: '600' as const,
     color: Colors.text,
   },
   intro: {

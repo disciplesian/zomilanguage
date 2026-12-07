@@ -1,14 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   Platform,
   Alert,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { 
   History, 
@@ -315,8 +314,8 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   headerTitle: {
-    fontSize: 28,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '600',
     color: Colors.text,
   },
   headerSubtitle: {
@@ -379,7 +378,7 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     fontSize: 22,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
     marginTop: 20,
     marginBottom: 8,

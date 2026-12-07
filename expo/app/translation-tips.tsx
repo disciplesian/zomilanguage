@@ -1,13 +1,13 @@
 import React, { useRef, useEffect } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   ScrollView,
   TouchableOpacity,
   Platform,
   Animated,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Stack, router } from 'expo-router';
 import {
@@ -534,8 +534,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerTitle: {
-    fontSize: 24,
-    fontWeight: '700',
+    fontSize: 22,
+    fontWeight: '600',
     color: Colors.text,
     marginBottom: 4,
   },
@@ -570,7 +570,7 @@ const styles = StyleSheet.create({
   },
   insightTitle: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.accent,
   },
   insightText: {
@@ -579,7 +579,7 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   highlightText: {
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.primary,
   },
   sectionCard: {
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
     flex: 1,
   },
@@ -625,7 +625,7 @@ const styles = StyleSheet.create({
   },
   examplesTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   exampleCard: {
@@ -649,7 +649,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   exampleLabel: {
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: '600',
     color: Colors.textMuted,
     marginBottom: 6,
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
   },
   factorsTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   factorsCard: {
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
   },
   mistakesTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   mistakesCard: {
@@ -734,7 +734,7 @@ const styles = StyleSheet.create({
   mistakeBullet: {
     fontSize: 14,
     color: Colors.warning,
-    fontWeight: '700',
+    fontWeight: '600',
   },
   mistakeText: {
     fontSize: 14,
@@ -753,7 +753,7 @@ const styles = StyleSheet.create({
   },
   practicesTitle: {
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   practicesGrid: {
@@ -793,7 +793,7 @@ const styles = StyleSheet.create({
   },
   specialTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   specialContent: {
@@ -848,7 +848,7 @@ const styles = StyleSheet.create({
   },
   finalTitle: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   checklistContent: {
@@ -875,7 +875,7 @@ const styles = StyleSheet.create({
   },
   ctaText: {
     fontSize: 17,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   footer: {
@@ -901,7 +901,7 @@ const styles = StyleSheet.create({
   },
   vsText: {
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.textMuted,
   },
 
@@ -934,7 +934,7 @@ const styles = StyleSheet.create({
   },
   comparisonHeaderText: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   comparisonContent: {
@@ -955,7 +955,7 @@ const styles = StyleSheet.create({
   },
   useCaseTitle: {
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.primary,
     marginBottom: 6,
     textTransform: 'uppercase',
@@ -976,7 +976,7 @@ const styles = StyleSheet.create({
   },
   technicalTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.tertiary,
     marginBottom: 4,
   },
@@ -986,7 +986,7 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   technicalBold: {
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   technicalHighlight: {
@@ -1012,7 +1012,7 @@ const styles = StyleSheet.create({
   },
   bestPracticeTitle: {
     fontSize: 15,
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.success,
   },
   bestPracticeText: {
@@ -1022,11 +1022,11 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   bestPracticeBold: {
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.text,
   },
   bestPracticeHighlight: {
-    fontWeight: '700',
+    fontWeight: '600',
     color: Colors.success,
   },
 });

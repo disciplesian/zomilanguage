@@ -1,12 +1,12 @@
 import React, { useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   Platform,
   ViewStyle,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Home, ArrowLeft } from 'lucide-react-native';
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
   },
   btnText: {
     color: Colors.text,
-    fontWeight: '700' as const,
+    fontWeight: '600' as const,
     fontSize: 15,
     letterSpacing: 0.2,
   },

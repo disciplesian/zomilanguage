@@ -1,14 +1,13 @@
 import React, { useState, useCallback } from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   ScrollView,
-  TextInput,
   TouchableOpacity,
   Platform,
   Linking,
 } from 'react-native';
+import { Text, TextInput } from '@/components/ScaledText';
 import { Stack } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { 
@@ -308,8 +307,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.glassBorder,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700' as const,
+    fontSize: 22,
+    fontWeight: '600' as const,
     color: Colors.text,
     marginBottom: 4,
   },

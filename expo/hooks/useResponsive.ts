@@ -141,17 +141,7 @@ export function useBreakpointValue<T>(values: Partial<Record<Breakpoint, T>> & {
   }, [breakpoint, values]);
 }
 
-export function normalizeSize(size: number, baseWidth = 375): number {
-  try {
-    const { width } = getSafeDimensions();
-    const scale = Math.min(width / baseWidth, 1.4);
-    return Math.round(PixelRatio.roundToNearestPixel(size * scale));
-  } catch {
-    return size;
-  }
-}
-
-export function clampFontScale(size: number, maxScale = 1.35): number {
+export function clampFontScale(size: number, maxScale = 1.3): number {
   try {
     const fontScale = Math.min(PixelRatio.getFontScale() || 1, maxScale);
     return Math.round(size * fontScale);
@@ -165,13 +155,6 @@ export const responsive = {
     switch (device) {
       case 'desktop': return base * 1.5;
       case 'tablet': return base * 1.25;
-      default: return base;
-    }
-  },
-  fontSize: (base: number, device: DeviceCategory): number => {
-    switch (device) {
-      case 'desktop': return base * 1.1;
-      case 'tablet': return base * 1.08;
       default: return base;
     }
   },

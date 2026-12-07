@@ -1,11 +1,11 @@
 import React from 'react';
 import {
   StyleSheet,
-  Text,
   View,
   ScrollView,
   Platform,
 } from 'react-native';
+import { Text } from '@/components/ScaledText';
 import { Stack } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Info, Heart, Target, Gift } from 'lucide-react-native';
@@ -152,8 +152,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.glassBorder,
   },
   appName: {
-    fontSize: 28,
-    fontWeight: '700' as const,
+    fontSize: 22,
+    fontWeight: '600' as const,
     color: Colors.text,
     marginBottom: 4,
   },
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
   },
   statValue: {
     fontSize: 20,
-    fontWeight: '700' as const,
+    fontWeight: '600' as const,
     color: Colors.text,
   },
   statLabel: {
