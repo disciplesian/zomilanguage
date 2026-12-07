@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import api from "../expo/backend/hono";
 import { flushUsageNow } from "../expo/backend/usage";
 import { flushProblemsNow } from "../expo/backend/problems";
+import { flushSignalsNow } from "../expo/backend/verifiedEngine";
 
 /**
  * Production host for the Zomi Translator API.
@@ -17,6 +18,9 @@ import { flushProblemsNow } from "../expo/backend/problems";
  * written during the request and also flushed here as a backstop.
  * History sync (/api/sync/push|pull) validates with expo/backend/syncRules.ts
  * and stores deletion markers so removed translations stay removed (Dec 2026).
+ * Translation is verified-first (expo/backend/verifiedEngine.ts): admin
+ * corrections, verified words and roots, then grounded AI with a post-check;
+ * coverage signals and missing words flush here too (2.0).
  */
 const root = new Hono();
 root.get("/", (c) => c.json({ ok: true, service: "zomi-translator" }));
@@ -34,6 +38,7 @@ export default {
         Promise.all([
           flushUsageNow().catch(() => undefined),
           flushProblemsNow().catch(() => undefined),
+          flushSignalsNow().catch(() => undefined),
         ])
       )
     );

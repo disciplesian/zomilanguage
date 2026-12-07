@@ -224,6 +224,12 @@ export function groundingFor(text: string, source: string, limit = 14): Verified
   return out;
 }
 
+/** Exact single-key lookup on one side of the verified dataset (lowercase key). */
+export function verifiedEntriesFor(key: string, side: "english" | "zomi"): VerifiedMatch[] | undefined {
+  const hit = (side === "zomi" ? byZomi : byEnglish).get(key);
+  return hit && hit.length > 0 ? hit : undefined;
+}
+
 /** Version of the bundled verified dataset backing these lookups. */
 export function verifiedDictionaryVersion(): number {
   return payload.version;

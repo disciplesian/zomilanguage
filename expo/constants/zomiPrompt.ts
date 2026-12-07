@@ -173,7 +173,7 @@ export function buildUserPrompt(
   if (verifiedEntries && verifiedEntries.length > 0) {
     lines.push(
       '',
-      `VERIFIED_DICTIONARY_DATA_JSON (authoritative human-verified English ⇄ Zomi entries; when one covers the input's meaning, use exactly that rendering as "translation" and put the other senses in "alternatives". For sentences, use these verified terms for the matching words wherever they fit the context):\n${JSON.stringify(verifiedEntries.slice(0, 14))}`
+      `VERIFIED_DICTIONARY_DATA_JSON (authoritative human-verified English ⇄ Zomi entries; these are REQUIRED terms. When one covers the whole input, use exactly that rendering as "translation" and put the other senses in "alternatives". For sentences, every input word an entry covers MUST be rendered with that entry's wording (choose the listed sense that fits the context); never replace a verified term with a different word):\n${JSON.stringify(verifiedEntries.slice(0, 24))}`
     );
   }
 

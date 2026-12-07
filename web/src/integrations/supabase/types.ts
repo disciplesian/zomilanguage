@@ -282,6 +282,34 @@ export type Database = {
         }
         Relationships: []
       }
+      missing_words: {
+        Row: {
+          dismissed: boolean
+          first_seen: string
+          hits: number
+          last_seen: string
+          source_lang: string
+          word: string
+        }
+        ComputedFields: never
+        Insert: {
+          dismissed?: boolean
+          first_seen?: string
+          hits?: number
+          last_seen?: string
+          source_lang: string
+          word: string
+        }
+        Update: {
+          dismissed?: boolean
+          first_seen?: string
+          hits?: number
+          last_seen?: string
+          source_lang?: string
+          word?: string
+        }
+        Relationships: []
+      }
       moderation_action: {
         Row: {
           action: string
@@ -387,6 +415,46 @@ export type Database = {
         }
         Relationships: []
       }
+      translation_corrections: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: number
+          note: string
+          source_key: string
+          source_lang: string
+          source_text: string
+          target_lang: string
+          translation: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: number
+          note?: string
+          source_key: string
+          source_lang: string
+          source_text: string
+          target_lang: string
+          translation: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: number
+          note?: string
+          source_key?: string
+          source_lang?: string
+          source_text?: string
+          target_lang?: string
+          translation?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       translation_history: {
         Row: {
           created_at: string
@@ -464,6 +532,31 @@ export type Database = {
           translated_text?: string
           user_id?: string
           word_count?: number
+        }
+        Relationships: []
+      }
+      translation_sources_daily: {
+        Row: {
+          count: number
+          day: string
+          kind: string
+          words_total: number
+          words_verified: number
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          day: string
+          kind: string
+          words_total?: number
+          words_verified?: number
+        }
+        Update: {
+          count?: number
+          day?: string
+          kind?: string
+          words_total?: number
+          words_verified?: number
         }
         Relationships: []
       }
@@ -601,9 +694,22 @@ export type Database = {
         Args: { p_admin_user_id: string; p_days: number; p_secret: string }
         Returns: Json
       }
+      admin_delete_correction: {
+        Args: { p_admin_user_id: string; p_id: number; p_secret: string }
+        Returns: undefined
+      }
       admin_dictionary_history: {
         Args: { p_admin_user_id: string; p_secret: string }
         Returns: Json
+      }
+      admin_dismiss_missing_word: {
+        Args: {
+          p_admin_user_id: string
+          p_secret: string
+          p_source_lang: string
+          p_word: string
+        }
+        Returns: undefined
       }
       admin_gemini_usage: {
         Args: { p_admin_user_id: string; p_days?: number; p_secret: string }
@@ -657,8 +763,25 @@ export type Database = {
         Args: { p_admin_user_id: string; p_secret: string; p_value: string }
         Returns: undefined
       }
+      admin_upsert_correction: {
+        Args: {
+          p_admin_user_id: string
+          p_note: string
+          p_secret: string
+          p_source_key: string
+          p_source_lang: string
+          p_source_text: string
+          p_target_lang: string
+          p_translation: string
+        }
+        Returns: Json
+      }
       admin_users: {
         Args: { p_admin_user_id: string; p_secret: string }
+        Returns: Json
+      }
+      admin_verified_coverage: {
+        Args: { p_admin_user_id: string; p_days: number; p_secret: string }
         Returns: Json
       }
       bump_user_stats: {
@@ -713,6 +836,10 @@ export type Database = {
         Returns: number
       }
       list_blocked_clients: { Args: { p_secret: string }; Returns: Json }
+      list_translation_corrections: {
+        Args: { p_secret: string }
+        Returns: Json
+      }
       log_translation: {
         Args: {
           p_confidence: number
@@ -742,6 +869,10 @@ export type Database = {
           p_requests: number
           p_secret: string
         }
+        Returns: undefined
+      }
+      record_translation_signals: {
+        Args: { p_missing: Json; p_secret: string; p_sources: Json }
         Returns: undefined
       }
       request_verification: {

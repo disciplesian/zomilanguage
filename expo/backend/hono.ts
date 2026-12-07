@@ -20,7 +20,25 @@ import {
   recordFirstTokenLatency,
   recordModelFailure,
 } from "./geminiDirect";
-import { lookupVerifiedFor, groundingFor } from "./verifiedDictionary";
+import { lookupVerifiedFor } from "./verifiedDictionary";
+import {
+  buildFixPrompt,
+  coverageFor,
+  ensureCorrectionsLoaded,
+  findConflicts,
+  findCorrection,
+  groundingWithRoots,
+  invalidateCorrections,
+  normalizeKey,
+  publicCoverage,
+  recordSignals,
+  renderingsFor,
+  rootFor,
+  tokenize,
+  type AnswerSource,
+  type Coverage,
+  type Side,
+} from "./verifiedEngine";
 import { parseSyncPush } from "./syncRules";
 import {
   GUEST_MAX_CHARS,
@@ -58,6 +76,7 @@ import {
 import {
   buildSystemInstruction,
   buildUserPrompt,
+  promptLanguageName,
   buildEntryExamplesPrompt,
   ENTRY_EXAMPLES_SYSTEM_INSTRUCTION,
 } from "../constants/zomiPrompt";
@@ -338,17 +357,30 @@ app.post("/translate/stream", async (c) => {
     });
   }
 
-  // Verified-dictionary integration: an exact word/short-phrase match in the
-  // human-verified dataset is answered instantly (fast path, zero model
-  // latency), and matched entries are injected into the prompt otherwise so
-  // the AI translation always agrees with the verified dictionary.
-  const verified = lookupVerifiedFor(text, source);
+  // Verified-first order (same on every surface):
+  //  1. admin corrections, 2. exact verified words/phrases, 3. word roots,
+  //  4. AI grounded with every verified term, 5. post-AI check.
+  const zomiPair =
+    (target === "zomi" && (source === "english" || source === "auto")) ||
+    (target === "english" && (source === "zomi" || source === "auto"));
+  const sourceSide: Side | null = !zomiPair ? null : source === "zomi" || (source === "auto" && target === "english") ? "zomi" : "english";
+  await ensureCorrectionsLoaded();
+  const correction = findCorrection(text, source, target);
+  const verified = correction ? null : lookupVerifiedFor(text, source);
   const verifiedFastPath =
     verified !== null &&
     ((verified.side === "english" && target === "zomi") ||
       (verified.side === "zomi" && target === "english"));
-  const remembered = verifiedFastPath ? null : recallTranslation(text, source, target);
-  const needsModel = !verifiedFastPath && !remembered;
+  // A single word that is not a headword may still be built from one.
+  const singleToken = tokenize(text);
+  const rootHit =
+    !correction && !verifiedFastPath && sourceSide && singleToken.length === 1 && normalizeKey(text) === singleToken[0]
+      ? rootFor(singleToken[0], sourceSide)
+      : null;
+  const remembered =
+    correction || verifiedFastPath || rootHit ? null : recallTranslation(text, source, target);
+  const needsModel = !correction && !verifiedFastPath && !rootHit && !remembered;
+  const coverage: Coverage | null = sourceSide && (needsModel || remembered) ? coverageFor(text, sourceSide) : null;
 
   // Guest daily allowance + safety brake apply only to AI sentences. Besides
   // the per-device allowance, each network has its own (larger) daily
@@ -388,7 +420,7 @@ app.post("/translate/stream", async (c) => {
 
   // The fast path needs no AI provider — verified words still translate even
   // when every model is unavailable.
-  if (!aiProxyConfigured() && !geminiConfigured() && !verifiedFastPath)
+  if (!aiProxyConfigured() && !geminiConfigured() && needsModel)
     return c.json({ error: "ai_unavailable" }, 500);
 
   // Pair-aware prompt: the Zomi specialist instruction and glossary are used
@@ -401,7 +433,7 @@ app.post("/translate/stream", async (c) => {
     ? undefined
     : verified && !verifiedFastPath
       ? verified.matches
-      : groundingFor(text, source === "zomi" ? "zomi" : "english");
+      : groundingWithRoots(text, sourceSide ?? (source === "zomi" ? "zomi" : "english"));
   const prompt = buildUserPrompt(text, source, target, extraGlossary, grounding);
 
   // Concurrency guard: a person translates one thing at a time; a script
@@ -435,7 +467,11 @@ app.post("/translate/stream", async (c) => {
             event: "usage",
             data: JSON.stringify({ authed: true, wordsUsed: 0, wordLimit: 0 }),
           });
-        } else if (answerModel === "verified-dictionary" || answerModel === "translation-memory") {
+        } else if (
+          answerModel === "verified-dictionary" ||
+          answerModel === "translation-memory" ||
+          answerModel === "admin-correction"
+        ) {
           // Dictionary words and remembered sentences are free and unlimited.
           await stream.writeSSE({
             event: "usage",
@@ -469,42 +505,50 @@ app.post("/translate/stream", async (c) => {
       }
     };
 
-    // Instant verified answer: the input is an exact headword in the
-    // human-verified dataset and the pair is English ⇄ Zomi. Emit the
-    // verified rendering directly — Google-Translate dictionary behavior
-    // with zero model latency — and never call a model.
-    if (verifiedFastPath && verified) {
-      // English → Zomi entries list several renderings ("khial, dik lo"):
-      // the first is the answer, the rest become alternatives.
-      const candidates: string[] = [];
-      for (const m of verified.matches) {
-        if (verified.side === "english") {
-          const parts = m.zomi
-            .replace(/\([^)]*\)/g, " ")
-            .split(/[,;]/)
-            .map((s) => s.trim().replace(/\s+/g, " "))
-            .filter((s) => s.length > 0 && s.length <= 40);
-          candidates.push(...(parts.length > 0 ? parts : [m.zomi.trim()]));
-        } else {
-          candidates.push(m.english.trim());
-        }
-      }
-      const seen = new Set<string>();
-      const unique = candidates.filter((s) => {
-        const k = s.toLowerCase();
-        if (!s || seen.has(k)) return false;
-        seen.add(k);
-        return true;
-      });
-      const answer = unique[0] ?? (verified.side === "english" ? verified.matches[0].zomi : verified.matches[0].english);
-      const alternatives = unique.slice(1, 3);
-      await stream.writeSSE({ event: "start", data: JSON.stringify({ model: "verified-dictionary" }) });
+    /** Emits a complete answer that needed no model call. */
+    const emitInstant = async (
+      answer: string,
+      model: string,
+      confidence: number,
+      alternatives: string[],
+      extra: Record<string, unknown>
+    ): Promise<void> => {
+      await stream.writeSSE({ event: "start", data: JSON.stringify({ model }) });
       await stream.writeSSE({ event: "delta", data: JSON.stringify({ text: answer }) });
-      await stream.writeSSE({ event: "confidence", data: JSON.stringify({ confidence: 100 }) });
+      await stream.writeSSE({ event: "confidence", data: JSON.stringify({ confidence }) });
       await stream.writeSSE({
         event: "done",
-        data: JSON.stringify({ text: answer, model: "verified-dictionary", confidence: 100, alternatives }),
+        data: JSON.stringify({ text: answer, model, confidence, alternatives, ...extra }),
       });
+    };
+
+    // 1. Admin correction: an exact answer saved in the admin console.
+    if (correction) {
+      await emitInstant(correction.translation, "admin-correction", 100, [], {
+        source: "correction" satisfies AnswerSource,
+        coverage: null,
+      });
+      recordSignals("correction", null, null);
+      await reportUsageAndLog(correction.translation, "admin-correction", 100);
+      return;
+    }
+
+    // 2–3. Instant verified answer: an exact headword (or a word built from
+    // one) in the human-verified dataset, English ⇄ Zomi. Never calls a model.
+    if ((verifiedFastPath && verified) || rootHit) {
+      const side: Side = verifiedFastPath && verified ? verified.side : (sourceSide as Side);
+      const matches = verifiedFastPath && verified ? verified.matches : rootHit!.matches;
+      // English → Zomi entries list several renderings ("khial, dik lo"):
+      // the first is the answer, the rest become alternatives.
+      const unique = renderingsFor(matches, side);
+      const answer = unique[0] ?? (side === "english" ? matches[0].zomi : matches[0].english);
+      const words = tokenize(text).length || 1;
+      await emitInstant(answer, "verified-dictionary", 100, unique.slice(1, 3), {
+        source: "verified" satisfies AnswerSource,
+        coverage: { total: words, verified: words, words: [], missing: [] },
+        ...(rootHit ? { root: { root: rootHit.root, parts: rootHit.parts } } : {}),
+      });
+      recordSignals("verified", { total: words, verified: words, words: [], missing: [] }, side);
       await reportUsageAndLog(answer, "verified-dictionary", 100);
       return;
     }
@@ -522,8 +566,11 @@ app.post("/translate/stream", async (c) => {
           model: remembered.model,
           confidence: remembered.confidence,
           alternatives: remembered.alternatives,
+          source: "memory" satisfies AnswerSource,
+          coverage: publicCoverage(coverage),
         }),
       });
+      recordSignals("memory", coverage, null);
       await reportUsageAndLog(remembered.text, "translation-memory", remembered.confidence);
       return;
     }
@@ -697,19 +744,71 @@ app.post("/translate/stream", async (c) => {
     if (clientSignal?.aborted) return;
     if (outcome) {
       const { model, raw, emitted } = outcome;
-      const trimmed = stripWrapQuotes(extractDisplayText(raw) || emitted);
+      let trimmed = stripWrapQuotes(extractDisplayText(raw) || emitted);
       const jsonConfidence = extractConfidence(raw);
-      const confidence =
+      let confidence =
         jsonConfidence ??
         (trimmed.length > 0 && !/\b(sorry|cannot|unable)\b/i.test(trimmed)
           ? Math.min(98, 88 + Math.min(10, Math.floor(trimmed.length / 80)))
           : 60);
       const alternatives = extractAlternatives(raw, trimmed);
+
+      // 5. Post-AI check: restore verified terms the AI dropped (short
+      // texts; one quick pass, kept only when it uses more verified terms).
+      let fixedTerms: string[] = [];
+      if (sourceSide && grounding && grounding.length > 0 && text.length <= 600 && !clientSignal?.aborted) {
+        const conflicts = findConflicts(trimmed, grounding, sourceSide);
+        if (conflicts.length > 0) {
+          const fixModel = primaryModels[primaryModels.length - 1] ?? primaryModels[0];
+          const runFix = geminiConfigured() ? chatCompletionDirect : chatCompletion;
+          const fixCtrl = new AbortController();
+          const fixTimer = setTimeout(() => fixCtrl.abort(), 4_000);
+          try {
+            const fixRaw = await runFix({
+              model: geminiConfigured() ? fixModel : `google/${fixModel}`,
+              maxTokens,
+              messages: [
+                { role: "system", content: systemInstruction },
+                {
+                  role: "user",
+                  content: buildFixPrompt(text, trimmed, conflicts, promptLanguageName(source), promptLanguageName(target)),
+                },
+              ],
+              signal: clientSignal ? AbortSignal.any([clientSignal, fixCtrl.signal]) : fixCtrl.signal,
+            });
+            const fixed = stripWrapQuotes(extractDisplayText(fixRaw) || "");
+            if (fixed) {
+              const remaining = findConflicts(fixed, grounding, sourceSide);
+              if (remaining.length < conflicts.length) {
+                const remainingTerms = new Set(remaining.map((r) => r.term));
+                fixedTerms = conflicts.map((cf) => cf.term).filter((t) => !remainingTerms.has(t));
+                trimmed = fixed;
+                confidence = Math.max(confidence, extractConfidence(fixRaw) ?? confidence);
+              }
+            }
+          } catch {
+            // keep the AI answer when the check pass fails or times out
+          } finally {
+            clearTimeout(fixTimer);
+          }
+          console.log(`[verified] post-check conflicts=${conflicts.length} fixed=${fixedTerms.length}`);
+        }
+      }
+
       await stream.writeSSE({ event: "confidence", data: JSON.stringify({ confidence }) });
       await stream.writeSSE({
         event: "done",
-        data: JSON.stringify({ text: trimmed, model, confidence, alternatives }),
+        data: JSON.stringify({
+          text: trimmed,
+          model,
+          confidence,
+          alternatives,
+          source: "ai" satisfies AnswerSource,
+          coverage: publicCoverage(coverage),
+          ...(fixedTerms.length > 0 ? { fixedTerms } : {}),
+        }),
       });
+      recordSignals("ai", coverage, sourceSide);
       rememberTranslation(text, source, target, { text: trimmed, model, confidence, alternatives });
       await reportUsageAndLog(trimmed, model, confidence);
       return;
@@ -787,6 +886,126 @@ app.get("/admin/problems", async (c) => {
   } catch (err) {
     console.warn("[admin] problems unavailable:", err instanceof Error ? err.message : err);
     return c.json({ days, problems: [], unavailable: true });
+  }
+});
+
+/** Verifies the caller is a signed-in admin or editor (moderator role). */
+async function requireEditor(c: Context): Promise<AdminGuard> {
+  const auth = await authFromRequest(c.req.header("authorization"));
+  if (!auth) return { ok: false, response: c.json({ error: "unauthorized" }, 401) };
+  let db: ZomiDB;
+  try {
+    db = await getDB();
+  } catch {
+    return { ok: false, response: c.json({ error: "db_unavailable" }, 500) };
+  }
+  const profile = await ensurePortalUser(db, auth);
+  if (profile.role !== "admin" && profile.role !== "moderator") {
+    return { ok: false, response: c.json({ error: "forbidden" }, 403) };
+  }
+  return { ok: true, auth, db };
+}
+
+/** Admin: verified coverage per day, the missing-word queue and corrections. */
+app.get("/admin/verified", async (c) => {
+  const guard = await requireEditor(c);
+  if (!guard.ok) return guard.response;
+  const days = Math.min(365, Math.max(1, Number(c.req.query("days") ?? 30) || 30));
+  try {
+    const [coverage, corrections] = await Promise.all([
+      guard.db.rpc<Record<string, unknown>>("admin_verified_coverage", {
+        p_admin_user_id: guard.auth.userId,
+        p_days: days,
+      }),
+      guard.db.rpc<unknown[]>("list_translation_corrections"),
+    ]);
+    return c.json({
+      days,
+      ...(coverage ?? {}),
+      correctionList: Array.isArray(corrections) ? corrections.slice(0, 500) : [],
+    });
+  } catch (err) {
+    console.error("[admin] verified coverage failed", err);
+    return c.json({ error: "verified_failed" }, 500);
+  }
+});
+
+/**
+ * Admin: save a correction. It wins over the dictionary and the AI for that
+ * exact text, on every app, within a minute. A single word saved here is how
+ * "Add to dictionary" makes a missing word verified at once.
+ */
+app.post("/admin/corrections", async (c) => {
+  const guard = await requireEditor(c);
+  if (!guard.ok) return guard.response;
+  let body: { text?: string; source?: string; target?: string; translation?: string; note?: string } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const text = (body.text ?? "").trim().slice(0, 2000);
+  const translation = (body.translation ?? "").trim().slice(0, 4000);
+  const source = sanitizeLanguageCode(body.source);
+  const target = sanitizeLanguageCode(body.target ?? (source === "zomi" ? "english" : "zomi"));
+  const key = normalizeKey(text);
+  if (!key || !translation) return c.json({ error: "missing_value" }, 400);
+  if (source === target) return c.json({ error: "same_language" }, 400);
+  try {
+    const res = await guard.db.rpc<{ id: number }>("admin_upsert_correction", {
+      p_admin_user_id: guard.auth.userId,
+      p_source_key: key,
+      p_source_lang: source,
+      p_target_lang: target,
+      p_source_text: text,
+      p_translation: translation,
+      p_note: (body.note ?? "").slice(0, 300),
+    });
+    invalidateCorrections();
+    return c.json({ ok: true, id: res?.id ?? null });
+  } catch (err) {
+    console.error("[admin] save correction failed", err);
+    return c.json({ error: "correction_failed" }, 500);
+  }
+});
+
+app.delete("/admin/corrections/:id", async (c) => {
+  const guard = await requireEditor(c);
+  if (!guard.ok) return guard.response;
+  const id = Number(c.req.param("id"));
+  if (!Number.isFinite(id) || id <= 0) return c.json({ error: "invalid_id" }, 400);
+  try {
+    await guard.db.rpc("admin_delete_correction", { p_admin_user_id: guard.auth.userId, p_id: id });
+    invalidateCorrections();
+    return c.json({ ok: true });
+  } catch (err) {
+    console.error("[admin] delete correction failed", err);
+    return c.json({ error: "correction_failed" }, 500);
+  }
+});
+
+/** Admin: remove a word from the missing-word queue without adding it. */
+app.post("/admin/missing-words/dismiss", async (c) => {
+  const guard = await requireEditor(c);
+  if (!guard.ok) return guard.response;
+  let body: { word?: string; source?: string } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const word = (body.word ?? "").trim().toLowerCase().slice(0, 40);
+  if (!word) return c.json({ error: "missing_value" }, 400);
+  try {
+    await guard.db.rpc("admin_dismiss_missing_word", {
+      p_admin_user_id: guard.auth.userId,
+      p_word: word,
+      p_source_lang: body.source === "zomi" ? "zomi" : "english",
+    });
+    return c.json({ ok: true });
+  } catch (err) {
+    console.error("[admin] dismiss missing word failed", err);
+    return c.json({ error: "dismiss_failed" }, 500);
   }
 });
 

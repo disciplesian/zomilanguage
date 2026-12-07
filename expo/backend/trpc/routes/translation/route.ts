@@ -14,6 +14,22 @@ import {
   buildSystemInstruction,
   buildUserPrompt,
 } from '../../../../constants/zomiPrompt';
+import { lookupVerifiedFor, type VerifiedMatch } from '../../../verifiedDictionary';
+import {
+  coverageFor,
+  ensureCorrectionsLoaded,
+  findCorrection,
+  groundingWithRoots,
+  normalizeKey,
+  publicCoverage,
+  recordSignals,
+  renderingsFor,
+  rootFor,
+  tokenize,
+  type AnswerSource,
+  type Coverage,
+  type Side,
+} from '../../../verifiedEngine';
 
 /**
  * Model chain: auto-discovered hourly from the Gemini ListModels endpoint
@@ -135,28 +151,29 @@ function classifyError(err: unknown): {
   return { code: 'INTERNAL_SERVER_ERROR', message: raw || 'Unknown translation error.' };
 }
 
+/** Maps a prompt language name back to its code ("Zomi (ISO 639-3: ctd)" → "zomi"). */
+function codeFor(langName: string): string {
+  if (langName === 'Auto') return 'auto';
+  if (langName.startsWith('Zomi')) return 'zomi';
+  return langName.toLowerCase().replace(/\s+/g, '_');
+}
+
 function buildMessages(
   text: string,
   sourceLang: string,
   targetLang: string,
-  extraGlossary?: Record<string, string>
+  extraGlossary?: Record<string, string>,
+  grounding?: VerifiedMatch[]
 ): ChatMessage[] {
   // Pair-aware: the Zomi specialist instruction + glossary are used only when
   // Zomi is part of the pair; the source language is always stated explicitly
   // so the model never has to guess (critical for low-resource languages).
-  const sourceCode =
-    sourceLang === 'Auto'
-      ? 'auto'
-      : sourceLang === 'Zomi (ISO 639-3: ctd)'
-        ? 'zomi'
-        : sourceLang.toLowerCase().replace(/\s+/g, '_');
-  const targetCode =
-    targetLang === 'Zomi (ISO 639-3: ctd)'
-      ? 'zomi'
-      : targetLang.toLowerCase().replace(/\s+/g, '_');
+  // Verified dictionary terms (words and roots) go in as required terms.
+  const sourceCode = codeFor(sourceLang);
+  const targetCode = codeFor(targetLang);
   return [
     { role: 'system', content: buildSystemInstruction(sourceCode, targetCode) },
-    { role: 'user', content: buildUserPrompt(text, sourceCode, targetCode, extraGlossary) },
+    { role: 'user', content: buildUserPrompt(text, sourceCode, targetCode, extraGlossary, grounding) },
   ];
 }
 
@@ -232,23 +249,84 @@ export async function runTranslation(
   sourceLanguage: string | undefined,
   targetLanguage: string,
   extraGlossary?: Record<string, string>
-): Promise<CacheEntry & { cached: boolean; refined: boolean }> {
-  const attempts = await buildAttempts();
-  if (attempts.length === 0) {
-    throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'No AI provider configured.' });
-  }
-
+): Promise<
+  CacheEntry & { cached: boolean; refined: boolean; source: AnswerSource; coverage: Coverage | null }
+> {
   const targetLang = promptLanguageName(targetLanguage);
   const sourceLang = sourceLanguage?.trim() ? promptLanguageName(sourceLanguage) : 'Auto';
+  const sourceCode = codeFor(sourceLang);
+  const targetCode = codeFor(targetLang);
+
+  // Verified-first order, identical to /api/translate/stream:
+  // admin correction → exact verified → word root → memory → grounded AI.
+  const zomiPair =
+    (targetCode === 'zomi' && (sourceCode === 'english' || sourceCode === 'auto')) ||
+    (targetCode === 'english' && (sourceCode === 'zomi' || sourceCode === 'auto'));
+  const sourceSide: Side | null = !zomiPair
+    ? null
+    : sourceCode === 'zomi' || (sourceCode === 'auto' && targetCode === 'english')
+      ? 'zomi'
+      : 'english';
+
+  await ensureCorrectionsLoaded();
+  const correction = findCorrection(text, sourceCode, targetCode);
+  if (correction) {
+    recordSignals('correction', null, null);
+    return {
+      translatedText: correction.translation,
+      confidence: 100,
+      model: 'admin-correction',
+      alternatives: [],
+      cached: false,
+      refined: false,
+      source: 'correction',
+      coverage: null,
+    };
+  }
+
+  if (sourceSide) {
+    const verified = lookupVerifiedFor(text, sourceCode);
+    const tokens = tokenize(text);
+    const exact = verified && verified.side === sourceSide ? verified.matches : null;
+    const root =
+      !exact && tokens.length === 1 && normalizeKey(text) === tokens[0] ? rootFor(tokens[0], sourceSide) : null;
+    const matches = exact ?? root?.matches ?? null;
+    if (matches && matches.length > 0) {
+      const renderings = renderingsFor(matches, sourceSide);
+      const answer = renderings[0] ?? (sourceSide === 'english' ? matches[0].zomi : matches[0].english);
+      const words = tokens.length || 1;
+      const full: Coverage = { total: words, verified: words, words: [], missing: [] };
+      recordSignals('verified', full, sourceSide);
+      return {
+        translatedText: answer,
+        confidence: 100,
+        model: 'verified-dictionary',
+        alternatives: renderings.slice(1, 3),
+        cached: false,
+        refined: false,
+        source: 'verified',
+        coverage: full,
+      };
+    }
+  }
+
+  const coverage = sourceSide ? coverageFor(text, sourceSide) : null;
 
   const key = cacheKey(text, sourceLang === 'Auto' ? '' : sourceLang, targetLang);
   const cached = cacheGet(key);
   if (cached) {
     logTelemetry({ event: 'cache_hit', model: cached.model, key });
-    return { ...cached, cached: true, refined: false };
+    recordSignals('memory', coverage, null);
+    return { ...cached, cached: true, refined: false, source: 'memory', coverage: publicCoverage(coverage) };
   }
 
-  const messages = buildMessages(text, sourceLang, targetLang, extraGlossary);
+  const attempts = await buildAttempts();
+  if (attempts.length === 0) {
+    throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'No AI provider configured.' });
+  }
+
+  const grounding = sourceSide ? groundingWithRoots(text, sourceSide) : undefined;
+  const messages = buildMessages(text, sourceLang, targetLang, extraGlossary, grounding);
 
   let lastError: unknown = null;
   const startedAt = Date.now();
@@ -303,7 +381,8 @@ export async function runTranslation(
         chars: text.length,
       });
 
-      return { ...entry, cached: false, refined };
+      recordSignals('ai', coverage, sourceSide);
+      return { ...entry, cached: false, refined, source: 'ai', coverage: publicCoverage(coverage) };
     } catch (error) {
       lastError = error;
       const classified = classifyError(error);
@@ -380,7 +459,9 @@ export default createTRPCRouter({
       const { text, sourceLanguage, targetLanguage, extraGlossary } = input;
       const result = await runTranslation(text.trim(), sourceLanguage, targetLanguage, extraGlossary);
       // Usage accounting: per-user log for members, free-tier words for guests.
-      let usage = { authed: true, wordsUsed: 0, wordLimit: 0 };
+      let usage = auth
+        ? { authed: true, wordsUsed: 0, wordLimit: 0 }
+        : { authed: false, wordsUsed, wordLimit: FREE_WORD_LIMIT };
       try {
         const db = await getDB();
         if (auth) {
@@ -391,7 +472,8 @@ export default createTRPCRouter({
             model: result.model,
             confidence: result.confidence,
           });
-        } else if (anonymousId) {
+        } else if (anonymousId && (result.source === 'ai' || result.source === 'memory')) {
+          // Verified dictionary answers and admin corrections are free for guests.
           wordsUsed = await recordAnonymousWords(db, anonymousId, countWords(text));
           usage = { authed: false, wordsUsed, wordLimit: FREE_WORD_LIMIT };
         }
@@ -406,6 +488,8 @@ export default createTRPCRouter({
         model: result.model,
         cached: result.cached,
         refined: result.refined,
+        source: result.source,
+        coverage: result.coverage,
         usage,
       };
     }),
