@@ -42,6 +42,7 @@ import {
 } from "./verifiedEngine";
 import { parseSyncPush } from "./syncRules";
 import { checkExtractUpload, prepareDocument } from "./documentRules";
+import { mergeLearnProgress, sanitizeLearnProgress } from "./learnRules";
 import { runTranslation } from "./trpc/routes/translation/route";
 import {
   GUEST_MAX_CHARS,
@@ -1452,6 +1453,41 @@ function sanitizeLanguageCode(v: unknown): string {
   const t = v.trim().toLowerCase().slice(0, 32);
   return /^[a-z][a-z_]*$/.test(t) ? t : "english";
 }
+
+/** Learn tab progress for signed-in users: read, and merge-then-save. */
+app.get("/learn/progress", async (c) => {
+  const auth = await authFromRequest(c.req.header("authorization"));
+  if (!auth) return c.json({ error: "unauthorized" }, 401);
+  try {
+    const db = await getDB();
+    const saved = await db.rpc<unknown>("get_user_learning", { p_user_id: auth.userId });
+    return c.json({ progress: sanitizeLearnProgress(saved) });
+  } catch (err) {
+    console.error("[learn] read failed", err);
+    return c.json({ error: "learn_failed" }, 500);
+  }
+});
+
+app.put("/learn/progress", async (c) => {
+  const auth = await authFromRequest(c.req.header("authorization"));
+  if (!auth) return c.json({ error: "unauthorized" }, 401);
+  let body: { progress?: unknown };
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  try {
+    const db = await getDB();
+    const saved = sanitizeLearnProgress(await db.rpc<unknown>("get_user_learning", { p_user_id: auth.userId }));
+    const merged = mergeLearnProgress(saved, sanitizeLearnProgress(body.progress));
+    await db.rpc("save_user_learning", { p_user_id: auth.userId, p_progress: merged });
+    return c.json({ progress: merged });
+  } catch (err) {
+    console.error("[learn] save failed", err);
+    return c.json({ error: "learn_failed" }, 500);
+  }
+});
 
 app.post("/sync/push", async (c) => {
   const auth = await authFromRequest(c.req.header("authorization"));

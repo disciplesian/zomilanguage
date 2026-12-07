@@ -1,5 +1,5 @@
 import { Tabs } from "expo-router";
-import { Languages, Settings, History, BookOpen } from "lucide-react-native";
+import { Languages, Settings, History, BookOpen, GraduationCap } from "lucide-react-native";
 import React, { useMemo } from "react";
 import { Platform, Dimensions } from "react-native";
 
@@ -80,6 +80,14 @@ export default function TabLayout() {
         options={{
           title: t("Dictionary"),
           tabBarIcon: ({ color, size }) => <BookOpen color={color} size={size} />,
+        }}
+      />
+
+      <Tabs.Screen
+        name="learn"
+        options={{
+          title: t("Learn"),
+          tabBarIcon: ({ color, size }) => <GraduationCap color={color} size={size} />,
         }}
       />
 

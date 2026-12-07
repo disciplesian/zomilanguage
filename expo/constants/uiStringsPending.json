@@ -365,6 +365,242 @@
     "This document was not found.": {
       "zomi": "Hih laimai mu lo hi.",
       "status": "pending"
+    },
+    "Words from the verified dictionary, a few minutes a day.": {
+      "zomi": "Dictionary kiciamteh panin kammalte, ni khat in minit tawmno.",
+      "status": "pending"
+    },
+    "Word of the day": {
+      "zomi": "Tuni kammal",
+      "status": "pending"
+    },
+    "Hear the English word": {
+      "zomi": "English kammal ngai in",
+      "status": "pending"
+    },
+    "Practise this topic": {
+      "zomi": "Hih thulu sin in",
+      "status": "pending"
+    },
+    "day streak": {
+      "zomi": "ni zom",
+      "status": "pending"
+    },
+    "days streak": {
+      "zomi": "ni zom",
+      "status": "pending"
+    },
+    "Start your streak today": {
+      "zomi": "Tuni in na sinna kipan in",
+      "status": "pending"
+    },
+    "Best": {
+      "zomi": "A hoih pen",
+      "status": "pending"
+    },
+    "Practise once a day": {
+      "zomi": "Ni khat in vei khat sin in",
+      "status": "pending"
+    },
+    "Today's goal": {
+      "zomi": "Tuni ngimna",
+      "status": "pending"
+    },
+    "points": {
+      "zomi": "mark",
+      "status": "pending"
+    },
+    "Flashcards": {
+      "zomi": "Kammal kaat",
+      "status": "pending"
+    },
+    "due": {
+      "zomi": "sin ding",
+      "status": "pending"
+    },
+    "All caught up": {
+      "zomi": "Khempeuh zo khin",
+      "status": "pending"
+    },
+    "Quiz": {
+      "zomi": "Dotna",
+      "status": "pending"
+    },
+    "questions": {
+      "zomi": "dotna",
+      "status": "pending"
+    },
+    "My words": {
+      "zomi": "Ka kammalte",
+      "status": "pending"
+    },
+    "saved": {
+      "zomi": "kikem",
+      "status": "pending"
+    },
+    "Save words to practise": {
+      "zomi": "Sin dingin kammalte kem in",
+      "status": "pending"
+    },
+    "Learned": {
+      "zomi": "Sin khin",
+      "status": "pending"
+    },
+    "Topics": {
+      "zomi": "Thulute",
+      "status": "pending"
+    },
+    "Everyday": {
+      "zomi": "Nitengin",
+      "status": "pending"
+    },
+    "Family": {
+      "zomi": "Innkuan",
+      "status": "pending"
+    },
+    "Food": {
+      "zomi": "An",
+      "status": "pending"
+    },
+    "Church": {
+      "zomi": "Biakinn",
+      "status": "pending"
+    },
+    "Body & health": {
+      "zomi": "Pumpi leh cidamna",
+      "status": "pending"
+    },
+    "Feelings": {
+      "zomi": "Lungsim",
+      "status": "pending"
+    },
+    "Nature": {
+      "zomi": "Leitung piansak",
+      "status": "pending"
+    },
+    "Numbers": {
+      "zomi": "Nambat",
+      "status": "pending"
+    },
+    "Time": {
+      "zomi": "Hun",
+      "status": "pending"
+    },
+    "Actions": {
+      "zomi": "Gamtatna",
+      "status": "pending"
+    },
+    "Places": {
+      "zomi": "Munte",
+      "status": "pending"
+    },
+    "Describing": {
+      "zomi": "Genna",
+      "status": "pending"
+    },
+    "Your progress is saved to your account.": {
+      "zomi": "Na sinna na account ah kikem hi.",
+      "status": "pending"
+    },
+    "Sign in to keep your progress on all your devices.": {
+      "zomi": "Na phone khempeuh ah na sinna kem dingin lut in.",
+      "status": "pending"
+    },
+    "Save words from the dictionary or a translation to practise them here.": {
+      "zomi": "Dictionary ahih kei leh letkhiatna panin kammalte kem in, hih mun ah sin thei ding hi.",
+      "status": "pending"
+    },
+    "No cards are due right now. Try a quiz or pick a topic.": {
+      "zomi": "Tu in sin ding om nai lo. Dotna khat sin in ahih kei leh thulu khat teel in.",
+      "status": "pending"
+    },
+    "Take a quiz": {
+      "zomi": "Dotna dawng in",
+      "status": "pending"
+    },
+    "Nicely done!": {
+      "zomi": "Hoih mahmah hi!",
+      "status": "pending"
+    },
+    "known": {
+      "zomi": "thei",
+      "status": "pending"
+    },
+    "Day streak": {
+      "zomi": "Ni zom",
+      "status": "pending"
+    },
+    "Practise more": {
+      "zomi": "Sin belap in",
+      "status": "pending"
+    },
+    "Tap to flip": {
+      "zomi": "Khek dingin nek in",
+      "status": "pending"
+    },
+    "Tap to see the meaning": {
+      "zomi": "A khiatna et dingin nek in",
+      "status": "pending"
+    },
+    "New word": {
+      "zomi": "Kammal thak",
+      "status": "pending"
+    },
+    "Still learning": {
+      "zomi": "Sin lai",
+      "status": "pending"
+    },
+    "Knew it": {
+      "zomi": "Ka thei",
+      "status": "pending"
+    },
+    "Show meaning": {
+      "zomi": "A khiatna en in",
+      "status": "pending"
+    },
+    "Perfect score!": {
+      "zomi": "Khempeuh dik hi!",
+      "status": "pending"
+    },
+    "Great work!": {
+      "zomi": "Hoih mahmah!",
+      "status": "pending"
+    },
+    "Keep practising!": {
+      "zomi": "Sin zom in!",
+      "status": "pending"
+    },
+    "New best": {
+      "zomi": "A hoih pen thak",
+      "status": "pending"
+    },
+    "Words to review": {
+      "zomi": "Et kik ding kammalte",
+      "status": "pending"
+    },
+    "These come back in your flashcards.": {
+      "zomi": "Hihte na kammal kaat ah hong kik ding hi.",
+      "status": "pending"
+    },
+    "New quiz": {
+      "zomi": "Dotna thak",
+      "status": "pending"
+    },
+    "What does this mean in English?": {
+      "zomi": "English in bang ci na hiam?",
+      "status": "pending"
+    },
+    "Choose the Zomi word": {
+      "zomi": "Zomi kammal teel in",
+      "status": "pending"
+    },
+    "See results": {
+      "zomi": "A tawpna en in",
+      "status": "pending"
+    },
+    "Next": {
+      "zomi": "A zom",
+      "status": "pending"
     }
   }
 }

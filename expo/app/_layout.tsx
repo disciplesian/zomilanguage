@@ -19,6 +19,7 @@ import { TranslationCacheProvider } from "@/contexts/TranslationCacheContext";
 import { GlossaryProvider } from "@/contexts/GlossaryContext";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { SyncProvider } from "@/contexts/SyncContext";
+import { LearnProvider } from "@/contexts/LearnContext";
 import { StoreCaptionsProvider } from "@/contexts/StoreCaptionsContext";
 import { UiLanguageProvider } from "@/contexts/UiLanguageContext";
 import { trpc, getTrpcClient } from "@/lib/trpc";
@@ -238,9 +239,11 @@ export default function RootLayout() {
                   <GlossaryProvider>
                     <AuthProvider>
                       <SyncProvider>
-                        <StoreCaptionsProvider>
-                          <RootLayoutNav />
-                        </StoreCaptionsProvider>
+                        <LearnProvider>
+                          <StoreCaptionsProvider>
+                            <RootLayoutNav />
+                          </StoreCaptionsProvider>
+                        </LearnProvider>
                       </SyncProvider>
                     </AuthProvider>
                   </GlossaryProvider>

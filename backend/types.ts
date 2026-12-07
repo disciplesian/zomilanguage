@@ -798,6 +798,25 @@ export type Database = {
         }
         Relationships: []
       }
+      user_learning: {
+        Row: {
+          progress: NonNullable<Json>
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          progress?: NonNullable<Json>
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          progress?: NonNullable<Json>
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_stats: {
         Row: {
           contributions_count: number
@@ -1185,6 +1204,10 @@ export type Database = {
         Args: { p_id: string; p_secret: string; p_user_id: string }
         Returns: Json
       }
+      get_user_learning: {
+        Args: { p_secret: string; p_user_id: string }
+        Returns: Json
+      }
       get_user_sync: {
         Args: { p_secret: string; p_user_id: string }
         Returns: Json
@@ -1283,6 +1306,10 @@ export type Database = {
           p_words_verified: number
         }
         Returns: Json
+      }
+      save_user_learning: {
+        Args: { p_progress: Json; p_secret: string; p_user_id: string }
+        Returns: string
       }
       staff_push_targets: {
         Args: { p_kind: string; p_secret: string }
