@@ -43,7 +43,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
 
   const brand = (compact: boolean) => (
     <Link to="/" className={cn('flex items-center gap-3', compact ? '' : 'mb-7 px-2')} aria-label="Zomi Translator home">
-      <img src="/zomi-mark.png" alt="" width={40} height={40} className={cn('object-contain', compact ? 'h-9 w-9' : 'h-10 w-10')} />
+      <img src="/zomi-mark.png" alt="" width={40} height={40} className={cn('rounded-[10px] object-cover', compact ? 'h-9 w-9' : 'h-10 w-10')} />
       <span className="leading-tight">
         <span className="flex items-center gap-1.5 text-[15px] font-semibold tracking-tight text-z-ink">
           Zomi Translator

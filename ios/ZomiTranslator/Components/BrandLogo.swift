@@ -20,7 +20,7 @@ struct BrandLogoButton: View {
     }
 }
 
-/// The hornbill and hibiscus mark, without text.
+/// The Zomi Translator logo (hornbills, ZOMI, hibiscus and "Translator") as a rounded tile.
 struct BrandMark: View {
     var size: CGFloat = 40
 
@@ -30,6 +30,7 @@ struct BrandMark: View {
             .interpolation(.high)
             .scaledToFit()
             .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: size * 0.22, style: .continuous))
             .accessibilityHidden(true)
     }
 }

@@ -3,6 +3,22 @@ import Foundation
 /// Report a translation or suggest a word. Uses the same server routes as the
 /// other apps (/api/reports, /api/suggestions), so everything lands in the one
 /// moderation queue where an editor approves it before anything changes.
+nonisolated struct MySubmission: Codable, Sendable, Identifiable, Hashable {
+    let kind: String
+    let id: String
+    let title: String
+    let detail: String?
+    let status: String
+    let createdAt: String
+    let updatedAt: String?
+    let reply: String?
+    let repliedAt: String?
+}
+
+nonisolated struct MySubmissionsResponse: Codable, Sendable {
+    let items: [MySubmission]
+}
+
 nonisolated enum CommunityService {
     enum SendError: LocalizedError {
         case failed(String)
@@ -70,6 +86,22 @@ nonisolated enum CommunityService {
         if let sourceText, !sourceText.isEmpty { body["sourceText"] = String(sourceText.prefix(1000)) }
         if let translatedText, !translatedText.isEmpty { body["translatedText"] = String(translatedText.prefix(1000)) }
         try await post("/api/contact", body: body)
+    }
+
+    /// The caller's own messages, reports and suggestions, with any staff reply.
+    static func mySubmissions() async throws -> [MySubmission] {
+        let anonymousId = TranslationService.shared.anonymousId
+        guard let url = URL(string: baseURL + "/api/my-submissions?anonymousId=" + anonymousId) else { return [] }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 20
+        request.setValue(anonymousId, forHTTPHeaderField: "X-Anonymous-Id")
+        if let token = TranslationService.currentAccessToken() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else { throw SendError.failed(L("Could not load your messages.")) }
+        return (try? JSONDecoder().decode(MySubmissionsResponse.self, from: data))?.items ?? []
     }
 
     private static func post(_ path: String, body: [String: Any]) async throws {

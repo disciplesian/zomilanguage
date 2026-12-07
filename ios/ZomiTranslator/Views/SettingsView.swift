@@ -70,6 +70,10 @@ struct SettingsView: View {
                                     settingsRow(icon: "questionmark.circle", tint: colors.success, background: colors.glassGreen, title: "Help & Support")
                                 }
                                 divider
+                                NavigationLink { MyMessagesView() } label: {
+                                    settingsRow(icon: "tray", tint: colors.primary, background: colors.primary.opacity(0.12), title: "My messages")
+                                }
+                                divider
                                 NavigationLink { AboutView() } label: {
                                     settingsRow(icon: "info.circle", tint: colors.primary, background: colors.glassCyan, title: "About Zomi Translator")
                                 }
