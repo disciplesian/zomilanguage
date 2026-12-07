@@ -19,6 +19,7 @@ struct TranslatorView: View {
     @State private var swapTurns = 0.0
     @State private var shareItems: ShareItems?
     @State private var showAIConsent = false
+    @State private var community: CommunityTarget?
 
     private var colors: ThemeColors { theme.colors }
     private var isWide: Bool { sizeClass == .regular }
@@ -89,6 +90,7 @@ struct TranslatorView: View {
                 viewModel.inputText = ScreenshotDemo.translateInput
                 viewModel.translateNow()
             }
+            consumePendingText()
         }
         .onDisappear { inputFocused = false }
         .onChange(of: router.focusRequest) { _, _ in
@@ -97,12 +99,26 @@ struct TranslatorView: View {
         .sheet(item: $shareItems) { item in
             ShareSheet(items: item.items)
         }
+        .sheet(item: $community) { target in
+            CommunitySheet(target: target)
+                .environment(theme)
+        }
+        .onChange(of: router.pendingText) { _, _ in consumePendingText() }
         .alert("AI translation notice", isPresented: $showAIConsent) {
             Button("Agree & Continue") { viewModel.grantAIConsent() }
             Button("Not now", role: .cancel) {}
         } message: {
             Text("Dictionary words are translated on your device. Sentences are sent securely to the Zomi AI translation service, which uses a third-party AI provider, with a secure backup AI service. Your text is not used to identify you. By continuing, you agree to this processing.")
         }
+    }
+
+    /// Text sent by the widget, Siri or a link: fill the box and translate.
+    private func consumePendingText() {
+        guard let text = router.pendingText, !text.isEmpty else { return }
+        router.pendingText = nil
+        viewModel.translationStore = translationStore
+        viewModel.inputText = guestCharLimit.map { String(text.prefix($0)) } ?? text
+        viewModel.translateNow()
     }
 
     // MARK: - Header
@@ -274,8 +290,9 @@ struct TranslatorView: View {
                     Text(viewModel.targetLabel)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(colors.text)
-                    if viewModel.isVerifiedWord && !viewModel.outputText.isEmpty {
-                        badge("Dictionary", systemImage: "checkmark.seal.fill")
+                    if let source = viewModel.resultSource, !viewModel.outputText.isEmpty, viewModel.errorText == nil {
+                        SourceBadge(source: source)
+                            .transition(.opacity)
                     }
                     Spacer()
                     if hasResult {
@@ -298,8 +315,75 @@ struct TranslatorView: View {
                 if !viewModel.alternatives.isEmpty && !viewModel.isStreaming && viewModel.errorText == nil {
                     alternativesSection
                 }
+
+                if hasResult, let coverage = viewModel.coverage {
+                    coverageSection(coverage)
+                }
+
+                if hasResult, viewModel.resultSource != .verified {
+                    Button {
+                        Haptics.light()
+                        community = CommunityTarget(
+                            mode: .report,
+                            sourceText: viewModel.inputText.trimmingCharacters(in: .whitespacesAndNewlines),
+                            translatedText: viewModel.outputText,
+                            sourceLang: viewModel.sourceLanguage,
+                            targetLang: viewModel.targetLanguage
+                        )
+                    } label: {
+                        Label(L("Suggest a better translation"), systemImage: "flag")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(colors.textSecondary)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 44)
+                            .background(colors.surface, in: Capsule())
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                }
             }
         }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.2), value: viewModel.resultSource)
+    }
+
+    /// "Verified words: 5 of 7", and the words the dictionary is missing,
+    /// each one tap away from a suggestion.
+    private func coverageSection(_ coverage: Coverage) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                ProgressView(value: Double(coverage.verified), total: Double(max(coverage.total, 1)))
+                    .tint(Color(hex: 0x4DE8C2))
+                    .frame(width: 64)
+                    .accessibilityHidden(true)
+                Text(String(format: L("Verified words: %d of %d"), coverage.verified, coverage.total))
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(colors.textSecondary)
+                    .monospacedDigit()
+            }
+            if !coverage.missing.isEmpty && viewModel.isZomiToEnglish {
+                Text(L("Not in the dictionary yet. Tap to suggest:"))
+                    .font(.caption)
+                    .foregroundStyle(colors.textMuted)
+                FlowRow(spacing: 6) {
+                    ForEach(coverage.missing.prefix(8), id: \.self) { word in
+                        Button {
+                            Haptics.light()
+                            community = CommunityTarget(mode: .suggestWord, sourceText: word, translatedText: "", sourceLang: "zomi", targetLang: "english")
+                        } label: {
+                            Label(word, systemImage: "plus")
+                                .font(.footnote)
+                                .foregroundStyle(colors.text)
+                                .padding(.horizontal, 12)
+                                .frame(minHeight: 36)
+                                .background(Color(hex: 0xFFB547, alpha: 0.14), in: Capsule())
+                                .overlay { Capsule().strokeBorder(Color(hex: 0xFFB547, alpha: 0.4), lineWidth: 1) }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(L("Suggest a word")): \(word)")
+                    }
+                }
+            }
+        }
+        .accessibilityElement(children: .contain)
     }
 
     private var hasResult: Bool {
@@ -386,15 +470,6 @@ struct TranslatorView: View {
     }
 
     // MARK: - Small components
-
-    private func badge(_ title: String, systemImage: String) -> some View {
-        Label(title, systemImage: systemImage)
-            .font(.caption2.weight(.bold))
-            .foregroundStyle(Color(red: 0.45, green: 0.8, blue: 1.0))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(Color(red: 0.11, green: 0.6, blue: 0.94).opacity(0.18), in: Capsule())
-    }
 
     private func iconButton(_ systemImage: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {

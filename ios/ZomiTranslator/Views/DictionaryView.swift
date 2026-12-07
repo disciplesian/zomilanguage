@@ -83,7 +83,9 @@ struct DictionaryView: View {
         }
         .onAppear {
             if ScreenshotDemo.isActive && model.query.isEmpty { model.query = "family" }
+            consumePendingLookup()
         }
+        .onChange(of: router.pendingLookup) { _, _ in consumePendingLookup() }
         .onDisappear {
             searchFocused = false
             model.cancelAI()
@@ -102,6 +104,14 @@ struct DictionaryView: View {
         } message: {
             Text("Words not found in the verified dictionary are answered by the Zomi AI service, which uses a third-party AI provider, with a secure backup AI service. Your search word is sent securely for processing. By continuing, you agree to this processing.")
         }
+    }
+
+    /// A word sent by the widget, Siri or a link.
+    private func consumePendingLookup() {
+        guard let word = router.pendingLookup else { return }
+        router.pendingLookup = nil
+        searchFocused = false
+        model.query = word
     }
 
     // MARK: Header

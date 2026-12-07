@@ -1,0 +1,73 @@
+import Foundation
+
+/// Report a translation or suggest a word. Uses the same server routes as the
+/// other apps (/api/reports, /api/suggestions), so everything lands in the one
+/// moderation queue where an editor approves it before anything changes.
+nonisolated enum CommunityService {
+    enum SendError: LocalizedError {
+        case failed(String)
+        var errorDescription: String? {
+            if case .failed(let message) = self { return message }
+            return nil
+        }
+    }
+
+    private static var baseURL: String {
+        let url = Config.EXPO_PUBLIC_RORK_FUNCTIONS_URL.isEmpty ? Config.EXPO_PUBLIC_RORK_API_BASE_URL : Config.EXPO_PUBLIC_RORK_FUNCTIONS_URL
+        if !url.isEmpty { return url.hasSuffix("/") ? String(url.dropLast()) : url }
+        return "https://zomilanguage-backend.rork.app"
+    }
+
+    /// "Better translation: X\nnote", the format the admin console reads.
+    static func composeReason(better: String, note: String) -> String {
+        let b = better.trimmingCharacters(in: .whitespacesAndNewlines)
+        let n = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        var parts: [String] = []
+        if !b.isEmpty { parts.append("Better translation: \(b)") }
+        if !n.isEmpty { parts.append(n) }
+        return String(parts.joined(separator: "\n").prefix(500))
+    }
+
+    static func report(sourceText: String, translatedText: String, sourceLang: String, targetLang: String, reason: String) async throws {
+        var body: [String: Any] = [
+            "sourceText": String(sourceText.prefix(2000)),
+            "translatedText": String(translatedText.prefix(2000)),
+            "sourceLang": sourceLang,
+            "targetLang": targetLang,
+        ]
+        if !reason.isEmpty { body["reason"] = reason }
+        try await post("/api/reports", body: body)
+    }
+
+    static func suggestWord(zomi: String, english: String, example: String?) async throws {
+        var body: [String: Any] = ["zomi": zomi, "english": english]
+        if let example, !example.isEmpty { body["example"] = example }
+        try await post("/api/suggestions", body: body)
+    }
+
+    private static func post(_ path: String, body: [String: Any]) async throws {
+        guard let url = URL(string: baseURL + path) else { throw SendError.failed(L("Could not send. Please try again.")) }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 20
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(TranslationService.shared.anonymousId, forHTTPHeaderField: "X-Anonymous-Id")
+        if let token = TranslationService.currentAccessToken() {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        }
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard (200..<300).contains(status) else {
+            let code = ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["error"] as? String
+            switch code {
+            case "rate_limited", "TOO_MANY_REQUESTS":
+                throw SendError.failed(L("You've sent a lot just now. Please try again in a few minutes."))
+            case "blocked":
+                throw SendError.failed(L("Sending isn't available on this device right now."))
+            default:
+                throw SendError.failed(L("Could not send. Please try again."))
+            }
+        }
+    }
+}

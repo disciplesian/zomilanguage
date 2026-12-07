@@ -17,6 +17,10 @@ final class AppRouter {
     var selectedTab: AppTab = .translate
     /// Incremented when a quick action asks Translate/Dictionary to focus its text box.
     var focusRequest = 0
+    /// Text from a widget, Siri or a link, waiting for Translate to pick it up.
+    var pendingText: String?
+    /// A word from a widget or link, waiting for Dictionary to look it up.
+    var pendingLookup: String?
 
     init() {
         if let tab = ScreenshotDemo.initialTab { selectedTab = tab }
@@ -45,6 +49,24 @@ final class AppRouter {
                 userInfo: nil
             ),
         ]
+    }
+
+    /// zomitranslator://translate?text=…  and  zomitranslator://dictionary?q=…
+    func handle(url: URL) {
+        guard url.scheme == "zomitranslator" else { return }
+        let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+        func value(_ name: String) -> String? {
+            guard let v = items.first(where: { $0.name == name })?.value?.trimmingCharacters(in: .whitespacesAndNewlines), !v.isEmpty else { return nil }
+            return v
+        }
+        switch url.host {
+        case "dictionary", "word":
+            if let q = value("q") ?? value("word") { pendingLookup = String(q.prefix(80)) }
+            open(.dictionary, focus: pendingLookup == nil)
+        default:
+            if let text = value("text") { pendingText = String(text.prefix(5000)) }
+            open(.translate, focus: pendingText == nil)
+        }
     }
 
     func handle(shortcutType: String) {

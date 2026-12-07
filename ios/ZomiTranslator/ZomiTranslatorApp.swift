@@ -32,6 +32,8 @@ struct ZomiTranslatorApp: App {
                 .environment(AppRouter.shared)
                 .environment(NetworkMonitor.shared)
                 .environment(historySync)
+                // Widgets, Siri and links open Translate or Dictionary.
+                .onOpenURL { url in AppRouter.shared.handle(url: url) }
                 .task {
                     historySync.attach(store: translationStore, auth: authManager)
                     await historySync.syncNow()

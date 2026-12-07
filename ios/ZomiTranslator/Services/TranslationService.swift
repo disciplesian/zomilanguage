@@ -14,10 +14,60 @@ nonisolated enum TranslationEvent {
     /// Emitted when a transient network failure triggers an automatic retry —
     /// the UI shows a "Connecting..." indicator while this is in flight.
     case connecting
-    case done(text: String, model: String, confidence: Int, alternatives: [String])
+    case done(text: String, model: String, confidence: Int, alternatives: [String], info: ResultInfo)
     /// Guest daily allowance after this request (wordsUsed < 0 = free dictionary answer).
     case usage(wordsUsed: Int, wordLimit: Int, signedIn: Bool)
     case failure(message: String)
+}
+
+/// Where a translation came from, as the shared engine reports it.
+nonisolated enum ResultSource: String, Sendable {
+    /// Verified dictionary or phrasebook (including an admin correction).
+    case verified
+    /// Written by the AI, guided by the verified words it contains.
+    case ai
+    /// Saved on this device, shown while offline.
+    case offline
+
+    /// Maps the server's `source` field (and older model names) to a badge.
+    static func from(source: String?, model: String) -> ResultSource {
+        switch source {
+        case "verified", "correction": return .verified
+        case "memory", "ai": return .ai
+        default: break
+        }
+        let lower = model.lowercased()
+        if lower.contains("verified") || lower.contains("dictionary") || lower.contains("correction") || lower.contains("phrase") {
+            return .verified
+        }
+        if lower.contains("offline") { return .offline }
+        return .ai
+    }
+}
+
+/// How much of a sentence the verified dictionary covered.
+nonisolated struct Coverage: Sendable, Equatable {
+    let total: Int
+    let verified: Int
+    /// Words the dictionary does not have yet (up to 20).
+    let missing: [String]
+}
+
+/// Extra facts sent with a finished translation.
+nonisolated struct ResultInfo: Sendable {
+    let source: ResultSource
+    let coverage: Coverage?
+
+    static func parse(_ json: [String: Any], model: String) -> ResultInfo {
+        var coverage: Coverage?
+        if let raw = json["coverage"] as? [String: Any],
+           let total = raw["total"] as? Int, total > 0 {
+            let verified = (raw["verified"] as? Int) ?? 0
+            let missing = ((raw["missing"] as? [Any]) ?? []).compactMap { $0 as? String }
+            coverage = Coverage(total: total, verified: min(verified, total), missing: missing)
+        }
+        return ResultInfo(source: ResultSource.from(source: json["source"] as? String, model: model), coverage: coverage)
+    }
 }
 
 /// One AI-generated example sentence pair for a dictionary entry.
@@ -160,6 +210,7 @@ nonisolated final class TranslationService: Sendable {
                         var model = ""
                         var confidence = 0
                         var alternatives: [String] = []
+                        var info = ResultInfo(source: .ai, coverage: nil)
                         var currentEvent = "message"
                         var sawDone = false
                         var shouldStop = false
@@ -197,8 +248,9 @@ nonisolated final class TranslationService: Sendable {
                                     let m = (json["model"] as? String) ?? model
                                     if let c = json["confidence"] as? Int, c > 0 { confidence = c }
                                     alternatives = Self.normalizeAlternatives(json["alternatives"], primary: full)
+                                    info = ResultInfo.parse(json, model: m)
                                     sawDone = true
-                                    continuation.yield(.done(text: full, model: m, confidence: confidence > 0 ? confidence : 95, alternatives: alternatives))
+                                    continuation.yield(.done(text: full, model: m, confidence: confidence > 0 ? confidence : 95, alternatives: alternatives, info: info))
                                     // The usage event follows "done"; the server closes the stream right after.
                                 case "error":
                                     let message = (json["code"] as? String) ?? (json["message"] as? String) ?? "stream_error"
@@ -224,7 +276,7 @@ nonisolated final class TranslationService: Sendable {
                                 }
                                 continuation.yield(.failure(message: "no_data"))
                             } else {
-                                continuation.yield(.done(text: accumulated, model: model, confidence: confidence > 0 ? confidence : 90, alternatives: alternatives))
+                                continuation.yield(.done(text: accumulated, model: model, confidence: confidence > 0 ? confidence : 90, alternatives: alternatives, info: ResultInfo(source: ResultSource.from(source: nil, model: model), coverage: nil)))
                             }
                         }
                         break streamLoop

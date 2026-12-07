@@ -24,6 +24,10 @@ final class TranslatorViewModel {
     private(set) var quality = 0
     /// True when the current result came straight from the verified dictionary.
     private(set) var isVerifiedWord = false
+    /// Where the current result came from (nil while empty).
+    private(set) var resultSource: ResultSource?
+    /// How many words of an AI sentence the verified dictionary covered.
+    private(set) var coverage: Coverage?
     /// Alternative renderings for words with several common senses.
     private(set) var alternatives: [String] = []
     private(set) var errorText: String?
@@ -87,6 +91,8 @@ final class TranslatorViewModel {
         quality = 0
         alternatives = []
         isVerifiedWord = false
+        resultSource = nil
+        coverage = nil
     }
 
     func clear() {
@@ -123,6 +129,8 @@ final class TranslatorViewModel {
         errorText = nil
         isLimitNotice = false
         isVerifiedWord = false
+        resultSource = nil
+        coverage = nil
         isTranslating = false
         isStreaming = false
         isConnecting = false
@@ -169,6 +177,8 @@ final class TranslatorViewModel {
         alternatives = hit.alternatives
         quality = 100
         isVerifiedWord = true
+        resultSource = .verified
+        coverage = nil
         errorText = nil
         isLimitNotice = false
         isTranslating = false
@@ -221,6 +231,8 @@ final class TranslatorViewModel {
         hasStreamedText = false
         isConnecting = false
         isVerifiedWord = false
+        resultSource = nil
+        coverage = nil
         alternatives = []
 
         let target = targetLanguage
@@ -230,6 +242,7 @@ final class TranslatorViewModel {
         if let hit = translationStore?.lookup(text: trimmed, target: target) {
             outputText = hit.translatedText
             quality = hit.confidence
+            resultSource = ResultSource.from(source: nil, model: hit.model ?? "")
             isTranslating = false
             isStreaming = false
             if hit.confidence >= 90 { return }
@@ -261,13 +274,15 @@ final class TranslatorViewModel {
                     self.isTranslating = false
                     self.isConnecting = false
                     self.hasStreamedText = true
-                case .done(let full, let model, let confidence, let alts):
+                case .done(let full, let model, let confidence, let alts, let info):
                     let final = full.isEmpty ? streamedText : full
                     guard !final.isEmpty else { break }
                     self.outputText = final
                     self.quality = confidence
                     self.alternatives = alts
-                    self.isVerifiedWord = model == "verified-dictionary"
+                    self.isVerifiedWord = info.source == .verified
+                    self.resultSource = info.source
+                    self.coverage = info.source == .ai ? info.coverage : nil
                     self.isTranslating = false
                     self.isStreaming = false
                     self.isConnecting = false
@@ -298,6 +313,7 @@ final class TranslatorViewModel {
                        let hit = self.translationStore?.lookup(text: trimmed, target: target) {
                         self.outputText = hit.translatedText
                         self.quality = hit.confidence
+                        self.resultSource = .offline
                         return
                     }
                     self.isLimitNotice = message == "word_limit_reached"

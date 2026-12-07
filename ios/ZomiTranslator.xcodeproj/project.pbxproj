@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		XX070029F3611A4C6BC2E7XX /* ZomiWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = XX6EA0C527012A359E1D5BXX /* ZomiWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		105FC58A2E9EAD3200EA8BCF /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,13 +25,45 @@
 			remoteGlobalIDString = 105FC5792E9EAD3100EA8BCF;
 			remoteInfo = ZomiTranslator;
 		};
+		XX24698646C2AAF98075BEXX /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 105FC5722E9EAD3100EA8BCF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = XX1B8A879C10356A21B03DXX;
+			remoteInfo = ZomiWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		XX8618DA762832199DA68BXX /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				XX070029F3611A4C6BC2E7XX /* ZomiWidget.appex in Embed Foundation Extensions */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Embed Foundation Extensions";
+			dstPath = "";
+			dstSubfolderSpec = 13;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		105FC57A2E9EAD3100EA8BCF /* ZomiTranslator.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZomiTranslator.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		105FC5892E9EAD3200EA8BCF /* ZomiTranslatorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZomiTranslatorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		105FC5932E9EAD3200EA8BCF /* ZomiTranslatorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZomiTranslatorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		XX6EA0C527012A359E1D5BXX /* ZomiWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ZomiWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		XXFFF20C718F4B4483799BXX /* Exceptions for "ZomiWidget" folder in "ZomiWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = XX1B8A879C10356A21B03DXX /* ZomiWidget */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		105FC57C2E9EAD3100EA8BCF /* ZomiTranslator */ = {
@@ -44,6 +80,14 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ZomiTranslatorUITests;
 			sourceTree = "<group>";
+		};
+		XXF981E4C38C74383AB27AXX /* ZomiWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ZomiWidget;
+			sourceTree = "<group>";
+			exceptions = (
+				XXFFF20C718F4B4483799BXX /* Exceptions for "ZomiWidget" folder in "ZomiWidget" target */,
+			);
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
@@ -69,6 +113,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		XXF8D0802A717F1A5C72FBXX /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -79,6 +130,7 @@
 				105FC58C2E9EAD3200EA8BCF /* ZomiTranslatorTests */,
 				105FC5962E9EAD3200EA8BCF /* ZomiTranslatorUITests */,
 				105FC57B2E9EAD3100EA8BCF /* Products */,
+				XXF981E4C38C74383AB27AXX /* ZomiWidget */,
 			);
 			sourceTree = "<group>";
 		};
@@ -88,6 +140,7 @@
 				105FC57A2E9EAD3100EA8BCF /* ZomiTranslator.app */,
 				105FC5892E9EAD3200EA8BCF /* ZomiTranslatorTests.xctest */,
 				105FC5932E9EAD3200EA8BCF /* ZomiTranslatorUITests.xctest */,
+				XX6EA0C527012A359E1D5BXX /* ZomiWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -102,10 +155,12 @@
 				105FC5762E9EAD3100EA8BCF /* Sources */,
 				105FC5772E9EAD3100EA8BCF /* Frameworks */,
 				105FC5782E9EAD3100EA8BCF /* Resources */,
+				XX8618DA762832199DA68BXX /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				XX0D02AF14C504B529436AXX /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				105FC57C2E9EAD3100EA8BCF /* ZomiTranslator */,
@@ -163,6 +218,26 @@
 			productReference = 105FC5932E9EAD3200EA8BCF /* ZomiTranslatorUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		XX1B8A879C10356A21B03DXX /* ZomiWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = XXBF9082BB7FDA4B14D4D1XX /* Build configuration list for PBXNativeTarget "ZomiWidget" */;
+			buildPhases = (
+				XXAD89B16F9E98E1072984XX /* Sources */,
+				XXF8D0802A717F1A5C72FBXX /* Frameworks */,
+				XXC9E471404F936398D94CXX /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZomiWidget;
+			productName = ZomiWidget;
+			productReference = XX6EA0C527012A359E1D5BXX /* ZomiWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+			fileSystemSynchronizedGroups = (
+				XXF981E4C38C74383AB27AXX /* ZomiWidget */,
+			);
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -203,6 +278,7 @@
 				105FC5792E9EAD3100EA8BCF /* ZomiTranslator */,
 				105FC5882E9EAD3200EA8BCF /* ZomiTranslatorTests */,
 				105FC5922E9EAD3200EA8BCF /* ZomiTranslatorUITests */,
+				XX1B8A879C10356A21B03DXX /* ZomiWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -223,6 +299,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		105FC5912E9EAD3200EA8BCF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		XXC9E471404F936398D94CXX /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -253,6 +336,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		XXAD89B16F9E98E1072984XX /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -265,6 +355,11 @@
 			isa = PBXTargetDependency;
 			target = 105FC5792E9EAD3100EA8BCF /* ZomiTranslator */;
 			targetProxy = 105FC5942E9EAD3200EA8BCF /* PBXContainerItemProxy */;
+		};
+		XX0D02AF14C504B529436AXX /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = XX1B8A879C10356A21B03DXX /* ZomiWidget */;
+			targetProxy = XX24698646C2AAF98075BEXX /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -401,6 +496,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ZomiTranslator-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Zomi Translator";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -436,6 +532,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "ZomiTranslator-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Zomi Translator";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -544,6 +641,50 @@
 			};
 			name = Release;
 		};
+		XX58B12B7ED2FDBE8A149CXX /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.zomitranslator.ios.zomiwidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZomiWidget/Info.plist;
+				SWIFT_VERSION = 5.0;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 31;
+				MARKETING_VERSION = 1.2.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				INFOPLIST_KEY_CFBundleDisplayName = "Zomi Translator";
+			};
+			name = Release;
+		};
+		XXD1FC089B4992814F10E0XX /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.zomitranslator.ios.zomiwidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZomiWidget/Info.plist;
+				SWIFT_VERSION = 5.0;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 31;
+				MARKETING_VERSION = 1.2.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				INFOPLIST_KEY_CFBundleDisplayName = "Zomi Translator";
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -579,6 +720,15 @@
 			buildConfigurations = (
 				105FC5A42E9EAD3200EA8BCF /* Debug */,
 				105FC5A52E9EAD3200EA8BCF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		XXBF9082BB7FDA4B14D4D1XX /* Build configuration list for PBXNativeTarget "ZomiWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				XXD1FC089B4992814F10E0XX /* Debug */,
+				XX58B12B7ED2FDBE8A149CXX /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

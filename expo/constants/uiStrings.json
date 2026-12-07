@@ -361,5 +361,15 @@
   "History, collections, learning, documents and settings in one file.": "Tangthu, kemna, sinna, laimai leh setting, file khat in.",
   "Your data file is ready.": "Na data file kiging khin hi.",
   "Person A": "Mi A",
-  "Person B": "Mi B"
+  "Person B": "Mi B",
+  "Could not send. Please try again.": "Khak thei lo hi. Thak in khak kik in.",
+  "You've sent a lot just now. Please try again in a few minutes.": "Tu-in tampi na khak zo hi. Minute tawm khat zawh ciangin khak kik in.",
+  "Sending isn't available on this device right now.": "Tu-in hih phone panin khak theih lo hi.",
+  "Example (optional)": "Entekna (deih leh)",
+  "Verified words: %d of %d": "Kipsak kammal: %d, a vekpi %d",
+  "Not in the dictionary yet. Tap to suggest:": "Kammal Bu sungah om nai lo. Genkhiat nadingin nek in:",
+  "AI": "AI",
+  "Verified by the dictionary": "Kammal Bu in kipsak",
+  "Written by AI": "AI in a gelh",
+  "Saved on this phone": "Hih phone ah kikoih"
 }

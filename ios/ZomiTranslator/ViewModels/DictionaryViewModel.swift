@@ -178,7 +178,7 @@ final class DictionaryViewModel {
                 break
             case .usage:
                 break
-            case .done(let full, _, _, _):
+            case .done(let full, _, _, _, _):
                 let trimmed = full.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !trimmed.isEmpty {
                     aiResult = trimmed
