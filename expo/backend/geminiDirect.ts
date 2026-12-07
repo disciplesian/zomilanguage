@@ -387,6 +387,61 @@ const READ_FILE_INSTRUCTION =
   "Separate paragraphs, headings and list items with one blank line. Skip page numbers, running headers and footers. " +
   "If there is no readable text, answer with exactly: NO_TEXT";
 
+const TRANSCRIBE_TIMEOUT_MS = 45_000;
+
+function transcribeInstruction(language: "english" | "zomi"): string {
+  const lang =
+    language === "zomi"
+      ? "Zomi (Tedim Chin, Kuki-Chin family, Latin script). Use standard Zomi spelling as in the Tedim Bible and dictionary, for example: Na dam maw? Ka lungdam hi."
+      : "English.";
+  return (
+    `Transcribe this short spoken recording. The speaker is talking in ${lang} ` +
+    "Write exactly what is said, in that language, with normal punctuation. Do not translate, summarise, answer or comment. " +
+    "If there is no clear speech, answer with exactly: NO_SPEECH"
+  );
+}
+
+/** Transcribes a short voice recording (base64) with a Flash model. Answers "" when nothing was said. */
+export async function transcribeAudio(mimeType: string, data: string, language: "english" | "zomi"): Promise<string> {
+  if (!geminiConfigured()) throw new Error("Gemini is not configured");
+  const models = (await translationModelChain()).filter((m) => /-flash$/.test(m)).slice(0, 2);
+  let lastError: unknown = null;
+  for (const model of models.length ? models : [...FALLBACK_TRANSLATION_MODELS].slice(0, 2)) {
+    try {
+      const res = await fetch(`${API_BASE}/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": apiKey(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ inline_data: { mime_type: mimeType, data } }, { text: transcribeInstruction(language) }] }],
+          generationConfig: { maxOutputTokens: 2_000, temperature: 0, ...(thinkingOffFor(model) ?? {}) },
+        }),
+        signal: AbortSignal.timeout(TRANSCRIBE_TIMEOUT_MS),
+      });
+      if (!res.ok) {
+        reportUsage({ provider: "gemini", model, promptTokens: 0, outputTokens: 0, ok: false });
+        throw await proxyError(res);
+      }
+      const payload = (await res.json()) as {
+        candidates?: { content?: { parts?: { text?: string }[] } }[];
+        usageMetadata?: GeminiUsageMetadata;
+      };
+      const text = (payload.candidates?.[0]?.content?.parts ?? []).map((p) => p.text ?? "").join("").trim();
+      reportUsage({
+        provider: "gemini",
+        model,
+        promptTokens: payload.usageMetadata?.promptTokenCount ?? 0,
+        outputTokens: payload.usageMetadata?.candidatesTokenCount ?? 0,
+        ok: true,
+      });
+      return /^NO_SPEECH\.?$/i.test(text) ? "" : text;
+    } catch (err) {
+      lastError = err;
+      recordModelFailure(model);
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("Could not transcribe the recording");
+}
+
 /**
  * Reads the text out of a PDF or a photo (base64) with a Flash model. Tries the
  * translation chain in order and answers "" when the file has no text.

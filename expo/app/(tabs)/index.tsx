@@ -973,6 +973,9 @@ export default function TranslatorScreen() {
             style={styles.quickMenu}
           >
             {[
+              { id: 'voice', label: 'Speak', Icon: Mic, color: '#00F0FF', route: '/voice' },
+              { id: 'camera', label: 'Camera', Icon: Camera, color: '#4DE8C2', route: '/camera' },
+              { id: 'conversation', label: 'Conversation', Icon: Mic2, color: '#FF8FB1', route: '/conversation' },
               { id: 'documents', label: 'Documents', Icon: DocumentsIcon, color: '#00F0FF', route: '/documents' },
               { id: 'history', label: 'History', Icon: HistoryIcon, color: '#22D3A3', route: '/(tabs)/history' },
               { id: 'dictionary', label: 'Dictionary', Icon: BookOpen, color: '#FFB547', route: '/(tabs)/dictionary' },

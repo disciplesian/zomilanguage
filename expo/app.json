@@ -38,7 +38,9 @@
       "package": "app.zomi.language",
       "permissions": [
         "android.permission.VIBRATE",
-        "android.permission.INTERNET"
+        "android.permission.INTERNET",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA"
       ]
     },
     "web": {
@@ -64,6 +66,20 @@
         {
           "photosPermission": "Zomi Translator reads the text in photos you choose so it can translate them.",
           "cameraPermission": "Zomi Translator uses the camera to photograph pages and signs you want translated."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Zomi Translator listens when you tap the microphone so it can translate what you say."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Zomi Translator uses the camera to read signs, letters and notices you want translated.",
+          "microphonePermission": "Zomi Translator listens when you tap the microphone so it can translate what you say.",
+          "recordAudioAndroid": true
         }
       ]
     ],

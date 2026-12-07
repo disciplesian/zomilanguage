@@ -20,7 +20,9 @@ import {
   recordFirstTokenLatency,
   recordModelFailure,
   readFileText,
+  transcribeAudio,
 } from "./geminiDirect";
+import { checkAudioUpload, checkPhotoUpload, mediaRateLimit, splitPhotoLines } from "./mediaRules";
 import { lookupVerifiedFor } from "./verifiedDictionary";
 import {
   buildFixPrompt,
@@ -1141,6 +1143,76 @@ app.post("/documents/extract", async (c) => {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     console.warn(`[documents] read failed: ${message.slice(0, 160)}`);
+    return c.json({ error: "read_failed" }, 503);
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Voice and camera. Open to guests (rate limited); the translation itself goes
+// through /translate/stream afterwards, which applies the word allowance.
+// ---------------------------------------------------------------------------
+
+async function mediaGuard(c: Context, anonymousRaw: unknown): Promise<Response | null> {
+  const auth = await authFromRequest(c.req.header("authorization"));
+  const networkId =
+    (c.req.header("cf-connecting-ip") ?? "").trim() ||
+    (c.req.header("x-forwarded-for") ?? "").split(",")[0].trim() ||
+    (c.req.header("x-real-ip") ?? "").trim();
+  const anonymousId = typeof anonymousRaw === "string" ? anonymousRaw.trim().slice(0, 128) : "";
+  await ensureBlockListLoaded();
+  if (!auth && isBlocked([anonymousId, networkId])) {
+    return c.json({ error: "blocked", message: "This device can't use translation right now." }, 403);
+  }
+  const { keys, limit } = mediaRateLimit({ userId: auth?.userId ?? null, anonymousId, networkId });
+  if (isRateLimited(keys, limit)) {
+    return c.json({ error: "rate_limited", message: "Please wait a moment." }, 429);
+  }
+  return null;
+}
+
+/** { mimeType, data (base64), language: "english" | "zomi", anonymousId? } → { text } */
+app.post("/media/transcribe", async (c) => {
+  let body: { mimeType?: unknown; data?: unknown; language?: unknown; anonymousId?: unknown } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const blocked = await mediaGuard(c, body.anonymousId);
+  if (blocked) return blocked;
+  const upload = checkAudioUpload(body);
+  if (!upload.ok) return c.json({ error: upload.error }, upload.error === "audio_too_large" ? 413 : 400);
+  try {
+    const text = await transcribeAudio(upload.mimeType, upload.data, upload.language);
+    if (!text) return c.json({ error: "no_speech" }, 422);
+    return c.json({ text: text.slice(0, 2000) });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[media] transcribe failed: ${message.slice(0, 160)}`);
+    return c.json({ error: "transcribe_failed" }, 503);
+  }
+});
+
+/** { mimeType, data (base64), anonymousId? } → { text, lines } */
+app.post("/media/read-photo", async (c) => {
+  let body: { mimeType?: unknown; data?: unknown; anonymousId?: unknown } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const blocked = await mediaGuard(c, body.anonymousId);
+  if (blocked) return blocked;
+  const upload = checkPhotoUpload(body);
+  if (!upload.ok) return c.json({ error: upload.error }, upload.error === "photo_too_large" ? 413 : 400);
+  try {
+    const text = await readFileText(upload.mimeType, upload.data);
+    const lines = splitPhotoLines(text);
+    if (!lines.length) return c.json({ error: "no_text" }, 422);
+    return c.json({ text, lines });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[media] photo read failed: ${message.slice(0, 160)}`);
     return c.json({ error: "read_failed" }, 503);
   }
 });

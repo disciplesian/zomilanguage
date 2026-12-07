@@ -601,6 +601,170 @@
     "Next": {
       "zomi": "A zom",
       "status": "pending"
+    },
+    "Speak": {
+      "zomi": "Pau in",
+      "status": "pending"
+    },
+    "Camera": {
+      "zomi": "Lim la",
+      "status": "pending"
+    },
+    "Conversation": {
+      "zomi": "Kikum",
+      "status": "pending"
+    },
+    "Listening…": {
+      "zomi": "Ngai lai…",
+      "status": "pending"
+    },
+    "Translating…": {
+      "zomi": "Let lai…",
+      "status": "pending"
+    },
+    "Tap the microphone and speak": {
+      "zomi": "Microphone hong nek inla, pau in",
+      "status": "pending"
+    },
+    "Tap to speak again": {
+      "zomi": "Pau kik nadingin hong nek in",
+      "status": "pending"
+    },
+    "I speak": {
+      "zomi": "Ka pau",
+      "status": "pending"
+    },
+    "Translate to": {
+      "zomi": "Let ding pau",
+      "status": "pending"
+    },
+    "Read translations aloud": {
+      "zomi": "Letna aw khau in sim in",
+      "status": "pending"
+    },
+    "Stop and translate": {
+      "zomi": "Khawl inla let in",
+      "status": "pending"
+    },
+    "Start speaking": {
+      "zomi": "Pau kipan in",
+      "status": "pending"
+    },
+    "Speak one or two sentences at a time. Words from the verified dictionary are used first.": {
+      "zomi": "Vei khat in kammal zang khat ahih kei leh nih pau in. Dictionary kiciamteh a kammalte masa pen in kizang hi.",
+      "status": "pending"
+    },
+    "You said": {
+      "zomi": "Na pau",
+      "status": "pending"
+    },
+    "Offline": {
+      "zomi": "Internet om lo",
+      "status": "pending"
+    },
+    "Listen": {
+      "zomi": "Ngai in",
+      "status": "pending"
+    },
+    "Copy all": {
+      "zomi": "Khempeuh copy in",
+      "status": "pending"
+    },
+    "New photo": {
+      "zomi": "Lim thak",
+      "status": "pending"
+    },
+    "Take photo": {
+      "zomi": "Lim la in",
+      "status": "pending"
+    },
+    "Light": {
+      "zomi": "Khuavak",
+      "status": "pending"
+    },
+    "Choose a photo": {
+      "zomi": "Lim khat teel in",
+      "status": "pending"
+    },
+    "Allow camera": {
+      "zomi": "Camera phal in",
+      "status": "pending"
+    },
+    "Open settings": {
+      "zomi": "Settings hong in",
+      "status": "pending"
+    },
+    "Reading the text…": {
+      "zomi": "Laimal sim lai…",
+      "status": "pending"
+    },
+    "Fit the text inside the frame": {
+      "zomi": "Laimal pen kulh sungah koih in",
+      "status": "pending"
+    },
+    "Translate signs, letters and notices": {
+      "zomi": "Ciamtehna, laikhak leh thuzaksakna let in",
+      "status": "pending"
+    },
+    "Point your camera at printed text and each line appears with its translation.": {
+      "zomi": "Na camera laimal tungah ngat inla, a kigial khat ciat a letna tawh hong kilang ding hi.",
+      "status": "pending"
+    },
+    "Camera access is off for Zomi Translator.": {
+      "zomi": "Zomi Translator in camera zat theih lo hi.",
+      "status": "pending"
+    },
+    "Microphone access is off. Turn it on in your phone settings to speak.": {
+      "zomi": "Microphone zat theih lo hi. Pau nadingin na phone settings ah hong in.",
+      "status": "pending"
+    },
+    "Could not translate this line.": {
+      "zomi": "Hih kigial let theih lo hi.",
+      "status": "pending"
+    },
+    "Save to history": {
+      "zomi": "Tangthu ah kem in",
+      "status": "pending"
+    },
+    "Saved to history": {
+      "zomi": "Tangthu ah kikem khin",
+      "status": "pending"
+    },
+    "Close": {
+      "zomi": "Khak in",
+      "status": "pending"
+    },
+    "message": {
+      "zomi": "thu",
+      "status": "pending"
+    },
+    "messages": {
+      "zomi": "thute",
+      "status": "pending"
+    },
+    "No text found in this photo. Try again closer, with good light.": {
+      "zomi": "Hih lim sungah laimal kimu lo hi. Khuavak hoih takin a naibang in la kik in.",
+      "status": "pending"
+    },
+    "That recording is too long. Keep it under a minute.": {
+      "zomi": "Aw kilakna sau lua hi. Minit khat sung bek pau in.",
+      "status": "pending"
+    },
+    "That photo is too large. Please try another one.": {
+      "zomi": "Hih lim lian lua hi. A dang khat zang in.",
+      "status": "pending"
+    },
+    "Network error. Please check your internet connection.": {
+      "zomi": "Network buaina. Na internet en in.",
+      "status": "pending"
+    },
+    "Nothing to translate.": {
+      "zomi": "Let ding om lo hi.",
+      "status": "pending"
+    },
+    "Your session expired. Please sign in again from Settings.": {
+      "zomi": "Na lutna bei khin hi. Settings panin lut kik in.",
+      "status": "pending"
     }
   }
 }
