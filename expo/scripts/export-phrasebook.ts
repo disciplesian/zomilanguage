@@ -1,5 +1,5 @@
 /**
- * Writes the starter phrasebook as JSON for the native iPhone app, so both
+ * Writes the starter phrasebook as JSON for the native iPhone and Android apps, so both
  * apps show the same topics and phrases. Zomi is only included where the
  * Expo phrasebook has it from the trusted glossary (shown as Verified); every
  * other phrase is translated on request through the verified-first engine.
@@ -18,6 +18,8 @@ const topics = PHRASE_TOPICS.map((t) => ({
   phrases: t.phrases.map((p) => ({ id: p.id, english: p.english, ...(p.zomi ? { zomi: p.zomi } : {}) })),
 }));
 
-const out = join(process.cwd(), '../ios/ZomiTranslator/phrasebook.json');
-writeFileSync(out, JSON.stringify({ version: 1, topics }) + '\n');
+const payload = JSON.stringify({ version: 1, topics }) + '\n';
+for (const target of ['../ios/ZomiTranslator/phrasebook.json', '../android/app/src/main/assets/phrasebook.json']) {
+  writeFileSync(join(process.cwd(), target), payload);
+}
 console.log(`wrote ${topics.length} topics, ${topics.reduce((n, t) => n + t.phrases.length, 0)} phrases`);

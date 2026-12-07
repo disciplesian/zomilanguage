@@ -34,6 +34,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import com.zomitranslator.app.data.Speaker
+import com.zomitranslator.app.ui.components.VoiceInputSheet
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -46,6 +50,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -116,6 +121,18 @@ fun TranslateScreen(
     fun submit() {
         focusManager.clearFocus()
         viewModel.translateNow()
+    }
+
+    var showVoice by remember { mutableStateOf(false) }
+    if (showVoice) {
+        VoiceInputSheet(
+            zomi = state.zomiToEnglish,
+            onFinal = { text ->
+                focusManager.clearFocus()
+                viewModel.onPaste(text)
+            },
+            onDismiss = { showVoice = false },
+        )
     }
 
     var swapTurns by remember { mutableFloatStateOf(0f) }
@@ -226,6 +243,13 @@ fun TranslateScreen(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(state.sourceLabel, color = PortalColors.TextPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                                 IconButton(onClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    focusManager.clearFocus()
+                                    showVoice = true
+                                }) {
+                                    Icon(Icons.Filled.Mic, contentDescription = tr("Speak"), tint = PortalColors.Cyan)
+                                }
+                                IconButton(onClick = {
                                     // Pasted text is complete, so it translates right away.
                                     clipboard.getText()?.text?.takeIf { it.isNotBlank() }?.let {
                                         focusManager.clearFocus()
@@ -296,6 +320,11 @@ fun TranslateScreen(
                                 Spacer(Modifier.weight(1f))
                                 val hasResult = state.output.isNotEmpty() && state.error == null && !state.isTranslating
                                 if (hasResult) {
+                                    if (state.zomiToEnglish) {
+                                        IconButton(onClick = { Speaker.speakEnglish(context, state.output) }) {
+                                            Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = tr("Hear English"), tint = PortalColors.TextSecondary)
+                                        }
+                                    }
                                     IconButton(onClick = { share() }) {
                                         Icon(Icons.Filled.Share, contentDescription = tr("Share"), tint = PortalColors.TextSecondary)
                                     }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material3.Icon
@@ -48,6 +49,12 @@ import com.zomitranslator.app.ui.screens.PrivacyScreen
 import com.zomitranslator.app.ui.screens.SettingsScreen
 import com.zomitranslator.app.ui.screens.TermsScreen
 import com.zomitranslator.app.ui.screens.TranslateScreen
+import com.zomitranslator.app.ui.screens.learn.FlashcardsScreen
+import com.zomitranslator.app.ui.screens.learn.LearnRoutes
+import com.zomitranslator.app.ui.screens.learn.LearnScreen
+import com.zomitranslator.app.ui.screens.learn.PhraseTopicScreen
+import com.zomitranslator.app.ui.screens.learn.PhrasebookScreen
+import com.zomitranslator.app.ui.screens.learn.QuizScreen
 import com.zomitranslator.app.ui.theme.PortalColors
 
 private data class Destination(val route: String, val label: String, val icon: ImageVector)
@@ -55,6 +62,7 @@ private data class Destination(val route: String, val label: String, val icon: I
 private val DESTINATIONS = listOf(
     Destination("translate", "Translate", Icons.Filled.Translate),
     Destination("dictionary", "Dictionary", Icons.AutoMirrored.Filled.MenuBook),
+    Destination(LearnRoutes.HOME, "Learn", Icons.Filled.School),
     Destination("history", "History", Icons.Filled.History),
     Destination("settings", "Settings", Icons.Filled.Settings),
 )
@@ -67,7 +75,7 @@ private fun NavHostController.openTab(route: String) {
     }
 }
 
-/** Translate · Dictionary · History · Settings. Bottom bar on phones, a side
+/** Translate · Dictionary · Learn · History · Settings. Bottom bar on phones, a side
  *  rail on tablets, foldables, and Chromebooks. Free to use without sign-in. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -90,7 +98,7 @@ fun AppNavigation(initialRoute: String? = null) {
 
     val tabRoute = when (currentRoute) {
         "about", "privacy", "terms", "help", "admin" -> "settings"
-        else -> currentRoute
+        else -> if (currentRoute?.startsWith("learn") == true) LearnRoutes.HOME else currentRoute
     }
 
     PortalBackground {
@@ -100,6 +108,22 @@ fun AppNavigation(initialRoute: String? = null) {
                 NavHost(navController = navController, startDestination = "translate", modifier = m) {
                     composable("translate") { TranslateScreen(onOpenSettings = { navController.openTab("settings") }) }
                     composable("dictionary") { DictionaryScreen() }
+                    composable(LearnRoutes.HOME) { LearnScreen(onOpen = { navController.navigate(it) }) }
+                    composable(LearnRoutes.CARDS) { entry ->
+                        FlashcardsScreen(topic = entry.arguments?.getString("topic") ?: "all", onBack = { navController.popBackStack() })
+                    }
+                    composable(LearnRoutes.QUIZ) { entry ->
+                        QuizScreen(topic = entry.arguments?.getString("topic") ?: "all", onBack = { navController.popBackStack() })
+                    }
+                    composable(LearnRoutes.PHRASEBOOK) {
+                        PhrasebookScreen(
+                            onBack = { navController.popBackStack() },
+                            onOpenTopic = { navController.navigate(LearnRoutes.phrases(it)) },
+                        )
+                    }
+                    composable(LearnRoutes.PHRASES) { entry ->
+                        PhraseTopicScreen(id = entry.arguments?.getString("id").orEmpty(), onBack = { navController.popBackStack() })
+                    }
                     composable("history") { HistoryScreen(onStartTranslating = { navController.openTab("translate") }) }
                     composable("settings") { SettingsScreen(onOpen = { navController.navigate(it) }) }
                     composable("admin") { AdminScreen() }

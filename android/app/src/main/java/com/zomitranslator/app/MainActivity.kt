@@ -12,6 +12,7 @@ import com.zomitranslator.app.data.AuthManager
 import com.zomitranslator.app.data.DictionaryRepository
 import com.zomitranslator.app.data.HistoryRepository
 import com.zomitranslator.app.data.HistorySync
+import com.zomitranslator.app.data.LearnStore
 import com.zomitranslator.app.data.ProblemReporter
 import com.zomitranslator.app.data.TranslateHandoff
 import com.zomitranslator.app.data.TranslateInbox
@@ -39,6 +40,7 @@ class MainActivity : ComponentActivity() {
         AuthManager.initialize(applicationContext)
         HistoryRepository.initialize(applicationContext)
         HistorySync.start()
+        LearnStore.initialize(applicationContext)
         lifecycleScope.launch { AuthManager.restoreSession() }
         // Build the dictionary search index off the main thread so the first
         // keystroke on Translate or Dictionary is instant.
@@ -65,6 +67,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         AuthManager.onAppResumed(hasCallback = receivedCallback)
         HistorySync.onAppResumed()
+        LearnStore.refreshDay()
         receivedCallback = false
         // Keeps the home screen word current (it changes at local midnight).
         lifecycleScope.launch { runCatching { WordOfDayWidget.refresh(applicationContext) } }
