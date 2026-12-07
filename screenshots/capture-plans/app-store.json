@@ -6,9 +6,9 @@
   "screenshotPrompts": [
     {
       "label": "Translate",
-      "screenDescription": "Translate: ZOMI TRANSLATOR, Zomi ⇄ English, Swap languages, English, Zomi, Paste, Clear text",
+      "screenDescription": "Translate: Zomi Translator, Zomi ⇄ English, Swap languages, English, Zomi, Paste, Clear text",
       "requiredLabels": [
-        "ZOMI TRANSLATOR, Zomi ⇄ English",
+        "Zomi Translator, Zomi ⇄ English",
         "Swap languages",
         "English",
         "Zomi",
