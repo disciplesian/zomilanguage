@@ -1,0 +1,353 @@
+import type { Context, Hono } from "hono";
+
+import { getDB, type ZomiDB } from "./db/client";
+import { isBlocked, isRateLimited } from "./guard";
+import { authFromRequest, type AuthInfo, type Capability, type PortalUserRecord } from "./portal";
+import { invalidateCorrections, normalizeKey } from "./verifiedEngine";
+
+/**
+ * Review queue (word suggestions), feedback inbox, reported translations and
+ * announcements. The database (moderation.sql) re-checks every capability and
+ * writes the audit log; these routes validate input and map errors.
+ */
+
+type Guard =
+  | { ok: true; auth: AuthInfo; db: ZomiDB; profile: PortalUserRecord }
+  | { ok: false; response: Response };
+
+export interface ModerationDeps {
+  requireStaff: (c: Context, cap: Capability, opts?: { recent?: boolean }) => Promise<Guard>;
+  sanitizeLanguageCode: (v: unknown) => string;
+  ensureBlockListLoaded: () => Promise<void>;
+}
+
+const KNOWN_ERRORS = [
+  "missing_value",
+  "daily_limit",
+  "forbidden",
+  "not_pending",
+  "not_open",
+  "not_found",
+  "invalid_status",
+  "invalid_decision",
+  "invalid_platform",
+  "invalid_dates",
+] as const;
+
+function dbError(err: unknown): string | null {
+  const message = err instanceof Error ? err.message : String(err);
+  return KNOWN_ERRORS.find((code) => message.includes(code)) ?? null;
+}
+
+function errorResponse(c: Context, err: unknown, fallback: string) {
+  const code = dbError(err);
+  if (!code) {
+    console.error(`[moderation] ${fallback}`, err);
+    return c.json({ error: fallback }, 500);
+  }
+  const status = code === "forbidden" ? 403 : code === "daily_limit" ? 429 : code.startsWith("not_") ? 409 : 400;
+  return c.json({ error: code }, status);
+}
+
+async function readJson<T>(c: Context): Promise<T | null> {
+  try {
+    return (await c.req.json()) as T;
+  } catch {
+    return null;
+  }
+}
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const isUuid = (v: unknown): v is string =>
+  typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+
+/** Who is submitting: a signed-in user, or a guest device / network. */
+async function submitter(c: Context, bodyAnonymousId: unknown, deps: ModerationDeps) {
+  const auth = await authFromRequest(c.req.header("authorization"));
+  const networkId =
+    (c.req.header("cf-connecting-ip") ?? "").trim() ||
+    (c.req.header("x-forwarded-for") ?? "").split(",")[0].trim();
+  const deviceId = str(bodyAnonymousId, 128) || str(c.req.header("x-anonymous-id"), 128);
+  await deps.ensureBlockListLoaded();
+  if (!auth && isBlocked([deviceId, networkId])) return { blocked: true as const };
+  const id = auth ? auth.userId : deviceId || (networkId ? `net:${networkId}` : "");
+  return { blocked: false as const, auth, id };
+}
+
+/** Lets the owner know a new feedback message arrived (best effort). */
+async function notifyFeedback(type: string, title: string, content: string, email: string): Promise<void> {
+  const base = (process.env.EXPO_PUBLIC_TOOLKIT_URL ?? "").replace(/\/$/, "");
+  const key = process.env.EXPO_PUBLIC_RORK_TOOLKIT_SECRET_KEY ?? "";
+  if (!base || !key) return;
+  try {
+    await fetch(`${base}/v2/email/form-submission`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        form: "Zomi Translator: new feedback",
+        fields: [
+          { label: "Type", value: type },
+          { label: "Title", value: title || "(none)" },
+          { label: "Message", value: content },
+          { label: "Reply to", value: email || "(guest, no email)" },
+        ],
+      }),
+    });
+  } catch (err) {
+    console.warn("[moderation] feedback email failed:", err instanceof Error ? err.message : err);
+  }
+}
+
+export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void {
+  // ---- Public ----
+
+  app.post("/suggestions", async (c) => {
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body) return c.json({ error: "invalid_json" }, 400);
+    const who = await submitter(c, body.anonymousId, deps);
+    if (who.blocked) return c.json({ error: "blocked" }, 403);
+    if (!who.id) return c.json({ error: "missing_device" }, 400);
+    if (isRateLimited([`s:${who.id}`], 6)) return c.json({ error: "rate_limited" }, 429);
+    const zomi = str(body.zomi, 100);
+    const english = str(body.english, 200);
+    if (!zomi || !english) return c.json({ error: "missing_value" }, 400);
+    try {
+      const db = await getDB();
+      const res = await db.rpc<{ id: string }>("submit_word_suggestion", {
+        p_user_id: who.id,
+        p_zomi: zomi,
+        p_english: english,
+        p_example: str(body.example, 500),
+        p_part_of_speech: str(body.partOfSpeech, 50),
+      });
+      return c.json({ ok: true, id: res?.id ?? null });
+    } catch (err) {
+      return errorResponse(c, err, "suggestion_failed");
+    }
+  });
+
+  app.post("/reports", async (c) => {
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body) return c.json({ error: "invalid_json" }, 400);
+    const who = await submitter(c, body.anonymousId, deps);
+    if (who.blocked) return c.json({ error: "blocked" }, 403);
+    if (!who.id) return c.json({ error: "missing_device" }, 400);
+    if (isRateLimited([`r:${who.id}`], 6)) return c.json({ error: "rate_limited" }, 429);
+    const sourceText = str(body.sourceText, 2000);
+    const translatedText = str(body.translatedText, 4000);
+    if (!sourceText || !translatedText) return c.json({ error: "missing_value" }, 400);
+    try {
+      const db = await getDB();
+      const res = await db.rpc<{ id: string }>("submit_translation_report", {
+        p_reporter_id: who.id,
+        p_signed_in: Boolean(who.auth),
+        p_source_text: sourceText,
+        p_translated_text: translatedText,
+        p_source_lang: deps.sanitizeLanguageCode(body.sourceLang),
+        p_target_lang: deps.sanitizeLanguageCode(body.targetLang),
+        p_reason: str(body.reason, 500),
+      });
+      return c.json({ ok: true, id: res?.id ?? null });
+    } catch (err) {
+      return errorResponse(c, err, "report_failed");
+    }
+  });
+
+  app.post("/feedback", async (c) => {
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body) return c.json({ error: "invalid_json" }, 400);
+    const who = await submitter(c, body.anonymousId, deps);
+    if (who.blocked) return c.json({ error: "blocked" }, 403);
+    if (!who.id) return c.json({ error: "missing_device" }, 400);
+    if (isRateLimited([`f:${who.id}`], 3)) return c.json({ error: "rate_limited" }, 429);
+    const content = str(body.content, 4000);
+    if (content.length < 5) return c.json({ error: "missing_value" }, 400);
+    const type = ["bug", "feature", "translation", "general"].includes(String(body.type)) ? String(body.type) : "general";
+    const title = str(body.title, 200);
+    // A signed-in person's email comes from their sign-in, never from the form.
+    const email = who.auth?.email ?? str(body.email, 200);
+    try {
+      const db = await getDB();
+      const res = await db.rpc<{ id: string }>("submit_feedback", {
+        p_user_id: who.id,
+        p_contact_email: email,
+        p_type: type,
+        p_title: title,
+        p_content: content,
+        p_device_info: str(body.deviceInfo, 300),
+        p_app_version: str(body.appVersion, 40),
+      });
+      void notifyFeedback(type, title, content, email);
+      return c.json({ ok: true, id: res?.id ?? null });
+    } catch (err) {
+      return errorResponse(c, err, "feedback_failed");
+    }
+  });
+
+  app.get("/announcements", async (c) => {
+    const platform = ["ios", "android", "web"].includes(c.req.query("platform") ?? "") ? c.req.query("platform") : "all";
+    try {
+      const db = await getDB();
+      const rows = await db.rpc<unknown[]>("list_announcements", { p_platform: platform });
+      c.header("Cache-Control", "public, max-age=120");
+      return c.json({ announcements: rows ?? [] });
+    } catch (err) {
+      console.warn("[moderation] announcements failed", err);
+      return c.json({ announcements: [] });
+    }
+  });
+
+  // ---- Staff ----
+
+  app.get("/admin/moderation", async (c) => {
+    const guard = await deps.requireStaff(c, "view");
+    if (!guard.ok) return guard.response;
+    try {
+      const data = await guard.db.rpc("admin_moderation", { p_admin_user_id: guard.auth.userId });
+      return c.json(data ?? {});
+    } catch (err) {
+      return errorResponse(c, err, "moderation_failed");
+    }
+  });
+
+  /** Approve (also saves a verified correction, Zomi to English) or reject a suggestion. */
+  app.post("/admin/suggestions/decide", async (c) => {
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body) return c.json({ error: "invalid_json" }, 400);
+    const decision = body.decision === "approved" ? "approved" : body.decision === "rejected" ? "rejected" : "";
+    if (!decision || !isUuid(body.id)) return c.json({ error: "invalid_decision" }, 400);
+    const guard = await deps.requireStaff(c, decision === "approved" ? "content" : "view");
+    if (!guard.ok) return guard.response;
+    try {
+      const row = await guard.db.rpc<{ zomi: string; english: string }>("admin_decide_suggestion", {
+        p_admin_user_id: guard.auth.userId,
+        p_id: body.id,
+        p_decision: decision,
+        p_zomi: str(body.zomi, 100),
+        p_english: str(body.english, 200),
+        p_note: str(body.note, 300),
+      });
+      if (decision === "approved" && row) {
+        await guard.db.rpc("admin_upsert_correction", {
+          p_admin_user_id: guard.auth.userId,
+          p_source_key: normalizeKey(row.zomi),
+          p_source_lang: "zomi",
+          p_target_lang: "english",
+          p_source_text: row.zomi,
+          p_translation: row.english,
+          p_note: "Community suggestion",
+        });
+        invalidateCorrections();
+      }
+      return c.json({ ok: true });
+    } catch (err) {
+      return errorResponse(c, err, "decide_failed");
+    }
+  });
+
+  app.post("/admin/feedback/update", async (c) => {
+    const guard = await deps.requireStaff(c, "moderate");
+    if (!guard.ok) return guard.response;
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body || !isUuid(body.id)) return c.json({ error: "invalid_json" }, 400);
+    try {
+      await guard.db.rpc("admin_update_feedback", {
+        p_admin_user_id: guard.auth.userId,
+        p_id: body.id,
+        p_status: str(body.status, 20),
+        p_note: typeof body.note === "string" ? body.note.slice(0, 1000) : null,
+      });
+      return c.json({ ok: true });
+    } catch (err) {
+      return errorResponse(c, err, "feedback_update_failed");
+    }
+  });
+
+  /** Dismiss a report, or fix it: saves the corrected translation, then closes it. */
+  app.post("/admin/reports/resolve", async (c) => {
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body || !isUuid(body.id)) return c.json({ error: "invalid_json" }, 400);
+    const status = body.status === "fixed" ? "fixed" : "dismissed";
+    const guard = await deps.requireStaff(c, status === "fixed" ? "content" : "moderate");
+    if (!guard.ok) return guard.response;
+    try {
+      if (status === "fixed") {
+        const text = str(body.sourceText, 2000);
+        const translation = str(body.translation, 4000);
+        const source = deps.sanitizeLanguageCode(body.sourceLang);
+        const target = deps.sanitizeLanguageCode(body.targetLang);
+        const key = normalizeKey(text);
+        if (!key || !translation) return c.json({ error: "missing_value" }, 400);
+        if (source === target) return c.json({ error: "same_language" }, 400);
+        await guard.db.rpc("admin_upsert_correction", {
+          p_admin_user_id: guard.auth.userId,
+          p_source_key: key,
+          p_source_lang: source,
+          p_target_lang: target,
+          p_source_text: text,
+          p_translation: translation,
+          p_note: "Reported translation",
+        });
+        invalidateCorrections();
+      }
+      await guard.db.rpc("admin_resolve_report", {
+        p_admin_user_id: guard.auth.userId,
+        p_id: body.id,
+        p_status: status,
+      });
+      return c.json({ ok: true });
+    } catch (err) {
+      return errorResponse(c, err, "report_update_failed");
+    }
+  });
+
+  app.get("/admin/announcements", async (c) => {
+    const guard = await deps.requireStaff(c, "view");
+    if (!guard.ok) return guard.response;
+    try {
+      const rows = await guard.db.rpc<unknown[]>("admin_list_announcements", { p_admin_user_id: guard.auth.userId });
+      return c.json({ announcements: rows ?? [] });
+    } catch (err) {
+      return errorResponse(c, err, "announcements_failed");
+    }
+  });
+
+  app.post("/admin/announcements", async (c) => {
+    const guard = await deps.requireStaff(c, "manage", { recent: true });
+    if (!guard.ok) return guard.response;
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body) return c.json({ error: "invalid_json" }, 400);
+    const date = (v: unknown) => {
+      if (typeof v !== "string" || !v) return null;
+      const d = new Date(v);
+      return Number.isNaN(d.getTime()) ? null : d.toISOString();
+    };
+    try {
+      const res = await guard.db.rpc<{ id: string }>("admin_save_announcement", {
+        p_admin_user_id: guard.auth.userId,
+        p_id: isUuid(body.id) ? body.id : null,
+        p_title: str(body.title, 120),
+        p_body: str(body.body, 1000),
+        p_platform: str(body.platform, 10) || "all",
+        p_starts_at: date(body.startsAt),
+        p_ends_at: date(body.endsAt),
+      });
+      return c.json({ ok: true, id: res?.id ?? null });
+    } catch (err) {
+      return errorResponse(c, err, "announcement_failed");
+    }
+  });
+
+  app.delete("/admin/announcements/:id", async (c) => {
+    const guard = await deps.requireStaff(c, "manage", { recent: true });
+    if (!guard.ok) return guard.response;
+    const id = c.req.param("id");
+    if (!isUuid(id)) return c.json({ error: "invalid_id" }, 400);
+    try {
+      await guard.db.rpc("admin_delete_announcement", { p_admin_user_id: guard.auth.userId, p_id: id });
+      return c.json({ ok: true });
+    } catch (err) {
+      return errorResponse(c, err, "announcement_failed");
+    }
+  });
+}

@@ -20,8 +20,12 @@ import GlassCard from '@/components/GlassCard';
 import GlassButton from '@/components/GlassButton';
 import PageBottomNav, { PAGE_BOTTOM_NAV_SPACING } from '@/components/PageBottomNav';
 import Colors from '@/constants/colors';
-import { trpc } from '@/lib/trpc';
-import { useUserProfile } from '@/contexts/UserProfileContext';
+import { useMutation } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
+import { getAnonymousId } from '@/lib/anonymousId';
+import { sendFeedback } from '@/lib/portal';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const FEEDBACK_TYPES = [
   { value: 'bug', label: 'Bug Report', color: Colors.error },
@@ -35,10 +39,20 @@ export default function FeedbackScreen() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
 
-  const { localUser } = useUserProfile();
+  const [email, setEmail] = useState('');
+
+  const { user, getAccessToken } = useAuth();
   const router = useRouter();
 
-  const submitMutation = trpc.feedback.submit.useMutation({
+  const submitMutation = useMutation({
+    mutationFn: async (input: {
+      type: string;
+      title: string;
+      content: string;
+      deviceInfo: string;
+      appVersion: string;
+      email?: string;
+    }) => sendFeedback(input, { authToken: await getAccessToken(), anonymousId: await getAnonymousId() }),
     onSuccess: () => {
       if (Platform.OS !== 'web') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -63,8 +77,12 @@ export default function FeedbackScreen() {
   });
 
   const handleSubmit = async () => {
-    if (!title.trim() || !content.trim()) {
-      Alert.alert('Required Fields', 'Please fill in both title and content.');
+    if (!title.trim() || content.trim().length < 5) {
+      Alert.alert('Required Fields', 'Please add a title and a few words of detail.');
+      return;
+    }
+    if (!user && email.trim() && !EMAIL_RE.test(email.trim())) {
+      Alert.alert('Email', 'Please check your email address, or leave it empty.');
       return;
     }
 
@@ -75,12 +93,13 @@ export default function FeedbackScreen() {
     const deviceInfo = `${Platform.OS} ${Platform.Version}`;
     const appVersion = Constants.expoConfig?.version || '1.0.0';
 
-    await submitMutation.mutateAsync({
+    submitMutation.mutate({
       type: selectedType,
       title: title.trim(),
       content: content.trim(),
       deviceInfo,
       appVersion,
+      email: user ? undefined : email.trim() || undefined,
     });
   };
 
@@ -132,11 +151,11 @@ export default function FeedbackScreen() {
             <Text style={styles.headerSubtitle}>Help us improve Zomi Translator</Text>
           </View>
 
-          {!localUser && (
+          {!user && (
             <GlassCard style={styles.infoCard}>
               <AlertCircle size={20} color={Colors.accent} />
               <Text style={styles.infoText}>
-                You can submit feedback anonymously, but logging in allows us to follow up with you.
+                You can send feedback without an account. Add your email below if you would like a reply.
               </Text>
             </GlassCard>
           )}
@@ -192,6 +211,29 @@ export default function FeedbackScreen() {
               editable={!submitMutation.isPending}
             />
 
+            {user ? (
+              <Text style={[styles.deviceInfoText, { marginBottom: 12 }]}>
+                We will reply to {user.email ?? 'the email on your account'}.
+              </Text>
+            ) : (
+              <>
+                <Text style={styles.sectionLabel}>Email for a reply (optional)</Text>
+                <TextInput
+                  style={styles.titleInput}
+                  placeholder="you@example.com"
+                  placeholderTextColor={Colors.textMuted}
+                  value={email}
+                  onChangeText={setEmail}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  keyboardType="email-address"
+                  textContentType="emailAddress"
+                  maxLength={200}
+                  editable={!submitMutation.isPending}
+                />
+              </>
+            )}
+
             <View style={styles.deviceInfo}>
               <Text style={styles.deviceInfoLabel}>Device Info (included automatically):</Text>
               <Text style={styles.deviceInfoText}>
@@ -203,7 +245,7 @@ export default function FeedbackScreen() {
               title={submitMutation.isPending ? 'Submitting...' : 'Submit Feedback'}
               variant="cyan"
               onPress={handleSubmit}
-              disabled={submitMutation.isPending || !title.trim() || !content.trim()}
+              disabled={submitMutation.isPending || !title.trim() || content.trim().length < 5}
               icon={
                 submitMutation.isPending ? (
                   <ActivityIndicator size="small" color={Colors.text} />

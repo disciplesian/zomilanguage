@@ -69,6 +69,8 @@ import { createShareLink } from '@/lib/share';
 import TranslationShareCard from '@/components/TranslationShareCard';
 import { shareTranslationCard } from '@/lib/shareImage';
 import { useUiLanguage } from '@/contexts/UiLanguageContext';
+import AnnouncementBanner from '@/components/AnnouncementBanner';
+import TranslationFeedback from '@/components/TranslationFeedback';
 
 const DIRECTION_KEY = 'zomi.translate.direction';
 
@@ -832,6 +834,8 @@ export default function TranslatorScreen() {
 
   const wordCount = inputText.trim() ? inputText.trim().split(/\s+/).length : 0;
   const charCount = inputText.length;
+  const resultIsMessage = /^(Translation|Service|Error:|Invalid|API|Network|Authentication|Sign in|Your session|Request timed)/.test(outputText);
+  const showResultFeedback = !!outputText && !!inputText.trim() && !isTranslating && !stream.isStreaming && !resultIsMessage;
 
   return (
     <View style={styles.container}>
@@ -874,6 +878,8 @@ export default function TranslatorScreen() {
               </View>
             </LinearGradient>
           </ImageBackground>
+
+          <AnnouncementBanner />
 
           <GlassCard variant="cyan" glow style={styles.languageSelector}>
             <View style={styles.languageRow}>
@@ -1176,6 +1182,17 @@ export default function TranslatorScreen() {
                   served from offline vocabulary ({OFFLINE_ENTRY_COUNT}+ entries on this device). Full AI translation resumes when you are back online.
                 </Text>
               </View>
+            )}
+
+            {showResultFeedback && (
+              <TranslationFeedback
+                key={`${sourceLanguage}:${outputText}`}
+                sourceText={inputText}
+                translatedText={outputText}
+                sourceLang={sourceLanguage}
+                targetLang={targetLanguage}
+                singleWord={isSingleWord(inputText)}
+              />
             )}
 
 

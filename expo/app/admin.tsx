@@ -24,15 +24,24 @@ import MissingWordsSection from '@/components/admin/MissingWordsSection';
 import UsersSection, { ROLE_LABELS } from '@/components/admin/UsersSection';
 import BlockingSection from '@/components/admin/BlockingSection';
 import DocumentLimitsSection from '@/components/admin/DocumentLimitsSection';
+import ReviewSection from '@/components/admin/ReviewSection';
+import FeedbackSection from '@/components/admin/FeedbackSection';
+import ReportsSection from '@/components/admin/ReportsSection';
+import AnnouncementsSection from '@/components/admin/AnnouncementsSection';
 
 const WEBSITE_ADMIN_URL = 'https://zomilanguage.rork.app/admin';
 
-const SECTIONS: { id: AdminSectionId; label: string; cap: Capability }[] = [
-  { id: 'overview', label: 'Overview', cap: 'view' },
-  { id: 'missing', label: 'Missing words', cap: 'content' },
-  { id: 'users', label: 'People and roles', cap: 'manage' },
-  { id: 'blocking', label: 'Blocking', cap: 'moderate' },
-  { id: 'documents', label: 'Documents', cap: 'manage' },
+/** A section shows when the role has any one of its capabilities. */
+const SECTIONS: { id: AdminSectionId; label: string; caps: Capability[] }[] = [
+  { id: 'overview', label: 'Overview', caps: ['view'] },
+  { id: 'review', label: 'Review queue', caps: ['content', 'moderate'] },
+  { id: 'missing', label: 'Missing words', caps: ['content'] },
+  { id: 'feedback', label: 'Feedback', caps: ['moderate'] },
+  { id: 'reports', label: 'Reports', caps: ['moderate'] },
+  { id: 'announcements', label: 'Announcements', caps: ['view'] },
+  { id: 'users', label: 'People and roles', caps: ['manage'] },
+  { id: 'blocking', label: 'Blocking', caps: ['moderate'] },
+  { id: 'documents', label: 'Documents', caps: ['manage'] },
 ];
 
 const BACKGROUND = ['#2A2F45', '#363D5A', '#323854', '#2A2F45'] as const;
@@ -65,7 +74,7 @@ export default function AdminConsoleScreen() {
 
   const profile = profileQuery.data;
   const role = profile?.role ?? 'user';
-  const visible = useMemo(() => SECTIONS.filter((s) => roleCan(role, s.cap)), [role]);
+  const visible = useMemo(() => SECTIONS.filter((s) => s.caps.some((cap) => roleCan(role, cap))), [role]);
   const canOpen = useCallback((id: AdminSectionId) => visible.some((s) => s.id === id), [visible]);
   const active = canOpen(section) ? section : 'overview';
 
@@ -173,7 +182,13 @@ export default function AdminConsoleScreen() {
           </ScrollView>
 
           {active === 'overview' ? <OverviewSection getToken={getToken} canOpen={canOpen} onOpen={setSection} /> : null}
+          {active === 'review' ? <ReviewSection getToken={getToken} canApprove={roleCan(role, 'content')} /> : null}
           {active === 'missing' ? <MissingWordsSection getToken={getToken} /> : null}
+          {active === 'feedback' ? <FeedbackSection getToken={getToken} /> : null}
+          {active === 'reports' ? <ReportsSection getToken={getToken} canFix={roleCan(role, 'content')} /> : null}
+          {active === 'announcements' ? (
+            <AnnouncementsSection getToken={getToken} canEdit={roleCan(role, 'manage')} />
+          ) : null}
           {active === 'users' ? (
             <UsersSection getToken={getToken} myRole={role} myUserId={profile?.userId ?? ''} />
           ) : null}

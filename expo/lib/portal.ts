@@ -37,6 +37,12 @@ const ERROR_MESSAGES: Record<string, string> = {
   same_language: 'Pick two different languages.',
   invalid_weekly_limit: 'Weekly limit must be a whole number from 0 to 1000.',
   invalid_max_words: 'Word limit must be a whole number from 100 to 100,000.',
+  daily_limit: 'Daily limit reached. Please try again tomorrow.',
+  rate_limited: 'Too many at once. Please wait a moment.',
+  not_pending: 'Someone already decided this one.',
+  not_open: 'This report was already handled.',
+  invalid_dates: 'The end date must be after the start date.',
+  blocked: 'This device cannot send right now.',
 };
 export type VerificationStatus = 'none' | 'pending' | 'approved' | 'rejected';
 
@@ -303,6 +309,173 @@ export async function blockClient(token: string, value: string, kind: 'device' |
 
 export async function unblockClient(token: string, value: string): Promise<void> {
   await portalFetch('/api/admin/block', token, { method: 'DELETE', body: JSON.stringify({ value }) });
+}
+
+// ---- Review queue, feedback inbox, reports and announcements ----
+
+export interface SuggestionRow {
+  id: string;
+  zomi: string;
+  english: string;
+  example: string | null;
+  partOfSpeech: string | null;
+  by: string;
+  createdAt: string;
+}
+
+export type FeedbackStatus = 'new' | 'in_progress' | 'resolved' | 'closed';
+
+export interface FeedbackRow {
+  id: string;
+  type: 'bug' | 'feature' | 'translation' | 'general';
+  title: string;
+  content: string;
+  status: FeedbackStatus;
+  staffNote: string;
+  appVersion: string | null;
+  deviceInfo: string | null;
+  email: string;
+  name: string | null;
+  createdAt: string;
+}
+
+export interface ReportRow {
+  id: string;
+  sourceText: string;
+  translatedText: string;
+  sourceLang: string;
+  targetLang: string;
+  reason: string;
+  signedIn: boolean;
+  createdAt: string;
+}
+
+export interface ModerationData {
+  counts: { suggestions: number; feedback: number; reports: number };
+  suggestions: SuggestionRow[];
+  feedback: FeedbackRow[];
+  reports: ReportRow[];
+}
+
+export async function fetchModeration(token: string): Promise<ModerationData> {
+  const body = await portalFetch('/api/admin/moderation', token);
+  const counts = (body.counts ?? {}) as Partial<ModerationData['counts']>;
+  return {
+    counts: {
+      suggestions: Number(counts.suggestions ?? 0),
+      feedback: Number(counts.feedback ?? 0),
+      reports: Number(counts.reports ?? 0),
+    },
+    suggestions: Array.isArray(body.suggestions) ? (body.suggestions as SuggestionRow[]) : [],
+    feedback: Array.isArray(body.feedback) ? (body.feedback as FeedbackRow[]) : [],
+    reports: Array.isArray(body.reports) ? (body.reports as ReportRow[]) : [],
+  };
+}
+
+export async function decideSuggestion(
+  token: string,
+  input: { id: string; decision: 'approved' | 'rejected'; zomi?: string; english?: string; note?: string }
+): Promise<void> {
+  await portalFetch('/api/admin/suggestions/decide', token, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export async function updateFeedback(token: string, id: string, status: FeedbackStatus, note?: string): Promise<void> {
+  await portalFetch('/api/admin/feedback/update', token, { method: 'POST', body: JSON.stringify({ id, status, note }) });
+}
+
+export async function resolveReport(
+  token: string,
+  input:
+    | { id: string; status: 'dismissed' }
+    | { id: string; status: 'fixed'; sourceText: string; translation: string; sourceLang: string; targetLang: string }
+): Promise<void> {
+  await portalFetch('/api/admin/reports/resolve', token, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export type AnnouncementPlatform = 'all' | 'ios' | 'android' | 'web';
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  platform: AnnouncementPlatform;
+  startsAt: string;
+  endsAt: string | null;
+  createdAt?: string;
+}
+
+export async function fetchAdminAnnouncements(token: string): Promise<Announcement[]> {
+  const body = await portalFetch('/api/admin/announcements', token);
+  return Array.isArray(body.announcements) ? (body.announcements as Announcement[]) : [];
+}
+
+export async function saveAnnouncement(
+  token: string,
+  input: { id?: string; title: string; body: string; platform: AnnouncementPlatform; startsAt?: string | null; endsAt?: string | null }
+): Promise<void> {
+  await portalFetch('/api/admin/announcements', token, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export async function deleteAnnouncement(token: string, id: string): Promise<void> {
+  await portalFetch(`/api/admin/announcements/${encodeURIComponent(id)}`, token, { method: 'DELETE' });
+}
+
+/** Public: live announcements for this platform. Never throws. */
+export async function fetchAnnouncements(): Promise<Announcement[]> {
+  try {
+    const platform = Platform.OS === 'ios' || Platform.OS === 'android' ? Platform.OS : 'web';
+    const res = await fetch(`${getBaseUrl()}/api/announcements?platform=${platform}`);
+    if (!res.ok) return [];
+    const body = (await res.json()) as { announcements?: Announcement[] };
+    return Array.isArray(body.announcements) ? body.announcements : [];
+  } catch {
+    return [];
+  }
+}
+
+async function publicPost(
+  path: string,
+  payload: Record<string, unknown>,
+  opts: { authToken?: string | null; anonymousId?: string | null }
+): Promise<void> {
+  const res = await fetch(`${getBaseUrl()}${path}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(opts.authToken ? { Authorization: `Bearer ${opts.authToken}` } : {}),
+      ...(opts.anonymousId ? { 'X-Anonymous-Id': opts.anonymousId } : {}),
+    },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    const code = String(body.error ?? `HTTP ${res.status}`);
+    throw new Error(ERROR_MESSAGES[code] ?? 'Could not send. Please try again.');
+  }
+}
+
+/** Anyone: report a translation that looks wrong. Staff see it in Reports. */
+export function reportTranslation(
+  input: { sourceText: string; translatedText: string; sourceLang: string; targetLang: string; reason?: string },
+  opts: { authToken?: string | null; anonymousId?: string | null }
+): Promise<void> {
+  return publicPost('/api/reports', input, opts);
+}
+
+/** Anyone: suggest a word. Editors approve it before it becomes verified. */
+export function suggestWord(
+  input: { zomi: string; english: string; example?: string; partOfSpeech?: string },
+  opts: { authToken?: string | null; anonymousId?: string | null }
+): Promise<void> {
+  return publicPost('/api/suggestions', input, opts);
+}
+
+/** Anyone: send feedback. A signed-in person's email comes from their account. */
+export function sendFeedback(
+  input: { type: string; title: string; content: string; email?: string; deviceInfo?: string; appVersion?: string },
+  opts: { authToken?: string | null; anonymousId?: string | null }
+): Promise<void> {
+  return publicPost('/api/feedback', input, opts);
 }
 
 export interface EntryExample {

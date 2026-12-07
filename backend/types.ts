@@ -46,6 +46,43 @@ export type Database = {
         }
         Relationships: []
       }
+      announcements: {
+        Row: {
+          body: string
+          created_at: string
+          created_by: string
+          ends_at: string | null
+          id: string
+          platform: string
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          created_by: string
+          ends_at?: string | null
+          id?: string
+          platform?: string
+          starts_at?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          created_by?: string
+          ends_at?: string | null
+          id?: string
+          platform?: string
+          starts_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       anonymous_usage: {
         Row: {
           anonymous_id: string
@@ -283,10 +320,14 @@ export type Database = {
       feedback: {
         Row: {
           app_version: string | null
+          contact_email: string
           content: string
           created_at: string
           device_info: string | null
+          handled_at: string | null
+          handled_by: string | null
           id: string
+          staff_note: string
           status: string
           title: string
           type: string
@@ -296,10 +337,14 @@ export type Database = {
         ComputedFields: never
         Insert: {
           app_version?: string | null
+          contact_email?: string
           content: string
           created_at?: string
           device_info?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
           id?: string
+          staff_note?: string
           status?: string
           title: string
           type: string
@@ -308,10 +353,14 @@ export type Database = {
         }
         Update: {
           app_version?: string | null
+          contact_email?: string
           content?: string
           created_at?: string
           device_info?: string | null
+          handled_at?: string | null
+          handled_by?: string | null
           id?: string
+          staff_note?: string
           status?: string
           title?: string
           type?: string
@@ -604,6 +653,52 @@ export type Database = {
         }
         Relationships: []
       }
+      translation_reports: {
+        Row: {
+          created_at: string
+          handled_at: string | null
+          handled_by: string | null
+          id: string
+          reason: string
+          reporter_id: string
+          signed_in: boolean
+          source_lang: string
+          source_text: string
+          status: string
+          target_lang: string
+          translated_text: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          reason?: string
+          reporter_id: string
+          signed_in?: boolean
+          source_lang?: string
+          source_text: string
+          status?: string
+          target_lang?: string
+          translated_text: string
+        }
+        Update: {
+          created_at?: string
+          handled_at?: string | null
+          handled_by?: string | null
+          id?: string
+          reason?: string
+          reporter_id?: string
+          signed_in?: boolean
+          source_lang?: string
+          source_text?: string
+          status?: string
+          target_lang?: string
+          translated_text?: string
+        }
+        Relationships: []
+      }
       translation_sources_daily: {
         Row: {
           count: number
@@ -815,6 +910,22 @@ export type Database = {
         Args: { p_admin_user_id: string; p_days: number; p_secret: string }
         Returns: Json
       }
+      admin_decide_suggestion: {
+        Args: {
+          p_admin_user_id: string
+          p_decision: string
+          p_english: string
+          p_id: string
+          p_note: string
+          p_secret: string
+          p_zomi: string
+        }
+        Returns: Json
+      }
+      admin_delete_announcement: {
+        Args: { p_admin_user_id: string; p_id: string; p_secret: string }
+        Returns: undefined
+      }
       admin_delete_correction: {
         Args: { p_admin_user_id: string; p_id: number; p_secret: string }
         Returns: undefined
@@ -840,6 +951,10 @@ export type Database = {
         Args: { p_admin_user_id: string; p_days?: number; p_secret: string }
         Returns: Json
       }
+      admin_list_announcements: {
+        Args: { p_admin_user_id: string; p_secret: string }
+        Returns: Json
+      }
       admin_log_dictionary_export: {
         Args: {
           p_admin_user_id: string
@@ -850,6 +965,10 @@ export type Database = {
           p_secret: string
         }
         Returns: undefined
+      }
+      admin_moderation: {
+        Args: { p_admin_user_id: string; p_secret: string }
+        Returns: Json
       }
       admin_overview: {
         Args: { p_admin_user_id: string; p_secret: string }
@@ -863,6 +982,28 @@ export type Database = {
           p_kind: string
           p_note: string
           p_secret: string
+        }
+        Returns: Json
+      }
+      admin_resolve_report: {
+        Args: {
+          p_admin_user_id: string
+          p_id: string
+          p_secret: string
+          p_status: string
+        }
+        Returns: undefined
+      }
+      admin_save_announcement: {
+        Args: {
+          p_admin_user_id: string
+          p_body: string
+          p_ends_at: string
+          p_id: string
+          p_platform: string
+          p_secret: string
+          p_starts_at: string
+          p_title: string
         }
         Returns: Json
       }
@@ -905,6 +1046,16 @@ export type Database = {
       }
       admin_unblock_client: {
         Args: { p_admin_user_id: string; p_secret: string; p_value: string }
+        Returns: undefined
+      }
+      admin_update_feedback: {
+        Args: {
+          p_admin_user_id: string
+          p_id: string
+          p_note: string
+          p_secret: string
+          p_status: string
+        }
         Returns: undefined
       }
       admin_upsert_correction: {
@@ -1016,6 +1167,10 @@ export type Database = {
         Args: { p_anonymous_id: string; p_secret: string; p_words: number }
         Returns: number
       }
+      list_announcements: {
+        Args: { p_platform: string; p_secret: string }
+        Returns: Json
+      }
       list_blocked_clients: { Args: { p_secret: string }; Returns: Json }
       list_translation_corrections: {
         Args: { p_secret: string }
@@ -1087,6 +1242,43 @@ export type Database = {
           p_user_id: string
           p_words_total: number
           p_words_verified: number
+        }
+        Returns: Json
+      }
+      submit_feedback: {
+        Args: {
+          p_app_version: string
+          p_contact_email: string
+          p_content: string
+          p_device_info: string
+          p_secret: string
+          p_title: string
+          p_type: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      submit_translation_report: {
+        Args: {
+          p_reason: string
+          p_reporter_id: string
+          p_secret: string
+          p_signed_in: boolean
+          p_source_lang: string
+          p_source_text: string
+          p_target_lang: string
+          p_translated_text: string
+        }
+        Returns: Json
+      }
+      submit_word_suggestion: {
+        Args: {
+          p_english: string
+          p_example: string
+          p_part_of_speech: string
+          p_secret: string
+          p_user_id: string
+          p_zomi: string
         }
         Returns: Json
       }

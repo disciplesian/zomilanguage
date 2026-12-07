@@ -8,10 +8,19 @@ import { useQuery } from '@tanstack/react-query';
 import { BadgeCheck, CalendarDays, ChevronRight, FileText, Users } from 'lucide-react-native';
 import GlassCard from '@/components/GlassCard';
 import Colors from '@/constants/colors';
-import { fetchAdminOverview, fetchDocumentOverview, fetchVerifiedSummary } from '@/lib/portal';
+import { fetchAdminOverview, fetchDocumentOverview, fetchModeration, fetchVerifiedSummary } from '@/lib/portal';
 import { CountChip, InlineError, LoadingRow, SectionHeader, Stat, errorText, formatDate, ui, type TokenGetter } from './adminUi';
 
-export type AdminSectionId = 'overview' | 'missing' | 'users' | 'blocking' | 'documents';
+export type AdminSectionId =
+  | 'overview'
+  | 'review'
+  | 'missing'
+  | 'feedback'
+  | 'reports'
+  | 'announcements'
+  | 'users'
+  | 'blocking'
+  | 'documents';
 
 /** Read-only numbers every staff role can see, plus what is waiting for action. */
 export default function OverviewSection({
@@ -39,12 +48,22 @@ export default function OverviewSection({
     retry: 1,
   });
 
+  const moderation = useQuery({
+    queryKey: ['admin-moderation'],
+    queryFn: async () => fetchModeration(await getToken()),
+    retry: 1,
+  });
+
   const o = overview.data;
+  const m = moderation.data?.counts;
   const a = verified.data?.answers;
   const answered = a ? a.correction + a.verified + a.memory + a.ai : 0;
   const verifiedShare = a && answered > 0 ? Math.round(((a.correction + a.verified) / answered) * 100) : null;
 
   const waiting: { id: AdminSectionId; label: string; count: number }[] = [
+    { id: 'review', label: 'Word suggestions', count: m?.suggestions ?? 0 },
+    { id: 'feedback', label: 'Open feedback', count: m?.feedback ?? 0 },
+    { id: 'reports', label: 'Reported translations', count: m?.reports ?? 0 },
     { id: 'users', label: 'Verification requests', count: o?.pendingVerifications ?? 0 },
     { id: 'missing', label: 'Missing words', count: verified.data?.missing.length ?? 0 },
     { id: 'documents', label: 'Failed documents', count: docs.data?.totals.failed ?? 0 },

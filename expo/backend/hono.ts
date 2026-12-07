@@ -62,6 +62,7 @@ import {
   type BlockEntry,
 } from "./guard";
 import { usageSnapshot } from "./usage";
+import { registerModerationRoutes } from "./moderation";
 import { flushProblemsNow, parseProblem, recordProblem } from "./problems";
 import {
   FREE_WORD_LIMIT,
@@ -953,6 +954,9 @@ async function notifyNewAdmin(by: string, target: string, note: string): Promise
     console.warn("[admin] new-admin email failed:", err instanceof Error ? err.message : err);
   }
 }
+
+// Review queue, feedback inbox, reported translations and announcements.
+registerModerationRoutes(app, { requireStaff, sanitizeLanguageCode, ensureBlockListLoaded });
 
 /** Admin: verified coverage per day, the missing-word queue and corrections. */
 app.get("/admin/verified", async (c) => {

@@ -25,6 +25,9 @@ import { flushSignalsNow } from "../expo/backend/verifiedEngine";
  * coverage signals and missing words flush here too (2.0).
  * Documents (/api/documents*, backend/sql/documents.sql): signed-in users,
  * a weekly allowance, translated section by section (expo/backend/documentRules.ts).
+ * Moderation (expo/backend/moderation.ts, backend/sql/moderation.sql): word
+ * suggestions, translation reports, feedback and announcements, public submits
+ * with daily caps, staff review routes under /api/admin/*.
  */
 const root = new Hono();
 root.get("/", (c) => c.json({ ok: true, service: "zomi-translator" }));
