@@ -40,6 +40,8 @@ import {
   type Side,
 } from "./verifiedEngine";
 import { parseSyncPush } from "./syncRules";
+import { prepareDocument } from "./documentRules";
+import { runTranslation } from "./trpc/routes/translation/route";
 import {
   GUEST_MAX_CHARS,
   MEMBER_MAX_CHARS,
@@ -1006,6 +1008,334 @@ app.post("/admin/missing-words/dismiss", async (c) => {
   } catch (err) {
     console.error("[admin] dismiss missing word failed", err);
     return c.json({ error: "dismiss_failed" }, 500);
+  }
+});
+
+/**
+ * Document translation (signed-in users). A document is split into sections
+ * on upload; the app then asks for each section in turn with
+ * POST /documents/:id/translate, so progress is live and a closed app resumes
+ * where it stopped. Every section uses the verified-first order.
+ */
+type DocumentAllowance = { limit: number; used: number; remaining: number; maxWords: number; resetAt: string };
+type DocumentSection = {
+  text: string;
+  translation?: string | null;
+  kind?: AnswerSource;
+  wordsTotal?: number;
+  wordsVerified?: number;
+};
+type StoredDocument = {
+  id: string;
+  title: string;
+  source: string;
+  target: string;
+  status: "translating" | "done" | "failed";
+  sectionCount: number;
+  sectionsDone: number;
+  sections: DocumentSection[];
+};
+
+const DOCUMENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+async function requireMember(c: Context): Promise<AdminGuard> {
+  const auth = await authFromRequest(c.req.header("authorization"));
+  if (!auth) return { ok: false, response: c.json({ error: "unauthorized", message: "Sign in to translate documents." }, 401) };
+  try {
+    return { ok: true, auth, db: await getDB() };
+  } catch {
+    return { ok: false, response: c.json({ error: "db_unavailable" }, 500) };
+  }
+}
+
+app.get("/documents/allowance", async (c) => {
+  const guard = await requireMember(c);
+  if (!guard.ok) return guard.response;
+  try {
+    const allowance = await guard.db.rpc<DocumentAllowance>("document_allowance", { p_user_id: guard.auth.userId });
+    return c.json({ allowance });
+  } catch (err) {
+    console.error("[documents] allowance failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+/** Upload: { title?, text, sourceLanguage, targetLanguage }. Uses one of the week's documents. */
+app.post("/documents", async (c) => {
+  const guard = await requireMember(c);
+  if (!guard.ok) return guard.response;
+  if (isRateLimited([`doc:${guard.auth.userId}`], 10)) {
+    return c.json({ error: "rate_limited", message: "Please wait a moment." }, 429);
+  }
+  let body: { title?: unknown; text?: unknown; sourceLanguage?: unknown; targetLanguage?: unknown } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const source = sanitizeLanguageCode(body.sourceLanguage);
+  const target = sanitizeLanguageCode(body.targetLanguage ?? (source === "zomi" ? "english" : "zomi"));
+  if (source === target) return c.json({ error: "same_language" }, 400);
+  let allowance: DocumentAllowance | null = null;
+  try {
+    allowance = await guard.db.rpc<DocumentAllowance>("document_allowance", { p_user_id: guard.auth.userId });
+  } catch (err) {
+    console.error("[documents] allowance failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+  const maxWords = allowance?.maxWords ?? 7000;
+  const prepared = prepareDocument(body, maxWords);
+  if (!prepared.ok) {
+    if (prepared.error === "too_long") {
+      // Offered as parts: each part can be sent as its own document.
+      return c.json({ error: "too_long", words: prepared.words, maxWords, parts: prepared.parts, allowance }, 413);
+    }
+    return c.json({ error: prepared.error, maxWords }, prepared.error === "text_too_long" ? 413 : 400);
+  }
+  if (junkKind(prepared.text) === "repetitive") {
+    return c.json({ error: "invalid_text", message: "This text repeats the same letters over and over." }, 422);
+  }
+  try {
+    const res = await guard.db.rpc<{ id?: string; error?: string; allowance: DocumentAllowance }>("create_user_document", {
+      p_user_id: guard.auth.userId,
+      p_title: prepared.title,
+      p_source_lang: source,
+      p_target_lang: target,
+      p_word_count: prepared.words,
+      p_sections: prepared.sections.map((text) => ({ text, translation: null })),
+    });
+    if (!res || res.error || !res.id) {
+      const error = res?.error ?? "documents_failed";
+      return c.json({ error, allowance: res?.allowance ?? allowance, maxWords }, error === "limit_reached" ? 429 : error === "too_long" ? 413 : 500);
+    }
+    return c.json({
+      id: res.id,
+      title: prepared.title,
+      source,
+      target,
+      words: prepared.words,
+      sectionCount: prepared.sections.length,
+      allowance: res.allowance,
+    });
+  } catch (err) {
+    console.error("[documents] create failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+/**
+ * Translates one section: { index? } (default: the next one not yet done).
+ * Answers { index, translation, kind, coverage, status, sectionsDone, ... }.
+ */
+app.post("/documents/:id/translate", async (c) => {
+  const guard = await requireMember(c);
+  if (!guard.ok) return guard.response;
+  const id = c.req.param("id");
+  if (!DOCUMENT_ID_RE.test(id)) return c.json({ error: "invalid_id" }, 400);
+  let body: { index?: unknown } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    body = {};
+  }
+  if (isRateLimited([`u:${guard.auth.userId}`], 60)) {
+    return c.json({ error: "rate_limited", message: "Too many translations at once. Please wait a moment." }, 429);
+  }
+  let doc: StoredDocument | null = null;
+  try {
+    doc = await guard.db.rpc<StoredDocument>("get_user_document", { p_user_id: guard.auth.userId, p_id: id });
+  } catch (err) {
+    console.error("[documents] load failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+  if (!doc) return c.json({ error: "not_found" }, 404);
+  const sections = Array.isArray(doc.sections) ? doc.sections : [];
+  const requested = typeof body.index === "number" && Number.isInteger(body.index) ? body.index : null;
+  const index = requested ?? sections.findIndex((s) => s.translation == null);
+  if (index === -1) {
+    return c.json({ index: null, status: doc.status, sectionsDone: doc.sectionsDone, sectionCount: doc.sectionCount });
+  }
+  if (index < 0 || index >= sections.length) return c.json({ error: "invalid_section" }, 400);
+
+  const release = acquireTranslationSlot([`u:${guard.auth.userId}`], 4);
+  if (!release) return c.json({ error: "rate_limited", message: "Too many translations at once. Please wait a moment." }, 429);
+  try {
+    const text = sections[index].text;
+    const result = await runTranslation(text, doc.source, doc.target);
+    const coverage = result.coverage;
+    const words = countWords(text);
+    const wordsVerified =
+      result.source === "correction" || result.source === "verified" ? words : coverage ? Math.min(words, coverage.verified) : 0;
+    const wordsTotal = coverage ? Math.max(coverage.total, wordsVerified) : words;
+    const saved = await guard.db.rpc<{
+      status: string;
+      sectionsDone: number;
+      sectionCount: number;
+      wordsTotal: number;
+      wordsVerified: number;
+    }>("save_document_section", {
+      p_user_id: guard.auth.userId,
+      p_id: id,
+      p_index: index,
+      p_translation: result.translatedText,
+      p_kind: result.source,
+      p_words_total: wordsTotal,
+      p_words_verified: wordsVerified,
+    });
+    return c.json({
+      index,
+      translation: result.translatedText,
+      kind: result.source,
+      coverage: publicCoverage(coverage),
+      wordsTotal,
+      wordsVerified,
+      ...(saved ?? {}),
+    });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[documents] section failed: ${message.slice(0, 160)}`);
+    const busy = /too_many|429|quota|rate/i.test(message);
+    return c.json(
+      { error: busy ? "busy" : "section_failed", index, message: "This part couldn't be translated right now. Try again." },
+      busy ? 429 : 503
+    );
+  } finally {
+    release();
+  }
+});
+
+app.get("/documents", async (c) => {
+  const guard = await requireMember(c);
+  if (!guard.ok) return guard.response;
+  try {
+    const [documents, allowance] = await Promise.all([
+      guard.db.rpc<unknown[]>("list_user_documents", { p_user_id: guard.auth.userId }),
+      guard.db.rpc<DocumentAllowance>("document_allowance", { p_user_id: guard.auth.userId }),
+    ]);
+    return c.json({ documents: Array.isArray(documents) ? documents : [], allowance });
+  } catch (err) {
+    console.error("[documents] list failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+app.get("/documents/:id", async (c) => {
+  const guard = await requireMember(c);
+  if (!guard.ok) return guard.response;
+  const id = c.req.param("id");
+  if (!DOCUMENT_ID_RE.test(id)) return c.json({ error: "invalid_id" }, 400);
+  try {
+    const doc = await guard.db.rpc<StoredDocument>("get_user_document", { p_user_id: guard.auth.userId, p_id: id });
+    if (!doc) return c.json({ error: "not_found" }, 404);
+    return c.json({ document: doc });
+  } catch (err) {
+    console.error("[documents] get failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+app.patch("/documents/:id", async (c) => {
+  const guard = await requireMember(c);
+  if (!guard.ok) return guard.response;
+  const id = c.req.param("id");
+  if (!DOCUMENT_ID_RE.test(id)) return c.json({ error: "invalid_id" }, 400);
+  let body: { title?: unknown } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const title = typeof body.title === "string" ? body.title.replace(/\s+/g, " ").trim().slice(0, 160) : "";
+  if (!title) return c.json({ error: "missing_title" }, 400);
+  try {
+    const ok = await guard.db.rpc<boolean>("rename_user_document", { p_user_id: guard.auth.userId, p_id: id, p_title: title });
+    return ok ? c.json({ ok: true, title }) : c.json({ error: "not_found" }, 404);
+  } catch (err) {
+    console.error("[documents] rename failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+app.delete("/documents/:id", async (c) => {
+  const guard = await requireMember(c);
+  if (!guard.ok) return guard.response;
+  const id = c.req.param("id");
+  if (!DOCUMENT_ID_RE.test(id)) return c.json({ error: "invalid_id" }, 400);
+  try {
+    const ok = await guard.db.rpc<boolean>("delete_user_document", { p_user_id: guard.auth.userId, p_id: id });
+    return ok ? c.json({ ok: true }) : c.json({ error: "not_found" }, 404);
+  } catch (err) {
+    console.error("[documents] delete failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+/** Admin (editors may read): limits, this week's usage and totals. */
+app.get("/admin/documents", async (c) => {
+  const guard = await requireEditor(c);
+  if (!guard.ok) return guard.response;
+  try {
+    const overview = await guard.db.rpc<Record<string, unknown>>("admin_document_overview", {
+      p_admin_user_id: guard.auth.userId,
+    });
+    return c.json(overview ?? {});
+  } catch (err) {
+    console.error("[admin] documents overview failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+/** Admin only: { weeklyLimit, maxWords }. */
+app.post("/admin/documents/settings", async (c) => {
+  const guard = await requireAdmin(c);
+  if (!guard.ok) return guard.response;
+  let body: { weeklyLimit?: unknown; maxWords?: unknown } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const weeklyLimit = Number(body.weeklyLimit);
+  const maxWords = Number(body.maxWords);
+  if (!Number.isInteger(weeklyLimit) || weeklyLimit < 0 || weeklyLimit > 1000) return c.json({ error: "invalid_weekly_limit" }, 400);
+  if (!Number.isInteger(maxWords) || maxWords < 100 || maxWords > 100000) return c.json({ error: "invalid_max_words" }, 400);
+  try {
+    const settings = await guard.db.rpc("admin_set_document_settings", {
+      p_admin_user_id: guard.auth.userId,
+      p_weekly_limit: weeklyLimit,
+      p_max_words: maxWords,
+    });
+    return c.json({ ok: true, settings });
+  } catch (err) {
+    console.error("[admin] document settings failed", err);
+    return c.json({ error: "documents_failed" }, 500);
+  }
+});
+
+/** Admin only: { userId, weeklyLimit | null } — a personal weekly limit. */
+app.post("/admin/documents/user-limit", async (c) => {
+  const guard = await requireAdmin(c);
+  if (!guard.ok) return guard.response;
+  let body: { userId?: unknown; weeklyLimit?: unknown } = {};
+  try {
+    body = await c.req.json();
+  } catch {
+    return c.json({ error: "invalid_json" }, 400);
+  }
+  const userId = typeof body.userId === "string" ? body.userId.trim().slice(0, 128) : "";
+  if (!userId) return c.json({ error: "missing_user" }, 400);
+  const limit = body.weeklyLimit === null ? null : Number(body.weeklyLimit);
+  if (limit !== null && (!Number.isInteger(limit) || limit < 0 || limit > 1000)) return c.json({ error: "invalid_weekly_limit" }, 400);
+  try {
+    await guard.db.rpc("admin_set_user_document_limit", {
+      p_admin_user_id: guard.auth.userId,
+      p_user_id: userId,
+      p_weekly_limit: limit,
+    });
+    return c.json({ ok: true });
+  } catch (err) {
+    console.error("[admin] user document limit failed", err);
+    return c.json({ error: "documents_failed" }, 500);
   }
 });
 

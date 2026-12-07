@@ -365,6 +365,104 @@ export async function fetchAdminProblems(token: string, days = 7): Promise<Probl
   return Array.isArray(body.problems) ? (body.problems as ProblemRow[]) : [];
 }
 
+export type AnswerSourceKind = 'correction' | 'verified' | 'memory' | 'ai';
+
+export interface VerifiedDayRow {
+  day: string;
+  kind: AnswerSourceKind;
+  count: number;
+  wordsTotal: number;
+  wordsVerified: number;
+}
+
+export interface MissingWordRow {
+  word: string;
+  source: 'english' | 'zomi';
+  hits: number;
+  firstSeen: string;
+  lastSeen: string;
+}
+
+export interface CorrectionRow {
+  id: number;
+  source: string;
+  target: string;
+  text: string;
+  translation: string;
+  note: string;
+  updatedAt: string;
+}
+
+export interface VerifiedCoverageData {
+  days: VerifiedDayRow[];
+  missing: MissingWordRow[];
+  corrections: number;
+  correctionList: CorrectionRow[];
+}
+
+/** Admin/editor: answer sources per day, the missing-word queue and corrections. */
+export async function fetchVerifiedCoverage(token: string, days = 30): Promise<VerifiedCoverageData> {
+  const body = await portalFetch(`/api/admin/verified?days=${days}`, token);
+  return {
+    days: Array.isArray(body.days) ? (body.days as VerifiedDayRow[]) : [],
+    missing: Array.isArray(body.missing) ? (body.missing as MissingWordRow[]) : [],
+    corrections: Number(body.corrections ?? 0),
+    correctionList: Array.isArray(body.correctionList) ? (body.correctionList as CorrectionRow[]) : [],
+  };
+}
+
+/** Saves an exact answer that wins over the dictionary and the AI on every app. */
+export async function saveCorrection(
+  token: string,
+  input: { text: string; source: string; target: string; translation: string; note?: string }
+): Promise<void> {
+  await portalFetch('/api/admin/corrections', token, { method: 'POST', body: JSON.stringify(input) });
+}
+
+export async function deleteCorrection(token: string, id: number): Promise<void> {
+  await portalFetch(`/api/admin/corrections/${id}`, token, { method: 'DELETE' });
+}
+
+export async function dismissMissingWord(token: string, word: string, source: string): Promise<void> {
+  await portalFetch('/api/admin/missing-words/dismiss', token, {
+    method: 'POST',
+    body: JSON.stringify({ word, source }),
+  });
+}
+
+export interface DocumentOverview {
+  settings: { weeklyLimit: number; maxWords: number; updatedAt: string } | null;
+  week: { start: string; documents: number; words: number; people: number };
+  totals: {
+    documents: number;
+    done: number;
+    translating: number;
+    failed: number;
+    wordsTotal: number;
+    wordsVerified: number;
+  };
+  userLimits: { userId: string; weeklyLimit: number; email: string | null; updatedAt: string }[];
+}
+
+export async function fetchDocumentOverview(token: string): Promise<DocumentOverview> {
+  const body = await portalFetch('/api/admin/documents', token);
+  return body as unknown as DocumentOverview;
+}
+
+export async function saveDocumentSettings(token: string, weeklyLimit: number, maxWords: number): Promise<void> {
+  await portalFetch('/api/admin/documents/settings', token, {
+    method: 'POST',
+    body: JSON.stringify({ weeklyLimit, maxWords }),
+  });
+}
+
+export async function setUserDocumentLimit(token: string, userId: string, weeklyLimit: number | null): Promise<void> {
+  await portalFetch('/api/admin/documents/user-limit', token, {
+    method: 'POST',
+    body: JSON.stringify({ userId, weeklyLimit }),
+  });
+}
+
 export async function fetchDictionaryHistory(token: string): Promise<DictionaryVersion[]> {
   const body = await portalFetch('/api/admin/dictionary/history', token);
   return Array.isArray(body.versions) ? (body.versions as DictionaryVersion[]) : [];

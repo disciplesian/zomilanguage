@@ -211,6 +211,75 @@ export type Database = {
         }
         Relationships: []
       }
+      document_settings: {
+        Row: {
+          id: number
+          max_words: number
+          updated_at: string
+          updated_by: string
+          weekly_limit: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          max_words?: number
+          updated_at?: string
+          updated_by?: string
+          weekly_limit?: number
+        }
+        Update: {
+          id?: number
+          max_words?: number
+          updated_at?: string
+          updated_by?: string
+          weekly_limit?: number
+        }
+        Relationships: []
+      }
+      document_usage: {
+        Row: {
+          count: number
+          user_id: string
+          week_start: string
+          words: number
+        }
+        ComputedFields: never
+        Insert: {
+          count?: number
+          user_id: string
+          week_start: string
+          words?: number
+        }
+        Update: {
+          count?: number
+          user_id?: string
+          week_start?: string
+          words?: number
+        }
+        Relationships: []
+      }
+      document_user_limits: {
+        Row: {
+          updated_at: string
+          updated_by: string
+          user_id: string
+          weekly_limit: number
+        }
+        ComputedFields: never
+        Insert: {
+          updated_at?: string
+          updated_by?: string
+          user_id: string
+          weekly_limit: number
+        }
+        Update: {
+          updated_at?: string
+          updated_by?: string
+          user_id?: string
+          weekly_limit?: number
+        }
+        Relationships: []
+      }
       feedback: {
         Row: {
           app_version: string | null
@@ -560,6 +629,58 @@ export type Database = {
         }
         Relationships: []
       }
+      user_documents: {
+        Row: {
+          created_at: string
+          id: string
+          section_count: number
+          sections: NonNullable<Json>
+          sections_done: number
+          source_lang: string
+          status: string
+          target_lang: string
+          title: string
+          updated_at: string
+          user_id: string
+          word_count: number
+          words_total: number
+          words_verified: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          section_count?: number
+          sections?: NonNullable<Json>
+          sections_done?: number
+          source_lang: string
+          status?: string
+          target_lang: string
+          title?: string
+          updated_at?: string
+          user_id: string
+          word_count?: number
+          words_total?: number
+          words_verified?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          section_count?: number
+          sections?: NonNullable<Json>
+          sections_done?: number
+          source_lang?: string
+          status?: string
+          target_lang?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+          word_count?: number
+          words_total?: number
+          words_verified?: number
+        }
+        Relationships: []
+      }
       user_stats: {
         Row: {
           contributions_count: number
@@ -711,6 +832,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_document_overview: {
+        Args: { p_admin_user_id: string; p_secret: string }
+        Returns: Json
+      }
       admin_gemini_usage: {
         Args: { p_admin_user_id: string; p_days?: number; p_secret: string }
         Returns: Json
@@ -741,12 +866,30 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_set_document_settings: {
+        Args: {
+          p_admin_user_id: string
+          p_max_words: number
+          p_secret: string
+          p_weekly_limit: number
+        }
+        Returns: Json
+      }
       admin_set_role: {
         Args: {
           p_admin_user_id: string
           p_role: string
           p_secret: string
           p_target_user_id: string
+        }
+        Returns: undefined
+      }
+      admin_set_user_document_limit: {
+        Args: {
+          p_admin_user_id: string
+          p_secret: string
+          p_user_id: string
+          p_weekly_limit: number
         }
         Returns: undefined
       }
@@ -810,10 +953,32 @@ export type Database = {
         }
         Returns: string
       }
+      create_user_document: {
+        Args: {
+          p_secret: string
+          p_sections: Json
+          p_source_lang: string
+          p_target_lang: string
+          p_title: string
+          p_user_id: string
+          p_word_count: number
+        }
+        Returns: Json
+      }
       delete_user_data: {
         Args: { p_secret: string; p_user_id: string }
         Returns: undefined
       }
+      delete_user_document: {
+        Args: { p_id: string; p_secret: string; p_user_id: string }
+        Returns: boolean
+      }
+      document_allowance: {
+        Args: { p_secret: string; p_user_id: string }
+        Returns: Json
+      }
+      document_allowance_for: { Args: { p_user_id: string }; Returns: Json }
+      document_week_start: { Args: Record<PropertyKey, never>; Returns: string }
       ensure_portal_user: {
         Args: {
           p_email: string
@@ -827,6 +992,10 @@ export type Database = {
         Args: { p_anonymous_id: string; p_secret: string }
         Returns: number
       }
+      get_user_document: {
+        Args: { p_id: string; p_secret: string; p_user_id: string }
+        Returns: Json
+      }
       get_user_sync: {
         Args: { p_secret: string; p_user_id: string }
         Returns: Json
@@ -838,6 +1007,10 @@ export type Database = {
       list_blocked_clients: { Args: { p_secret: string }; Returns: Json }
       list_translation_corrections: {
         Args: { p_secret: string }
+        Returns: Json
+      }
+      list_user_documents: {
+        Args: { p_secret: string; p_user_id: string }
         Returns: Json
       }
       log_translation: {
@@ -853,6 +1026,10 @@ export type Database = {
           p_user_id: string
           p_word_count: number
         }
+        Returns: undefined
+      }
+      mark_user_document_failed: {
+        Args: { p_id: string; p_secret: string; p_user_id: string }
         Returns: undefined
       }
       record_client_problems: {
@@ -875,8 +1052,30 @@ export type Database = {
         Args: { p_missing: Json; p_secret: string; p_sources: Json }
         Returns: undefined
       }
+      rename_user_document: {
+        Args: {
+          p_id: string
+          p_secret: string
+          p_title: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       request_verification: {
         Args: { p_reason: string; p_secret: string; p_user_id: string }
+        Returns: Json
+      }
+      save_document_section: {
+        Args: {
+          p_id: string
+          p_index: number
+          p_kind: string
+          p_secret: string
+          p_translation: string
+          p_user_id: string
+          p_words_total: number
+          p_words_verified: number
+        }
         Returns: Json
       }
       upsert_user_sync: {

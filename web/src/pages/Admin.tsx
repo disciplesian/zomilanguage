@@ -21,6 +21,8 @@ import { SignInPanel } from '@/components/SignInPanel';
 import DictionaryManager from '@/components/admin/DictionaryManager';
 import UsageDashboard from '@/components/admin/UsageDashboard';
 import ProblemReports from '@/components/admin/ProblemReports';
+import VerifiedCoverage from '@/components/admin/VerifiedCoverage';
+import DocumentLimits from '@/components/admin/DocumentLimits';
 import { useAuth } from '@/lib/auth';
 import {
   fetchAdminOverview,
@@ -347,6 +349,8 @@ const Admin = () => {
 
         {/* Crashes, errors & slow screens from all apps (aggregate only) */}
         <ProblemReports token={token} />
+        <VerifiedCoverage token={token} />
+        <DocumentLimits token={token} />
 
         {/* Top translators */}
         {overview && overview.topUsers.length > 0 && (

@@ -21,6 +21,8 @@ import { flushSignalsNow } from "../expo/backend/verifiedEngine";
  * Translation is verified-first (expo/backend/verifiedEngine.ts): admin
  * corrections, verified words and roots, then grounded AI with a post-check;
  * coverage signals and missing words flush here too (2.0).
+ * Documents (/api/documents*, backend/sql/documents.sql): signed-in users,
+ * a weekly allowance, translated section by section (expo/backend/documentRules.ts).
  */
 const root = new Hono();
 root.get("/", (c) => c.json({ ok: true, service: "zomi-translator" }));
