@@ -23,7 +23,10 @@
         "CFBundleLocalizations": [
           "en"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIBackgroundModes": [
+          "remote-notification"
+        ]
       },
       "usesIcloudStorage": true
     },
@@ -49,7 +52,13 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#00F0FF"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -25,6 +25,7 @@ import {
   ui,
   type TokenGetter,
 } from './adminUi';
+import AnnouncementPreview from './AnnouncementPreview';
 
 const PLATFORMS: { id: AnnouncementPlatform; label: string }[] = [
   { id: 'all', label: 'Everyone' },
@@ -188,6 +189,7 @@ export default function AnnouncementsSection({ getToken, canEdit }: { getToken: 
               );
             })}
           </View>
+          <AnnouncementPreview title={draft.title} body={draft.body} platform={draft.platform} />
           <View style={[ui.rowLine, { gap: 8, alignItems: 'flex-start' }]}>
             <View style={{ flex: 1 }}>
               <Field

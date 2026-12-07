@@ -533,6 +533,28 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_push_devices: {
+        Row: {
+          device_token: string
+          enabled: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          device_token: string
+          enabled?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          device_token?: string
+          enabled?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       translation_corrections: {
         Row: {
           created_at: string
@@ -1151,6 +1173,10 @@ export type Database = {
             }
             Returns: Json
           }
+      forget_push_device: {
+        Args: { p_device_token: string; p_secret: string }
+        Returns: undefined
+      }
       get_anonymous_words: {
         Args: { p_anonymous_id: string; p_secret: string }
         Returns: number
@@ -1199,6 +1225,10 @@ export type Database = {
         Args: { p_id: string; p_secret: string; p_user_id: string }
         Returns: undefined
       }
+      my_submissions: {
+        Args: { p_secret: string; p_user_id: string }
+        Returns: Json
+      }
       record_client_problems: {
         Args: { p_items: Json; p_secret: string }
         Returns: undefined
@@ -1218,6 +1248,15 @@ export type Database = {
       record_translation_signals: {
         Args: { p_missing: Json; p_secret: string; p_sources: Json }
         Returns: undefined
+      }
+      register_staff_push: {
+        Args: {
+          p_device_token: string
+          p_enabled: boolean
+          p_secret: string
+          p_user_id: string
+        }
+        Returns: Json
       }
       rename_user_document: {
         Args: {
@@ -1243,6 +1282,10 @@ export type Database = {
           p_words_total: number
           p_words_verified: number
         }
+        Returns: Json
+      }
+      staff_push_targets: {
+        Args: { p_kind: string; p_secret: string }
         Returns: Json
       }
       submit_feedback: {

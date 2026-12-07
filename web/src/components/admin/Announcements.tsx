@@ -11,6 +11,7 @@ import {
   type Announcement,
   type AnnouncementPlatform,
 } from '@/lib/portalApi';
+import { AnnouncementPreview } from './AnnouncementPreview';
 import { Btn, Empty, ErrorBox, Loading, errorText, formatWhen, inputClass, type TokenGetter } from './moderationUi';
 
 const PLATFORMS: { id: AnnouncementPlatform; label: string }[] = [
@@ -162,6 +163,7 @@ const Announcements = ({ token, canEdit }: { token: TokenGetter; canEdit: boolea
               ))}
             </div>
           </fieldset>
+          <AnnouncementPreview title={draft.title} body={draft.body} platform={draft.platform} />
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="text-xs text-white/55">
               Starts (empty = now)

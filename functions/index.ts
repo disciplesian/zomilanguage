@@ -28,6 +28,8 @@ import { flushSignalsNow } from "../expo/backend/verifiedEngine";
  * Moderation (expo/backend/moderation.ts, backend/sql/moderation.sql): word
  * suggestions, translation reports, feedback and announcements, public submits
  * with daily caps, staff review routes under /api/admin/*.
+ * Status list (/api/my-submissions) and staff push alerts through Rork Push
+ * (backend/sql/submissions-push.sql, RORK_AUTH_SECRET_KEY).
  */
 const root = new Hono();
 root.get("/", (c) => c.json({ ok: true, service: "zomi-translator" }));

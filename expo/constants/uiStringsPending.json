@@ -1,0 +1,66 @@
+{
+  "note": "Zomi drafts awaiting review by a fluent speaker. Remove a key once its wording is confirmed.",
+  "status": "pending review",
+  "keys": {
+    "My reports and feedback": {
+      "zomi": "Ka thu pulakna leh ngaihsutnate",
+      "status": "pending"
+    },
+    "Refresh": {
+      "zomi": "Thak kik in",
+      "status": "pending"
+    },
+    "Everything you sent from your account, on any device.": {
+      "zomi": "Na account panin na khak khempeuh, device khat peuh ah.",
+      "status": "pending"
+    },
+    "What you sent from this phone. Sign in to see it everywhere.": {
+      "zomi": "Hih phone panin na khakte. Mun khempeuh ah en theih nadingin lut in.",
+      "status": "pending"
+    },
+    "Could not load your reports. Tap refresh to try again.": {
+      "zomi": "Na thu pulaknate laak thei lo hi. Thak kik in nuai in, sin kik in.",
+      "status": "pending"
+    },
+    "Nothing sent yet. Your reports and feedback will appear here.": {
+      "zomi": "Na khak bangmah om nai lo hi. Na thu pulakna leh ngaihsutnate hih mun ah hong kilang ding hi.",
+      "status": "pending"
+    },
+    "New": {
+      "zomi": "A thak",
+      "status": "pending"
+    },
+    "In progress": {
+      "zomi": "Sem lai",
+      "status": "pending"
+    },
+    "Resolved": {
+      "zomi": "Bawl zo",
+      "status": "pending"
+    },
+    "Closed": {
+      "zomi": "Khum zo",
+      "status": "pending"
+    },
+    "Feedback": {
+      "zomi": "Ngaihsutna",
+      "status": "pending"
+    },
+    "Reported translation": {
+      "zomi": "Pulak letkhiatna",
+      "status": "pending"
+    },
+    "Word suggestion": {
+      "zomi": "Kammal deihsakna",
+      "status": "pending"
+    },
+    "Copied:": {
+      "zomi": "Teikhiat zo:",
+      "status": "pending"
+    },
+    "Long-press a word to copy it": {
+      "zomi": "Kammal khat teikhiat nadingin sawtpi nuai in",
+      "status": "pending"
+    }
+  }
+}

@@ -109,10 +109,13 @@ export default function TranslatorScreen() {
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const toastTranslate = useRef(new Animated.Value(16)).current;
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [heldWord, setHeldWord] = useState<string | null>(null);
 
-  /** Slide the toast in, hold briefly, then fade it out. */
-  const showToast = useCallback(() => {
+  /** Slide the toast in, hold briefly, then fade it out. Without a message it says "Copied". */
+  const showToast = useCallback((message?: string) => {
     if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToastMessage(message ?? null);
     Animated.parallel([
       Animated.timing(toastOpacity, {
         toValue: 1,
@@ -214,6 +217,46 @@ export default function TranslatorScreen() {
     const lowerSet = new Set(unique.map((p) => p.toLowerCase()));
     return parts.map((p) => ({ text: p, highlighted: lowerSet.has(p.toLowerCase()) }));
   }, [outputText, glossary.terms, sourceLanguage]);
+
+  /** Long-press one word of the result to copy just that word. */
+  const copyWord = useCallback(
+    async (raw: string, key: string) => {
+      const word = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      if (!word) return;
+      try {
+        await Clipboard.setStringAsync(word);
+      } catch {
+        return;
+      }
+      if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      if (__DEV__) console.log('word_copied length=' + word.length);
+      setHeldWord(key);
+      setTimeout(() => setHeldWord((k) => (k === key ? null : k)), 900);
+      showToast(`${t('Copied:')} ${word}`);
+    },
+    [showToast, t]
+  );
+
+  const wordsReady = !isTranslating && !stream.isStreaming;
+  const renderWords = (text: string, prefix: string, extra?: object) => {
+    if (!wordsReady) return <Text key={prefix} style={extra}>{text}</Text>;
+    return text.split(/(\s+)/).map((part, i) => {
+      if (!part) return null;
+      const key = `${prefix}-${i}`;
+      if (/^\s+$/.test(part)) return <Text key={key} style={extra}>{part}</Text>;
+      return (
+        <Text
+          key={key}
+          style={[extra, heldWord === key && styles.wordHeld]}
+          onLongPress={() => void copyWord(part, key)}
+          suppressHighlighting
+          accessibilityHint={t('Long-press a word to copy it')}
+        >
+          {part}
+        </Text>
+      );
+    });
+  };
 
   const hasGlossaryHighlights = useMemo(
     () => glossarySegments.some((seg) => seg.highlighted),
@@ -1131,19 +1174,11 @@ export default function TranslatorScreen() {
                 </View>
               ) : glossarySegments.length > 0 ? (
                 <Text style={styles.outputText}>
-                  {glossarySegments.map((seg, i) =>
-                    seg.highlighted ? (
-                      <Text key={i} style={styles.glossaryHighlight}>
-                        {seg.text}
-                      </Text>
-                    ) : (
-                      <Text key={i}>{seg.text}</Text>
-                    )
-                  )}
+                  {glossarySegments.map((seg, i) => renderWords(seg.text, `g${i}`, seg.highlighted ? styles.glossaryHighlight : undefined))}
                 </Text>
               ) : (
                 <Text style={styles.outputText}>
-                  {outputText || 'Translation will appear here...'}
+                  {outputText ? renderWords(outputText, 'o') : 'Translation will appear here...'}
                 </Text>
               )}
             </Animated.View>
@@ -1253,7 +1288,7 @@ export default function TranslatorScreen() {
       >
         <View style={styles.toastPill}>
           <Check size={16} color={Colors.success} />
-          <Text style={styles.toastText}>{t('Copied')}</Text>
+          <Text style={styles.toastText} numberOfLines={1}>{toastMessage ?? t('Copied')}</Text>
         </View>
       </Animated.View>
 
@@ -1821,6 +1856,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '500',
     color: Colors.textSecondary,
+  },
+  wordHeld: {
+    backgroundColor: 'rgba(0,240,255,0.25)',
+    borderRadius: 4,
   },
   glossaryHighlight: {
     backgroundColor: 'rgba(255, 181, 71, 0.18)',

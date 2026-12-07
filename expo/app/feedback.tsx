@@ -20,7 +20,8 @@ import GlassCard from '@/components/GlassCard';
 import GlassButton from '@/components/GlassButton';
 import PageBottomNav, { PAGE_BOTTOM_NAV_SPACING } from '@/components/PageBottomNav';
 import Colors from '@/constants/colors';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import MySubmissions, { MY_SUBMISSIONS_KEY } from '@/components/MySubmissions';
 import { useAuth } from '@/contexts/AuthContext';
 import { getAnonymousId } from '@/lib/anonymousId';
 import { sendFeedback } from '@/lib/portal';
@@ -43,6 +44,7 @@ export default function FeedbackScreen() {
 
   const { user, getAccessToken } = useAuth();
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const submitMutation = useMutation({
     mutationFn: async (input: {
@@ -54,6 +56,7 @@ export default function FeedbackScreen() {
       email?: string;
     }) => sendFeedback(input, { authToken: await getAccessToken(), anonymousId: await getAnonymousId() }),
     onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [MY_SUBMISSIONS_KEY] });
       if (Platform.OS !== 'web') {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
@@ -255,6 +258,8 @@ export default function FeedbackScreen() {
               }
             />
           </GlassCard>
+
+          <MySubmissions />
         </ScrollView>
       </KeyboardAvoidingView>
       <PageBottomNav />

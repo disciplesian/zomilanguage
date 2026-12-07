@@ -1,6 +1,8 @@
 import createContextHook from '@nkzw/create-context-hook';
 import { useCallback, useEffect, useState } from 'react';
 import { Platform } from 'react-native';
+import { forgetPushDevice } from '@/lib/portal';
+import { clearSavedDeviceToken, savedDeviceToken } from '@/lib/push';
 import {
   getStoredAccessToken,
   getStoredRefreshToken,
@@ -313,6 +315,12 @@ export const [AuthProvider, useAuth] = createContextHook(() => {
 
   const signOut = useCallback(async () => {
     const token = await getStoredAccessToken();
+    // Stop staff alerts reaching this phone once nobody is signed in.
+    const deviceToken = await savedDeviceToken();
+    if (deviceToken) {
+      void forgetPushDevice(deviceToken).catch(() => undefined);
+      void clearSavedDeviceToken();
+    }
     await clearStoredTokens();
     setUser(null);
     if (token) {

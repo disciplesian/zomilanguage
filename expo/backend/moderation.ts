@@ -32,6 +32,7 @@ const KNOWN_ERRORS = [
   "invalid_decision",
   "invalid_platform",
   "invalid_dates",
+  "invalid_token",
 ] as const;
 
 function dbError(err: unknown): string | null {
@@ -98,6 +99,49 @@ async function notifyFeedback(type: string, title: string, content: string, emai
   }
 }
 
+/** Keeps a best-effort task alive after the response on Workers; plain fire-and-forget elsewhere. */
+function background(c: Context, task: Promise<unknown>): void {
+  const safe = task.catch(() => undefined);
+  try {
+    c.executionCtx.waitUntil(safe);
+  } catch {
+    void safe;
+  }
+}
+
+/**
+ * Alerts the staff devices for a new submission (iPhone, through Rork Push).
+ * review = suggestions and reports; feedback = the feedback inbox. The text is
+ * generic so nothing a guest typed shows on a lock screen.
+ */
+async function notifyStaff(kind: "review" | "feedback", title: string, body: string, tab: string): Promise<void> {
+  const base = (process.env.RORK_AUTH_URL ?? process.env.EXPO_PUBLIC_RORK_AUTH_URL ?? "").replace(/\/$/, "");
+  const key = process.env.RORK_AUTH_SECRET_KEY ?? "";
+  if (!base || !key) return;
+  try {
+    const db = await getDB();
+    const tokens = (await db.rpc<string[]>("staff_push_targets", { p_kind: kind })) ?? [];
+    await Promise.all(
+      tokens.map((token) =>
+        fetch(`${base}/push/send`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+          body: JSON.stringify({
+            app_path: "expo",
+            to: { device_token: token },
+            title,
+            body,
+            data: { screen: "admin", tab },
+            sound: "default",
+          }),
+        }).catch((err: unknown) => console.warn("[moderation] push failed:", err instanceof Error ? err.message : err))
+      )
+    );
+  } catch (err) {
+    console.warn("[moderation] staff alert failed:", err instanceof Error ? err.message : err);
+  }
+}
+
 export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void {
   // ---- Public ----
 
@@ -120,6 +164,7 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
         p_example: str(body.example, 500),
         p_part_of_speech: str(body.partOfSpeech, 50),
       });
+      background(c, notifyStaff("review", "New word suggestion", "A word is waiting in the review queue.", "review"));
       return c.json({ ok: true, id: res?.id ?? null });
     } catch (err) {
       return errorResponse(c, err, "suggestion_failed");
@@ -147,6 +192,7 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
         p_target_lang: deps.sanitizeLanguageCode(body.targetLang),
         p_reason: str(body.reason, 500),
       });
+      background(c, notifyStaff("review", "Translation reported", "Someone reported a translation. Tap to review it.", "reports"));
       return c.json({ ok: true, id: res?.id ?? null });
     } catch (err) {
       return errorResponse(c, err, "report_failed");
@@ -177,10 +223,40 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
         p_device_info: str(body.deviceInfo, 300),
         p_app_version: str(body.appVersion, 40),
       });
-      void notifyFeedback(type, title, content, email);
+      background(c, notifyFeedback(type, title, content, email));
+      background(c, notifyStaff("feedback", "New feedback", "A new message is in the feedback inbox.", "feedback"));
       return c.json({ ok: true, id: res?.id ?? null });
     } catch (err) {
       return errorResponse(c, err, "feedback_failed");
+    }
+  });
+
+  /** The caller's own suggestions, reports and feedback, with their status. */
+  app.get("/my-submissions", async (c) => {
+    const who = await submitter(c, c.req.query("anonymousId"), deps);
+    if (who.blocked) return c.json({ error: "blocked" }, 403);
+    if (!who.id || who.id.startsWith("net:")) return c.json({ items: [] });
+    try {
+      const db = await getDB();
+      const items = await db.rpc<unknown[]>("my_submissions", { p_user_id: who.id });
+      c.header("Cache-Control", "private, no-store");
+      return c.json({ items: items ?? [] });
+    } catch (err) {
+      return errorResponse(c, err, "submissions_failed");
+    }
+  });
+
+  /** Signing out: this device stops getting staff alerts. Knowing the token is enough. */
+  app.post("/push-device/forget", async (c) => {
+    const body = await readJson<Record<string, unknown>>(c);
+    const token = str(body?.deviceToken, 200);
+    if (!token) return c.json({ ok: true });
+    try {
+      const db = await getDB();
+      await db.rpc("forget_push_device", { p_device_token: token });
+      return c.json({ ok: true });
+    } catch (err) {
+      return errorResponse(c, err, "push_forget_failed");
     }
   });
 
@@ -198,6 +274,24 @@ export function registerModerationRoutes(app: Hono, deps: ModerationDeps): void 
   });
 
   // ---- Staff ----
+
+  /** Staff register this phone for alerts, or turn them on or off (enabled). */
+  app.post("/admin/push-device", async (c) => {
+    const guard = await deps.requireStaff(c, "view");
+    if (!guard.ok) return guard.response;
+    const body = await readJson<Record<string, unknown>>(c);
+    if (!body) return c.json({ error: "invalid_json" }, 400);
+    try {
+      const res = await guard.db.rpc<{ enabled: boolean }>("register_staff_push", {
+        p_user_id: guard.auth.userId,
+        p_device_token: str(body.deviceToken, 200),
+        p_enabled: typeof body.enabled === "boolean" ? body.enabled : null,
+      });
+      return c.json({ ok: true, enabled: res?.enabled ?? true });
+    } catch (err) {
+      return errorResponse(c, err, "push_register_failed");
+    }
+  });
 
   app.get("/admin/moderation", async (c) => {
     const guard = await deps.requireStaff(c, "view");

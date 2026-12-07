@@ -7,6 +7,7 @@ import {
   Platform,
   Animated,
   Alert,
+  Pressable,
 } from 'react-native';
 import { Text } from '@/components/ScaledText';
 import { useRouter } from 'expo-router';
@@ -44,6 +45,17 @@ export default function SettingsScreen() {
   const { language, setLanguage, t } = useUiLanguage();
   
   const fadeAnim = useRef(new Animated.Value(0)).current;
+  // Hidden: five quick taps on the footer name open the type-scale check.
+  const footerTaps = useRef<number[]>([]);
+  const onFooterTap = useCallback(() => {
+    const now = Date.now();
+    footerTaps.current = [...footerTaps.current.filter((t0) => now - t0 < 2500), now];
+    if (footerTaps.current.length >= 5) {
+      footerTaps.current = [];
+      if (Platform.OS !== 'web') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      router.push('/type-scale' as any);
+    }
+  }, [router]);
 
   useEffect(() => {
     Animated.timing(fadeAnim, {
@@ -381,7 +393,14 @@ export default function SettingsScreen() {
           </View>
 
           <View style={styles.footer}>
-            <Text style={[styles.footerText, { color: colors.textSecondary }]}>Zomi Translator</Text>
+            <Pressable
+              onPress={onFooterTap}
+              onLongPress={() => router.push('/type-scale' as any)}
+              delayLongPress={1200}
+              accessible={false}
+            >
+              <Text style={[styles.footerText, { color: colors.textSecondary }]}>Zomi Translator</Text>
+            </Pressable>
             <Text style={[styles.footerSubtext, { color: colors.textMuted }]}>© 2026 Zomi Language & Literature Resource Center</Text>
           </View>
         </Animated.View>

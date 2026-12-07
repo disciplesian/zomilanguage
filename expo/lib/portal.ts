@@ -470,6 +470,57 @@ export function suggestWord(
   return publicPost('/api/suggestions', input, opts);
 }
 
+export type SubmissionKind = 'feedback' | 'report' | 'suggestion';
+export type SubmissionStatus = 'new' | 'in_progress' | 'resolved' | 'closed';
+
+export interface MySubmission {
+  kind: SubmissionKind;
+  id: string;
+  title: string;
+  detail: string | null;
+  status: SubmissionStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** The caller's own suggestions, reports and feedback (signed in, or this device). */
+export async function fetchMySubmissions(opts: {
+  authToken?: string | null;
+  anonymousId?: string | null;
+}): Promise<MySubmission[]> {
+  const res = await fetch(`${getBaseUrl()}/api/my-submissions`, {
+    headers: {
+      ...(opts.authToken ? { Authorization: `Bearer ${opts.authToken}` } : {}),
+      ...(opts.anonymousId ? { 'X-Anonymous-Id': opts.anonymousId } : {}),
+    },
+  });
+  const body = (await res.json().catch(() => ({}))) as { items?: MySubmission[]; error?: string };
+  if (!res.ok) throw new Error(ERROR_MESSAGES[String(body.error)] ?? 'Could not load your reports.');
+  return Array.isArray(body.items) ? body.items : [];
+}
+
+/** Staff: register this phone for alerts, or turn them on or off. Returns whether alerts are on. */
+export async function registerStaffPushDevice(token: string, deviceToken: string, enabled?: boolean): Promise<boolean> {
+  const body = await portalFetch('/api/admin/push-device', token, {
+    method: 'POST',
+    body: JSON.stringify({ deviceToken, ...(typeof enabled === 'boolean' ? { enabled } : {}) }),
+  });
+  return body.enabled !== false;
+}
+
+/** Signing out: this phone stops getting staff alerts. Never throws. */
+export async function forgetPushDevice(deviceToken: string): Promise<void> {
+  try {
+    await fetch(`${getBaseUrl()}/api/push-device/forget`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deviceToken }),
+    });
+  } catch {
+    // Offline: the server still checks the role before each alert.
+  }
+}
+
 /** Anyone: send feedback. A signed-in person's email comes from their account. */
 export function sendFeedback(
   input: { type: string; title: string; content: string; email?: string; deviceInfo?: string; appVersion?: string },

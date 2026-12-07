@@ -28,6 +28,7 @@ import ReviewSection from '@/components/admin/ReviewSection';
 import FeedbackSection from '@/components/admin/FeedbackSection';
 import ReportsSection from '@/components/admin/ReportsSection';
 import AnnouncementsSection from '@/components/admin/AnnouncementsSection';
+import StaffAlertsCard from '@/components/admin/StaffAlertsCard';
 
 const WEBSITE_ADMIN_URL = 'https://zomilanguage.rork.app/admin';
 
@@ -198,6 +199,8 @@ export default function AdminConsoleScreen() {
           ) : null}
           {active === 'blocking' ? <BlockingSection getToken={getToken} /> : null}
           {active === 'documents' ? <DocumentLimitsSection getToken={getToken} /> : null}
+
+          <StaffAlertsCard getToken={getToken} />
 
           <GlassCard variant="default" style={ui.card}>
             <Text style={[ui.sectionTitle, { marginBottom: 6 }]}>More on the website</Text>

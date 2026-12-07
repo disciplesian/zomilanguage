@@ -24,6 +24,7 @@ import { UiLanguageProvider } from "@/contexts/UiLanguageContext";
 import { trpc, getTrpcClient } from "@/lib/trpc";
 import { setupGlobalErrorHandlers } from "@/lib/errorHandler";
 import { installProblemReporting, reportProblem } from "@/lib/problems";
+import { useNotificationRouting } from "@/lib/push";
 
 setupGlobalErrorHandlers();
 installProblemReporting();
@@ -90,6 +91,7 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
 function RootLayoutNav() {
   const theme = useTheme();
   const colors = theme?.colors || Colors;
+  useNotificationRouting();
 
   return (
     <>
@@ -152,6 +154,13 @@ function RootLayoutNav() {
             title: "Translation Tips",
             presentation: "card",
           }} 
+        />
+        <Stack.Screen
+          name="type-scale"
+          options={{
+            title: "Type scale",
+            presentation: "card",
+          }}
         />
 
       </Stack>
