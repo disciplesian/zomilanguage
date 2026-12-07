@@ -18,6 +18,7 @@ const expoStringsPath = join(root, "expo/constants/uiStrings.json");
 const pendingPath = join(root, "expo/constants/uiStringsPending.json");
 const iosPath = join(root, "ios/ZomiTranslator/ui-strings.json");
 const contentPath = join(root, "content/ui-strings.json");
+const watchPath = join(root, "ios/ZomiWatch/ui-strings.json");
 
 /** Drafts for labels the Expo app doesn't have yet. */
 const drafts: Record<string, string> = {
@@ -123,6 +124,21 @@ const drafts: Record<string, string> = {
   "You knew %d, and %d will come back soon.": "%d na thei a, %d hong kik pah ding hi.",
   "Your lists sync to every device you sign in on.": "Na lutna phone khempeuh ah na list hong kibang ding hi.",
   "“%@” and its %d words will be removed from all your devices.": "“%@” leh a kammal %d te na phone khempeuh panin kiphiat ding hi.",
+  // Apple Watch app.
+  "Also in the dictionary": "Kammal Bu ah om dangte",
+  "Clear recent": "A naite phiat",
+  "Did you mean": "Hih na ci hiam",
+  "English → Zomi": "Mangkam → Zomi",
+  "Zomi → English": "Zomi → Mangkam",
+  "Free today: you've used your words. Sign in for unlimited translation.": "Tuni a man lo kammalte na zang khin zo hi. Ciangtan omlo letkhiatna adingin lut in.",
+  "Loading the dictionary…": "Kammal Bu hong lut lai…",
+  "Look up": "Zong in",
+  "No connection. Dictionary words still work offline.": "Internet om lo. Kammal Bu kammalte kizang thei lai hi.",
+  "Recent": "A nai",
+  "Swap direction": "Lam khek in",
+  "That's too long for the watch. Use the iPhone app.": "Hih nai-ek atu-in sau lua hi. iPhone app zang in.",
+  "Translator": "Letkhiatna",
+  "Type, speak or scribble": "Khet in, pau in ahih keileh gelh in",
 };
 
 /** Every label the native app's 2.0 screens read with L(). */
@@ -203,6 +219,14 @@ const nativeKeys = [
   "Translation history",
   "What does this mean in English?",
   "Word of the day",
+  // Apple Watch app: labels that already exist elsewhere.
+  "AI",
+  "Hear English",
+  "Interface language",
+  "That didn't work. Please try again.",
+  "This device can't use translation right now.",
+  "Try again",
+  "You've tried a lot just now. Please wait a minute.",
 ];
 
 const read = (p: string) => JSON.parse(readFileSync(p, "utf8"));
@@ -230,5 +254,6 @@ for (const key of nativeKeys) {
 }
 write(iosPath, native);
 write(contentPath, native);
+write(watchPath, native);
 
 console.log(`Expo: +${addedExpo} drafts. Native and content: +${addedNative} labels (${Object.keys(native).length} total).`);

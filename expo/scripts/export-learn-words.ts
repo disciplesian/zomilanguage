@@ -10,7 +10,12 @@ import { learnPool, LEARN_TOPICS } from '@/lib/learnWords';
 const pool = learnPool().map((w) => ({ id: w.id, english: w.english, zomi: w.zomi, pos: w.pos, topic: w.topic }));
 const payload = JSON.stringify({ version: 1, epoch: '2024-01-01', stride: 37, topics: LEARN_TOPICS, words: pool });
 
-for (const path of ['../ios/ZomiTranslator/learn-words.json', '../ios/ZomiWidget/learn-words.json']) {
+for (const path of [
+  '../ios/ZomiTranslator/learn-words.json',
+  '../ios/ZomiWidget/learn-words.json',
+  '../ios/ZomiWatch/learn-words.json',
+  '../ios/ZomiWatchComplication/learn-words.json',
+]) {
   writeFileSync(path, payload + '\n');
 }
 console.log(`wrote ${pool.length} learn words`);

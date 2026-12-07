@@ -1553,6 +1553,62 @@
     "Zomi speech is new": {
       "zomi": "Zomi pau hi thakpi hi",
       "status": "pending"
+    },
+    "Also in the dictionary": {
+      "zomi": "Kammal Bu ah om dangte",
+      "status": "pending"
+    },
+    "Clear recent": {
+      "zomi": "A naite phiat",
+      "status": "pending"
+    },
+    "Did you mean": {
+      "zomi": "Hih na ci hiam",
+      "status": "pending"
+    },
+    "English → Zomi": {
+      "zomi": "Mangkam → Zomi",
+      "status": "pending"
+    },
+    "Zomi → English": {
+      "zomi": "Zomi → Mangkam",
+      "status": "pending"
+    },
+    "Free today: you've used your words. Sign in for unlimited translation.": {
+      "zomi": "Tuni a man lo kammalte na zang khin zo hi. Ciangtan omlo letkhiatna adingin lut in.",
+      "status": "pending"
+    },
+    "Loading the dictionary…": {
+      "zomi": "Kammal Bu hong lut lai…",
+      "status": "pending"
+    },
+    "Look up": {
+      "zomi": "Zong in",
+      "status": "pending"
+    },
+    "No connection. Dictionary words still work offline.": {
+      "zomi": "Internet om lo. Kammal Bu kammalte kizang thei lai hi.",
+      "status": "pending"
+    },
+    "Recent": {
+      "zomi": "A nai",
+      "status": "pending"
+    },
+    "Swap direction": {
+      "zomi": "Lam khek in",
+      "status": "pending"
+    },
+    "That's too long for the watch. Use the iPhone app.": {
+      "zomi": "Hih nai-ek atu-in sau lua hi. iPhone app zang in.",
+      "status": "pending"
+    },
+    "Translator": {
+      "zomi": "Letkhiatna",
+      "status": "pending"
+    },
+    "Type, speak or scribble": {
+      "zomi": "Khet in, pau in ahih keileh gelh in",
+      "status": "pending"
     }
   }
 }

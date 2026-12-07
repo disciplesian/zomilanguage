@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		XX070029F3611A4C6BC2E7XX /* ZomiWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = XX6EA0C527012A359E1D5BXX /* ZomiWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		XX74AB6A14AE3FF68C2A43XX /* ZomiWatchComplication.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = XX6AE8A64608150631778FXX /* ZomiWatchComplication.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		XXDC3B8340E27DA661D87AXX /* ZomiWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = XXB1984DB19F1D791B3A12XX /* ZomiWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -25,6 +27,13 @@
 			remoteGlobalIDString = 105FC5792E9EAD3100EA8BCF;
 			remoteInfo = ZomiTranslator;
 		};
+		XX0401ADBC102A083731EDXX /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 105FC5722E9EAD3100EA8BCF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = XX56D09E0305C37311D844XX;
+			remoteInfo = ZomiWatch;
+		};
 		XX24698646C2AAF98075BEXX /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 105FC5722E9EAD3100EA8BCF /* Project object */;
@@ -32,9 +41,38 @@
 			remoteGlobalIDString = XX1B8A879C10356A21B03DXX;
 			remoteInfo = ZomiWidget;
 		};
+		XXFFB85146543334C1F0B1XX /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 105FC5722E9EAD3100EA8BCF /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = XXC347FD9145F3E464B888XX;
+			remoteInfo = ZomiWatchComplication;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		XX7E199010961385D9E881XX /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				XX74AB6A14AE3FF68C2A43XX /* ZomiWatchComplication.appex in Embed Foundation Extensions */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Embed Foundation Extensions";
+			dstPath = "";
+			dstSubfolderSpec = 13;
+		};
+		XX81FF245A222E3682268EXX /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				XXDC3B8340E27DA661D87AXX /* ZomiWatch.app in Embed Watch Content */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			name = "Embed Watch Content";
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+		};
 		XX8618DA762832199DA68BXX /* Embed Foundation Extensions */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -52,10 +90,19 @@
 		105FC57A2E9EAD3100EA8BCF /* ZomiTranslator.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZomiTranslator.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		105FC5892E9EAD3200EA8BCF /* ZomiTranslatorTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZomiTranslatorTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		105FC5932E9EAD3200EA8BCF /* ZomiTranslatorUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZomiTranslatorUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		XX6AE8A64608150631778FXX /* ZomiWatchComplication.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ZomiWatchComplication.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		XX6EA0C527012A359E1D5BXX /* ZomiWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ZomiWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		XXB1984DB19F1D791B3A12XX /* ZomiWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZomiWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		XXFE68F7D52EB231904943XX /* Exceptions for "ZomiWatchComplication" folder in "ZomiWatchComplication" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = XXC347FD9145F3E464B888XX /* ZomiWatchComplication */;
+		};
 		XXFFF20C718F4B4483799BXX /* Exceptions for "ZomiWidget" folder in "ZomiWidget" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -79,6 +126,19 @@
 		105FC5962E9EAD3200EA8BCF /* ZomiTranslatorUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = ZomiTranslatorUITests;
+			sourceTree = "<group>";
+		};
+		XX3BEA0FD10352700CB97FXX /* ZomiWatchComplication */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ZomiWatchComplication;
+			sourceTree = "<group>";
+			exceptions = (
+				XXFE68F7D52EB231904943XX /* Exceptions for "ZomiWatchComplication" folder in "ZomiWatchComplication" target */,
+			);
+		};
+		XXEA1A72E651A1E39A0BCBXX /* ZomiWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ZomiWatch;
 			sourceTree = "<group>";
 		};
 		XXF981E4C38C74383AB27AXX /* ZomiWidget */ = {
@@ -113,6 +173,20 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		XX0E0855F5243CE3CBC1ACXX /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		XXD3A30546303FF7D1BF11XX /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		XXF8D0802A717F1A5C72FBXX /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -131,6 +205,8 @@
 				105FC5962E9EAD3200EA8BCF /* ZomiTranslatorUITests */,
 				105FC57B2E9EAD3100EA8BCF /* Products */,
 				XXF981E4C38C74383AB27AXX /* ZomiWidget */,
+				XXEA1A72E651A1E39A0BCBXX /* ZomiWatch */,
+				XX3BEA0FD10352700CB97FXX /* ZomiWatchComplication */,
 			);
 			sourceTree = "<group>";
 		};
@@ -141,6 +217,8 @@
 				105FC5892E9EAD3200EA8BCF /* ZomiTranslatorTests.xctest */,
 				105FC5932E9EAD3200EA8BCF /* ZomiTranslatorUITests.xctest */,
 				XX6EA0C527012A359E1D5BXX /* ZomiWidget.appex */,
+				XXB1984DB19F1D791B3A12XX /* ZomiWatch.app */,
+				XX6AE8A64608150631778FXX /* ZomiWatchComplication.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -156,11 +234,13 @@
 				105FC5772E9EAD3100EA8BCF /* Frameworks */,
 				105FC5782E9EAD3100EA8BCF /* Resources */,
 				XX8618DA762832199DA68BXX /* Embed Foundation Extensions */,
+				XX81FF245A222E3682268EXX /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				XX0D02AF14C504B529436AXX /* PBXTargetDependency */,
+				XX88DACB907D5FD8751A75XX /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				105FC57C2E9EAD3100EA8BCF /* ZomiTranslator */,
@@ -238,6 +318,48 @@
 				XXF981E4C38C74383AB27AXX /* ZomiWidget */,
 			);
 		};
+		XX56D09E0305C37311D844XX /* ZomiWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = XXAF23E528609B597A9653XX /* Build configuration list for PBXNativeTarget "ZomiWatch" */;
+			buildPhases = (
+				XXFBFC37B3CDC106ED1170XX /* Sources */,
+				XX0E0855F5243CE3CBC1ACXX /* Frameworks */,
+				XX5AA475688EECD3301EFDXX /* Resources */,
+				XX7E199010961385D9E881XX /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				XXA4D04595D7E174497C29XX /* PBXTargetDependency */,
+			);
+			name = ZomiWatch;
+			productName = ZomiWatch;
+			productReference = XXB1984DB19F1D791B3A12XX /* ZomiWatch.app */;
+			productType = "com.apple.product-type.application";
+			fileSystemSynchronizedGroups = (
+				XXEA1A72E651A1E39A0BCBXX /* ZomiWatch */,
+			);
+		};
+		XXC347FD9145F3E464B888XX /* ZomiWatchComplication */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = XX16EC6B82E9947BDE1658XX /* Build configuration list for PBXNativeTarget "ZomiWatchComplication" */;
+			buildPhases = (
+				XX0F3B7CF5DA612B9B4FBBXX /* Sources */,
+				XXD3A30546303FF7D1BF11XX /* Frameworks */,
+				XX22DB5D5493DE2F33EDA0XX /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZomiWatchComplication;
+			productName = ZomiWatchComplication;
+			productReference = XX6AE8A64608150631778FXX /* ZomiWatchComplication.appex */;
+			productType = "com.apple.product-type.app-extension";
+			fileSystemSynchronizedGroups = (
+				XX3BEA0FD10352700CB97FXX /* ZomiWatchComplication */,
+			);
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -279,6 +401,8 @@
 				105FC5882E9EAD3200EA8BCF /* ZomiTranslatorTests */,
 				105FC5922E9EAD3200EA8BCF /* ZomiTranslatorUITests */,
 				XX1B8A879C10356A21B03DXX /* ZomiWidget */,
+				XX56D09E0305C37311D844XX /* ZomiWatch */,
+				XXC347FD9145F3E464B888XX /* ZomiWatchComplication */,
 			);
 		};
 /* End PBXProject section */
@@ -299,6 +423,20 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		105FC5912E9EAD3200EA8BCF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		XX22DB5D5493DE2F33EDA0XX /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		XX5AA475688EECD3301EFDXX /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -336,7 +474,21 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		XX0F3B7CF5DA612B9B4FBBXX /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		XXAD89B16F9E98E1072984XX /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		XXFBFC37B3CDC106ED1170XX /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -360,6 +512,16 @@
 			isa = PBXTargetDependency;
 			target = XX1B8A879C10356A21B03DXX /* ZomiWidget */;
 			targetProxy = XX24698646C2AAF98075BEXX /* PBXContainerItemProxy */;
+		};
+		XX88DACB907D5FD8751A75XX /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = XX56D09E0305C37311D844XX /* ZomiWatch */;
+			targetProxy = XX0401ADBC102A083731EDXX /* PBXContainerItemProxy */;
+		};
+		XXA4D04595D7E174497C29XX /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = XXC347FD9145F3E464B888XX /* ZomiWatchComplication */;
+			targetProxy = XXFFB85146543334C1F0B1XX /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -647,6 +809,57 @@
 			};
 			name = Release;
 		};
+		XX17D319F0886F276DBDE1XX /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.zomitranslator.ios.zomiwatch.zomiwatchcomplication;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZomiWatchComplication/Info.plist;
+				SWIFT_VERSION = 5.0;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				TARGETED_DEVICE_FAMILY = 4;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
+			};
+			name = Release;
+		};
+		XX43E46E151C3D91AEA343XX /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.zomitranslator.ios.zomiwatch;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				GENERATE_INFOPLIST_FILE = YES;
+				SWIFT_VERSION = 5.0;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				TARGETED_DEVICE_FAMILY = 4;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				ENABLE_PREVIEWS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.zomitranslator.ios;
+			};
+			name = Debug;
+		};
 		XX58B12B7ED2FDBE8A149CXX /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -669,6 +882,29 @@
 			};
 			name = Release;
 		};
+		XX7264018592A74BF89F1EXX /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.zomitranslator.ios.zomiwatch.zomiwatchcomplication;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = ZomiWatchComplication/Info.plist;
+				SWIFT_VERSION = 5.0;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				TARGETED_DEVICE_FAMILY = 4;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
+			};
+			name = Debug;
+		};
 		XXD1FC089B4992814F10E0XX /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -690,6 +926,34 @@
 				INFOPLIST_KEY_CFBundleDisplayName = "Zomi Translator";
 			};
 			name = Debug;
+		};
+		XXE95903BED7FE99CD6B6DXX /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.zomitranslator.ios.zomiwatch;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				GENERATE_INFOPLIST_FILE = YES;
+				SWIFT_VERSION = 5.0;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				TARGETED_DEVICE_FAMILY = 4;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = "$(PRODUCT_NAME)";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				ENABLE_PREVIEWS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.zomitranslator.ios;
+			};
+			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
@@ -726,6 +990,24 @@
 			buildConfigurations = (
 				105FC5A42E9EAD3200EA8BCF /* Debug */,
 				105FC5A52E9EAD3200EA8BCF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		XX16EC6B82E9947BDE1658XX /* Build configuration list for PBXNativeTarget "ZomiWatchComplication" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				XX7264018592A74BF89F1EXX /* Debug */,
+				XX17D319F0886F276DBDE1XX /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		XXAF23E528609B597A9653XX /* Build configuration list for PBXNativeTarget "ZomiWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				XX43E46E151C3D91AEA343XX /* Debug */,
+				XXE95903BED7FE99CD6B6DXX /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
