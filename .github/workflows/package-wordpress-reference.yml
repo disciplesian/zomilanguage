@@ -1,0 +1,25 @@
+name: Package WordPress reference plugin
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'integrations/wordpress/zomi-language-reference/**'
+      - 'tests/wordpress-reference.php'
+      - '.github/workflows/package-wordpress-reference.yml'
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: php -l integrations/wordpress/zomi-language-reference/zomi-language-reference.php
+      - run: php tests/wordpress-reference.php
+      - run: |
+          cd integrations/wordpress
+          zip -r ../../zomi-language-reference.zip zomi-language-reference
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zomi-language-reference
+          path: zomi-language-reference.zip
+          if-no-files-found: error
