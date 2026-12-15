@@ -1,0 +1,17 @@
+{
+  "id": "zomi-identity-en-001",
+  "language": "Zomi",
+  "language_code": "CTD",
+  "source_language": "English",
+  "target_language": "Zomi",
+  "source": "I love my language and my people.",
+  "reference": "Ka pau leh ka mite ka it hi.",
+  "category": "language_and_cultural_identity",
+  "review_status": "needs_human_review",
+  "provenance": "AI-assisted translation; user requested project integration. Separate from the 300 approved records.",
+  "usage": [
+    "demo",
+    "regression_reference"
+  ],
+  "training_enabled": false
+}
