@@ -1,0 +1,20 @@
+name: Zomi reference integrity
+on:
+  push:
+    paths:
+      - 'examples/zomi-identity-en-001.json'
+      - 'tests/test_zomi_identity_reference.py'
+      - '.github/workflows/zomi-reference-integrity.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python tests/test_zomi_identity_reference.py
