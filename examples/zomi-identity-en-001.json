@@ -7,11 +7,18 @@
   "source": "I love my language and my people.",
   "reference": "Ka pau leh ka mite ka it hi.",
   "category": "language_and_cultural_identity",
-  "review_status": "needs_human_review",
+  "review_status": "approved",
   "provenance": "AI-assisted translation; user requested project integration. Separate from the 300 approved records.",
   "usage": [
     "demo",
     "regression_reference"
   ],
-  "training_enabled": false
+  "training_enabled": false,
+  "approval": {
+    "reviewer": "Sianpu",
+    "score": 20,
+    "maximum": 20,
+    "method": "Explicit declaration in ChatGPT conversation",
+    "statement": "I, Sianpu, formally approve reference zomi-identity-en-001 with a linguistic evaluation score of 20/20."
+  }
 }
