@@ -1,0 +1,17 @@
+name: WordPress reference checks
+on:
+  push:
+    paths:
+      - 'integrations/wordpress/**'
+      - '.github/workflows/wordpress-reference.yml'
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: php -l integrations/wordpress/zomi-language-reference/zomi-language-reference.php
+      - run: php tests/wordpress-reference.php
