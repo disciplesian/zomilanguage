@@ -12,7 +12,9 @@ class IdentityReferenceTest(unittest.TestCase):
         self.assertEqual(data["language"], "Zomi")
         self.assertEqual(data["language_code"], "CTD")
         self.assertFalse(data["training_enabled"])
-        self.assertEqual(data["review_status"], "needs_human_review")
+        self.assertEqual(data["approval"]["reviewer"], "Sianpu")
+        self.assertEqual(data["approval"]["score"], 20)
+        self.assertEqual(data["review_status"], "approved")
 
 if __name__ == "__main__":
     unittest.main()
