@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "publisher": "Zomi Research Institute",
+  "project": "zomilanguage",
+  "language": {
+    "display": "Zomi",
+    "code": "ctd"
+  },
+  "status": "reference-integration-configured; production client wiring and verification pending",
+  "release_resources": {
+    "dictionary": {
+      "license": "CC-BY-4.0",
+      "github": "https://github.com/disciplesian/zomi-dictionary-research-dataset",
+      "github_revision": "c6c74bb8719650687143b94e4c41e9057927e14c",
+      "huggingface": "https://huggingface.co/datasets/ZomiLanguage/zomi-dictionary-research-dataset",
+      "huggingface_revision": "b171c8806db7833e5aafe67f8550b046047bfea0",
+      "records": 24944,
+      "quality": "source-provided lexical entries; not gold review"
+    },
+    "research_model": {
+      "license": "CC-BY-4.0",
+      "huggingface": "https://huggingface.co/ZomiLanguage/zri-source-pos-research-baseline",
+      "revision": "23ca4e12dd3b6dbb44a469ab4ef4e2352120d9bb",
+      "scope": "source dictionary label prediction only; not production grammar or contextual POS"
+    }
+  },
+  "toolkit": {
+    "github": "https://github.com/disciplesian/zomi-standard-grammar-tools",
+    "revision": "b496efe4618d724a28b8d3be765c011ebb216c58",
+    "license": "MIT",
+    "guide": "https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/docs/LANGUAGE_CORE_BENCHMARKS.md",
+    "openapi": "https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/schemas/language-core.openapi.json"
+  },
+  "reference_service": {
+    "local_only": true,
+    "url": "http://127.0.0.1:8765",
+    "endpoints": [
+      "GET /v1/health",
+      "POST /v1/lookup",
+      "POST /v1/inspect"
+    ],
+    "project_feature_candidates": [
+      "lexical_lookup",
+      "text_inspection"
+    ],
+    "production_enabled": false
+  },
+  "benchmark_tracks": [
+    "ZomiBench",
+    "ZomiGrammar-Bench"
+  ],
+  "clearance": {
+    "dictionary_snapshot": "owner-authorized CC BY 4.0",
+    "other_sources": "independent source-level rights, exact permission scope and human review required",
+    "bible": "restricted pending exact edition and written grant",
+    "speech": "separate consent required for training, evaluation, public clips and synthesis",
+    "publication": "no automatic publication or upload",
+    "provider_adoption": "not confirmed"
+  }
+}
