@@ -15,18 +15,25 @@
       "huggingface": "https://huggingface.co/datasets/ZomiLanguage/zomi-dictionary-research-dataset",
       "huggingface_revision": "b171c8806db7833e5aafe67f8550b046047bfea0",
       "records": 24944,
-      "quality": "source-provided lexical entries; not gold review"
+      "quality": "source-provided lexical entries; not gold review",
+      "visibility": "private",
+      "distribution_status": "on_hold",
+      "public_download_enabled": false,
+      "external_transfer_authorized": false,
+      "stewardship": "Zomi linguists through the Zomi Research Institute",
+      "license_scope": "historical CC BY 4.0 rights preserved; further institutional distribution suspended"
     },
     "research_model": {
       "license": "CC-BY-4.0",
       "huggingface": "https://huggingface.co/ZomiLanguage/zri-source-pos-research-baseline",
       "revision": "23ca4e12dd3b6dbb44a469ab4ef4e2352120d9bb",
-      "scope": "source dictionary label prediction only; not production grammar or contextual POS"
+      "scope": "source dictionary label prediction only; not production grammar or contextual POS",
+      "distribution_review": "historical model; no new handoff before separate review"
     }
   },
   "toolkit": {
     "github": "https://github.com/disciplesian/zomi-standard-grammar-tools",
-    "revision": "b496efe4618d724a28b8d3be765c011ebb216c58",
+    "revision": "08cbfad3abe4296699b3fcea2e54eec6d43ace59",
     "license": "MIT",
     "guide": "https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/docs/LANGUAGE_CORE_BENCHMARKS.md",
     "openapi": "https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/schemas/language-core.openapi.json"
@@ -50,11 +57,11 @@
     "ZomiGrammar-Bench"
   ],
   "clearance": {
-    "dictionary_snapshot": "owner-authorized CC BY 4.0",
+    "dictionary_snapshot": "historically authorized CC BY 4.0 derivative; private access, further distribution on hold; no retroactive licensing changes",
     "other_sources": "independent source-level rights, exact permission scope and human review required",
     "bible": "restricted pending exact edition and written grant",
     "speech": "separate consent required for training, evaluation, public clips and synthesis",
-    "publication": "no automatic publication or upload",
+    "publication": "no automatic publication, upload or external transfer of restricted dictionary data",
     "provider_adoption": "not confirmed"
   }
 }
