@@ -1,0 +1,66 @@
+name: ZRI publication readiness
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'docs/ZRI_RESEARCH_STANDARD.md'
+      - '.github/workflows/zri-readiness.yml'
+      - 'README*'
+      - 'LICENSE*'
+      - 'CITATION.cff'
+      - 'CONTRIBUTING*'
+      - 'SECURITY*'
+  pull_request:
+    paths:
+      - 'docs/ZRI_RESEARCH_STANDARD.md'
+      - '.github/workflows/zri-readiness.yml'
+      - 'README*'
+      - 'LICENSE*'
+      - 'CITATION.cff'
+      - 'CONTRIBUTING*'
+      - 'SECURITY*'
+permissions:
+  contents: read
+jobs:
+  inventory:
+    name: Metadata and documentation inventory
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+      - name: Check publication metadata (no source content displayed)
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+
+          checks = {
+              "ZRI project standard": ["docs/ZRI_RESEARCH_STANDARD.md"],
+              "README": ["README.md", "README.rst", "README", "readme.md"],
+              "License": ["LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING"],
+              "Citation": ["CITATION.cff"],
+              "Contribution guide": ["CONTRIBUTING.md", ".github/CONTRIBUTING.md"],
+              "Security policy": ["SECURITY.md", ".github/SECURITY.md"],
+              "Change history": ["CHANGELOG.md", "CHANGES.md"],
+          }
+          rows = {label: any(Path(p).is_file() and not Path(p).is_symlink() for p in paths)
+                  for label, paths in checks.items()}
+          summary = ["## ZRI publication readiness inventory", "",
+                     "| Check | Status |", "| --- | --- |"]
+          for label, found in rows.items():
+              summary.append(f"| {label} | {'Present' if found else 'Review needed'} |")
+          summary += ["", "Presence only: not a license, security, data-quality, "
+                      "linguistic or publication certification. No project content is displayed. "
+                      "Review the project standard before releasing any artifact."]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(summary) + "\n")
+          print(f"Metadata inventory: {sum(rows.values())}/{len(rows)} present; review missing items.")
+          if not rows["ZRI project standard"]:
+              raise SystemExit("Project standard missing")
+          PY
