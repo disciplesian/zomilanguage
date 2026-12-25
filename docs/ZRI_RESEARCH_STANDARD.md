@@ -12,7 +12,7 @@ Project scope: Language and literature resource center. This guide is a project-
 - [Evaluation and reproducibility](https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/docs/EVALUATION_PROTOCOL.md)
 - [Community participation charter](https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/docs/COMMUNITY_CHARTER.md)
 - [Dataset card](https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/templates/dataset-card.md), [model card](https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/templates/model-card.md), [manifest](https://github.com/disciplesian/zomi-standard-grammar-tools/blob/main/templates/release-manifest.example.json)
-- [Public ZSG research tools](https://github.com/disciplesian/zomi-standard-grammar-tools) and [browser structure checker](https://huggingface.co/spaces/ZomiLanguage/zomi-standard-grammar-tools)
+- [Public ZSG research tools](https://github.com/disciplesian/zomi-standard-grammar-tools) and [browser structure checker](https://huggingface.co/spaces/ZomiLanguage/zomi-research-toolkit)
 
 ## Project-specific implementation priorities
 
@@ -29,3 +29,6 @@ Present the ZRI white paper, community charter, resource categories, citations a
 - Document release status accurately. No automatic transfer to a provider, public visibility switch, new data license, software deployment or independent accreditation is authorized by this guide itself.
 
 Institutional sites: https://zomiresearch.com and https://zomilanguage.com. Public artifacts: https://huggingface.co/ZomiLanguage.
+
+## Public-facing institutional identity
+Public-facing institutional attribution defaults to Zomi Language, LLC or Zomi Research Institute, according to the role and resource. Avoid unnecessary personal names, private contact details and identity disclosures. Preserve accurate source authorship, applicable license notices, consent, legal ownership and confidential administrative/audit records. Do not rewrite Git history or misrepresent third-party authorship. Use only the clean code-only public toolkit; protected datasets remain subject to separate rights and access controls.
